@@ -132,10 +132,13 @@ def test_app_runs():
 
     at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py")).run(timeout=30)
     assert not at.exception
-    titles = [s.value for s in at.subheader]
-    assert len(titles) == 9
-    assert titles[0].startswith("Bàn ăn")  # số người đổi theo việc #11 đã có hay chưa
-    assert titles[1:] == BLOCK_TITLES[1:]
+    assert len(at.subheader) == 9
+    # Bố cục #60 (leader chốt trong PR #63): khối 1, 2, 3 ở sidebar; trang chính theo thứ tự tab
+    side = [s.value for s in at.sidebar.subheader]
+    assert side[0].startswith("Bàn ăn")  # số người đổi theo việc #11 đã có hay chưa
+    assert side[1:] == BLOCK_TITLES[1:3]
+    main = [s.value for s in at.main.subheader]
+    assert main == [BLOCK_TITLES[i] for i in (3, 4, 7, 6, 5, 8)]
 
 
 # ---- khối 1 Bàn ăn ----
