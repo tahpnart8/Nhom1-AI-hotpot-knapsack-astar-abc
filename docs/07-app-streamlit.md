@@ -9,7 +9,7 @@ Khung giao diện tham khảo: mở `reference/demo_chot_mon_lau.html` bằng tr
 3. **Bình chọn:** chọn tên mình ở ô "Đang chấm cho"; mỗi món bấm để đổi Không → Thích → Rất thích. Cạnh mỗi món hiện tên (chữ cái đầu) những người đã thích.
 4. **Xem đơn gọi đề xuất:** app tự chạy lại sau mỗi thay đổi.
 5. **Điều chỉnh:**
-   - "Giữ lượng này": ghim mức hiện tại làm mức tối thiểu.
+   - "Ghim: luôn gọi ít nhất x phần": ghim mức hiện tại làm mức tối thiểu. "Gọi thêm nửa phần" (món không có nửa phần: "Gọi thêm 1 phần"): ghim ở mức hiện tại + 1. Các nút nằm trong popover "…" cuối dòng (PR #63).
    - "Bỏ ghim".
    - "Bỏ món".
    - Ở mục "Được thích nhưng chưa gọi": "Ghim nửa" / "Ghim 1 phần", hoặc "Gọi lại" nếu món đang bị bỏ.
@@ -21,7 +21,7 @@ Khung giao diện tham khảo: mở `reference/demo_chot_mon_lau.html` bằng tr
 | Thao tác | Với người dùng | Trong mô hình |
 |---|---|---|
 | Thích / Rất thích | "Muốn ăn, ưu tiên hơn", không bắt buộc gọi | Cộng vào V_d (mềm) |
-| Ghim / Giữ lượng này | "Chắc chắn gọi ít nhất từng này" | Mức tối thiểu m_d, trừ trước (cứng) |
+| Ghim / Gọi thêm | "Chắc chắn gọi ít nhất từng này" | Mức tối thiểu m_d, trừ trước (cứng) |
 | Bỏ món | "Không gọi món này" | Loại món khỏi bài (cứng) |
 
 Món được thích chưa chắc được gọi; món chỉ được gọi nếu đáng tiền và đáng chỗ trong bụng so với các món khác.
@@ -47,7 +47,7 @@ Món được thích chưa chắc được gọi; món chỉ được gọi nế
 - **Hai thanh**: "Tiền (gồm nồi) X / B" và "Sức ăn X g / Z g". Thanh **chuyển đỏ khi dùng ≥ 97%**.
 - **Bảng món**:
   - Dòng đầu là nồi (số ngăn, các vị, tiền nồi).
-  - Mỗi món một dòng: tên, nhãn "ghim ≥ x phần" nếu có, dòng phụ "2 phần + 1 nửa phần · 450 g", cột Lượng (2,5), Tiền, Điểm, nút "Giữ lượng này" hoặc "Bỏ ghim", nút "Bỏ món".
+  - Mỗi món một dòng: tên, nhãn "ghim ≥ x phần" nếu có, dòng phụ "2 phần + 1 nửa phần · 450 g", cột Lượng (2,5), Tiền, Điểm, popover "…" gồm "Ghim: luôn gọi ít nhất x phần" hoặc "Bỏ ghim", "Gọi thêm nửa phần", "Bỏ món" (giao diện mới, PR #63).
   - Sắp theo thứ tự nhóm món, rồi theo s giảm dần.
 - **Ai được ăn món mình thích**: mỗi người một chip "Tên  được/tổng" (số món mình thích có trong đơn trên số món mình thích). Tô khác nếu được 0.
 - **Được thích nhưng chưa gọi**: mỗi món có V > 0 và lượng 0, gồm tên, điểm 1 phần (V), lý do ("Thêm nửa phần sẽ vượt tiền 105.000 đ, quá sức ăn 65 g"), nút Ghim nửa / Ghim 1 phần. Món đã bị bỏ thì ghi "Bạn đã bỏ món này" và có nút "Gọi lại".
