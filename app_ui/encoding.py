@@ -4,11 +4,26 @@ Khối cho thấy biến nguyên s của một món ứng với cách gọi th�
 và được bao nhiêu điểm. Mọi số lấy từ hotpot.model; ở đây không viết lại công thức nào.
 """
 
+import dataclasses
+from collections.abc import Mapping
+
+import pandas as pd
 import streamlit as st
 
-from app_ui.format import format_order_text
-from hotpot.data import Dish
-from hotpot.model import EPS, cost_of, gram_of, qty, value_of
+from app_ui import state
+from app_ui.format import format_grams, format_money, format_num1, format_order_text, format_score
+from hotpot.data import Dish, Instance
+from hotpot.model import APPETITE_G, EPS, build_problem, cost_of, gram_of, qty, value_of
+
+TITLE = "Một món được mã hoá thế nào"
+LABEL = "Chọn món để xem bảng mức"
+INTRO = (
+    "Mỗi món chỉ có **một biến nguyên s** = số nửa phần quy đổi. Bảng cho thấy mỗi giá trị của s ứng "
+    "với cách gọi thật nào, tốn bao nhiêu và được bao nhiêu điểm với bình chọn hiện tại. "
+    "Dòng tô màu là mức đang được chọn."
+)
+COLUMNS = ["s", "Lượng", "Cách gọi thật", "Tiền", "Gam", "Điểm", "Điểm thêm"]
+DEFAULT_DISH = "bo1"  # món mở sẵn như demo dòng 441 (bước 2 của kịch bản bảo vệ)
 
 # ---- phần thuần (không đụng st) để test ----
 
@@ -48,7 +63,84 @@ def _level_table(
     return rows, S, show
 
 
+def _build_instance(menu: list[Dish], broths: Mapping[str, dict], ss: Mapping) -> Instance:
+    """Dựng Instance của bàn hiện tại từ các khoá session_state (docs/07 mục 5).
+
+    votes của Instance theo thứ tự members; người chưa có phiếu thì để dict rỗng.
+    """
+    members = ss["members"]
+    prices = {k: v["price"] for k, v in broths.items()}
+    return Instance(
+        dishes=list(menu),
+        appetites_g=[float(APPETITE_G[m["appetite"]]) for m in members],
+        budget=int(ss["budget"]),
+        pot_price=state.pot_price(ss["pot_size"], ss["broths"], prices),
+        votes=[dict(ss["votes"].get(m["name"], {})) for m in members],
+        r=float(ss["decay"]),
+        pins=dict(ss["pins"]),
+        bans=set(ss["bans"]),
+    )
+
+
+def _instance_from_state() -> Instance | None:
+    """Instance của bàn hiện tại; None khi menu hoặc vị nồi chưa có dữ liệu (#11).
+
+    state.py chưa có hàm công khai dựng Instance nên khối tự dựng từ session_state.
+    """
+    menu, broths = state.get_menu(), state.get_broths()
+    if not menu or broths is None:
+        return None
+    return _build_instance(menu, broths, st.session_state)
+
+
+def _dish_votes(P_all, dish_id: str) -> int:
+    """V_d của món trong bài chưa ghim, chưa bỏ: món bị Bỏ món vẫn có V, món không ai thích V = 0."""
+    return next((x.V for x in P_all.dishes if x.dish.id == dish_id), 0)
+
+
+def _current_level(last_result: dict | None, dish_id: str) -> int:
+    """Mức s tuyệt đối của món trong lời giải gần nhất (chốt 40: levels_abs, đã gồm phần ghim).
+
+    Chưa có lời giải (khối 5 chưa chạy) hoặc bài vô nghiệm thì 0, như levelsOf của demo.
+    """
+    if not last_result:
+        return 0
+    return int(last_result.get("levels_abs", {}).get(dish_id, 0))
+
+
+def _format_table(rows: list[dict]) -> pd.DataFrame:
+    """Đổi số thô sang chữ kiểu Việt Nam, đúng 7 cột như demo dòng 452."""
+    return pd.DataFrame(
+        {
+            "s": r["s"],
+            "Lượng": format_num1(r["qty"]),
+            "Cách gọi thật": r["text"],
+            "Tiền": format_money(r["cost"]),
+            # demo hiện gam không đơn vị; tên cột đã nói là gam
+            "Gam": format_grams(r["grams"]).removesuffix(" g"),
+            "Điểm": format_score(r["value"]),
+            "Điểm thêm": "" if r["gain"] is None else "+" + format_score(r["gain"]),
+        }
+        for r in rows
+    )[COLUMNS]
+
+
 def render() -> None:
     """Khối 6: Một món được mã hoá thế nào. Chủ khối: module A (P7-A1)."""
-    st.subheader("Một món được mã hoá thế nào")
-    st.info("Đang làm (P7-A1)")
+    st.subheader(TITLE)
+    inst = _instance_from_state()
+    if inst is None:
+        st.info(state.PENDING_MSG)
+        return
+    st.caption(INTRO)
+    by_id = {d.id: d for d in inst.dishes}
+    ids = list(by_id)
+    index = ids.index(DEFAULT_DISH) if DEFAULT_DISH in ids else 0
+    dish_id = st.selectbox(LABEL, ids, index=index, format_func=lambda i: by_id[i].name)
+    d = by_id[dish_id]
+    P = build_problem(inst)
+    P_all = build_problem(dataclasses.replace(inst, pins={}, bans=set()))
+    V = _dish_votes(P_all, d.id)
+    cur = _current_level(st.session_state.get("last_result"), d.id)
+    rows, _, _ = _level_table(d, V, inst.r, P.cap_money0, P.cap_gram0, cur)
+    st.dataframe(_format_table(rows), hide_index=True, width="stretch")
