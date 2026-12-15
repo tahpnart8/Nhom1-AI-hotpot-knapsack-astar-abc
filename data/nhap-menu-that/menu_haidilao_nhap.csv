@@ -1,0 +1,69 @@
+id,ten,nhom,gia_phan,gam_phan,co_nua_phan,gia_nua_phan,nguon
+bo1,Ba chỉ bò,Bò,237600,200,1,129600,S1 gia+nua_phan; uoc_luong: gam = thit lat 200g/phan
+bo2,Thịt bò tẩm ướp đặc biệt,Bò,237600,200,1,129600,S1 gia+nua_phan (ten goc co ten quan); uoc_luong: gam = thit lat 200g/phan
+bo3,Thịt bò cao cấp,Bò,237600,200,1,129600,S1 gia+nua_phan; uoc_luong: gam = thit lat 200g/phan
+bo4,Thịt bò bông tuyết thái lát,Bò,162000,200,0,0,S1 gia; khong thay nua_phan tren S1; uoc_luong: gam = thit lat 200g/phan
+bo5,Bò phi lê sốt mật ong,Bò,129600,150,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = thit uop mieng lon 150g/phan
+bo6,Bò viên Triều Châu,Bò,97200,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = vien 200g/phan
+bo7,Bò Wagyu F1 thăn ngoại,Bò,950400,150,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = thit cao cap 150g/phan
+he1,Thăn heo hương vị Việt,Heo,64800,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = thit lat 200g/phan
+he2,Xúc xích phô mai,Heo,118800,200,1,64800,S1 gia+nua_phan; uoc_luong: gam = vien/xuc xich 200g/phan
+he3,Thịt nạc dăm,Heo,165000,200,0,0,uoc_luong: gia = S2 110000 x 1.5 (tang gia ~1.4 + VAT 8%); khong ro nua_phan; gam = thit lat 200g/phan
+he4,Thịt heo sau cổ,Heo,255000,200,0,0,uoc_luong: gia = S2 170000 x 1.5; khong ro nua_phan; gam = thit lat 200g/phan
+he5,Viên thịt heo nấm hương,Heo,179000,200,0,0,uoc_luong: gia = S2 119000 x 1.5 lam tron len nghin; khong ro nua_phan; gam = vien 200g/phan
+he6,Thịt heo giăm bông,Heo,210000,200,0,0,uoc_luong: gia = S2 140000 x 1.5; khong ro nua_phan; gam = thit lat 200g/phan
+hs1,Tôm sú,Hải sản,194400,250,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = hai san co vo 250g/phan
+hs2,Tôm băm tổng hợp,Hải sản,216000,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = cha/bam 200g/phan
+hs3,Tôm phỉ thuý,Hải sản,205200,200,1,108000,S1 gia+nua_phan; uoc_luong: gam = cha/bam 200g/phan
+hs4,Cá basa phi lê,Hải sản,194400,250,1,108000,S1 gia+nua_phan (ten goc co ten quan); uoc_luong: gam = ca phi le 250g/phan
+hs5,Cá diêu hồng,Hải sản,237600,300,1,129600,S1 gia+nua_phan; uoc_luong: gam = ca lat co xuong 300g/phan
+hs6,Mực nang baby,Hải sản,129600,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = muc/bach tuoc 200g/phan
+hs7,Bạch tuộc baby,Hải sản,129600,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = muc/bach tuoc 200g/phan
+hs8,Mực ngọc thái lát,Hải sản,108000,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = muc/bach tuoc 200g/phan
+hs9,Ếch,Hải sản,75600,250,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = co xuong 250g/phan
+hs10,Hải sản thập cẩm,Hải sản,388800,400,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = dia tong hop 400g/phan
+hs11,Chả tôm Kim Ngọc Mãn Đường,Hải sản,205200,200,1,108000,S1 gia+nua_phan; uoc_luong: gam = cha/bam 200g/phan
+hs12,Tôm hồ điệp,Hải sản,118800,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = cha/bam 200g/phan
+vd1,Đậu phụ phô mai,Viên & đậu hũ,108000,180,1,64800,S1 gia+nua_phan; uoc_luong: gam = vien/dau che bien 180g/phan
+vd2,Viên tôm,Viên & đậu hũ,86400,180,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = vien 180g/phan
+vd3,Thanh cua,Viên & đậu hũ,129600,180,1,75600,S1 gia+nua_phan; uoc_luong: gam = vien/thanh 180g/phan
+vd4,Phù trúc trứng cá,Viên & đậu hũ,129600,180,1,75600,S1 gia+nua_phan; uoc_luong: gam = vien/dau che bien 180g/phan
+vd5,Túi tiền may mắn trứng cá,Viên & đậu hũ,194400,180,1,108000,S1 gia+nua_phan; uoc_luong: gam = vien/dau che bien 180g/phan
+vd6,Đậu phụ,Viên & đậu hũ,43200,250,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = dau hu tuoi 250g/phan
+vd7,Đậu phụ ngàn lớp,Viên & đậu hũ,43200,200,0,0,S1 gia (S1 xep nhom thit); khong thay nua_phan; uoc_luong: gam = dau che bien 200g/phan
+vd8,Đậu phụ ky cuộn,Viên & đậu hũ,64800,90,0,0,S1 chi ban nua_phan -> quy 1 nua phan = 1 phan; uoc_luong: gam = 1/2 cua 180g
+vd9,Phù trúc (váng đậu),Viên & đậu hũ,54000,150,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = dau hu ky 150g/phan
+vd10,Đậu phụ cá,Viên & đậu hũ,48600,90,0,0,S1 chi ban nua_phan -> quy 1 nua phan = 1 phan; uoc_luong: gam = 1/2 cua 180g
+vd11,Trứng cút,Viên & đậu hũ,43200,100,0,0,S1 chi ban nua_phan -> quy 1 nua phan = 1 phan; uoc_luong: gam = ~10 qua x 10g
+vd12,Hoành thánh trứng,Viên & đậu hũ,54000,160,0,0,S1 gia (nhom Mon khac); khong thay nua_phan; uoc_luong: gam = ha cao/hoanh thanh 160g/phan
+rn1,Rau thập cẩm,Rau & nấm,64800,300,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = rau 300g/phan
+rn2,Cải thảo,Rau & nấm,64800,300,1,37800,S1 gia+nua_phan; uoc_luong: gam = rau 300g/phan
+rn3,Tần ô,Rau & nấm,54000,250,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = rau la 250g/phan
+rn4,Nấm kim châm,Rau & nấm,64800,200,1,32400,S1 gia+nua_phan; uoc_luong: gam = nam 200g/phan
+rn5,Nấm đùi gà,Rau & nấm,64800,200,1,32400,S1 gia+nua_phan; uoc_luong: gam = nam 200g/phan
+rn6,Bắp Mỹ,Rau & nấm,64800,250,1,37800,S1 gia+nua_phan (khac demo: co nua phan); uoc_luong: gam = cu/bap 250g/phan
+rn7,Nấm hương,Rau & nấm,64800,200,1,37800,S1 gia+nua_phan; uoc_luong: gam = nam 200g/phan
+rn8,Nấm bào ngư,Rau & nấm,64800,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = nam 200g/phan
+rn9,Nấm bạch tuyết,Rau & nấm,64800,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = nam 200g/phan
+rn10,Nấm rừng tổng hợp,Rau & nấm,108000,250,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = dia nam tong hop 250g/phan
+rn11,Rau muống,Rau & nấm,54000,250,1,27000,S1 gia+nua_phan; uoc_luong: gam = rau la 250g/phan
+rn12,Cải thìa,Rau & nấm,54000,250,1,27000,S1 gia+nua_phan; uoc_luong: gam = rau la 250g/phan
+rn13,Rau mồng tơi,Rau & nấm,54000,250,1,27000,S1 gia+nua_phan; uoc_luong: gam = rau la 250g/phan
+rn14,Khoai tây,Rau & nấm,43200,250,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = cu 250g/phan
+rn15,Rong biển,Rau & nấm,32400,100,0,0,S1 chi ban nua_phan -> quy 1 nua phan = 1 phan; uoc_luong: gam = 1/2 cua 200g
+tb1,Mì kéo tay (múa mì),Tinh bột,21600,150,0,0,S1 gia (gom mua mi; S3/S4 noi 20000 chua VAT); uoc_luong: gam = 1 suat mi 150g
+tb2,Mì ăn liền,Tinh bột,10800,100,0,0,S1 gia; uoc_luong: gam = 1 goi 100g (giong demo)
+tb3,Miến khoai lang,Tinh bột,43200,200,1,27000,S1 gia+nua_phan; uoc_luong: gam = mien/bun 200g/phan
+tb4,Bánh gạo phô mai,Tinh bột,64800,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = banh gao 200g/phan
+tb5,Bún sợi nưa,Tinh bột,75600,200,1,43200,S1 gia+nua_phan; uoc_luong: gam = mien/bun 200g/phan
+tb6,Miến dong,Tinh bột,32400,200,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = mien/bun 200g/phan
+ml1,Ruột vịt,Món lạ,108000,75,0,0,S1 chi ban nua_phan -> quy 1 nua phan = 1 phan; uoc_luong: gam = 1/2 cua noi tang 150g
+ml2,Óc heo,Món lạ,97200,120,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = 120g (giong demo)
+ml3,Huyết vịt,Món lạ,86400,250,1,43200,S1 gia+nua_phan; uoc_luong: gam = huyet 250g/phan (giong demo)
+ml4,Lá sách thiên tầng giòn,Món lạ,162000,150,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = noi tang 150g/phan
+ml5,Bao tử bò giòn,Món lạ,237600,150,1,129600,S1 gia+nua_phan (ten goc co ten quan); uoc_luong: gam = noi tang 150g/phan
+ml6,Cật heo,Món lạ,97200,75,0,0,S1 chi ban nua_phan -> quy 1 nua phan = 1 phan; uoc_luong: gam = 1/2 cua noi tang 150g
+ml7,Chân gà rút xương,Món lạ,151200,200,1,86400,S1 gia+nua_phan; uoc_luong: gam = 200g/phan
+ml8,Bao tử cá basa,Món lạ,108000,150,0,0,S1 gia (S1 xep nhom thit); khong thay nua_phan; uoc_luong: gam = noi tang 150g/phan
+ml9,Lá sách thiên tầng trắng,Món lạ,162000,150,0,0,S1 gia; khong thay nua_phan; uoc_luong: gam = noi tang 150g/phan
+ml10,Thịt cừu,Món lạ,129600,100,0,0,S1 chi ban nua_phan (ten goc co ten quan) -> quy 1 nua phan = 1 phan; uoc_luong: gam = 1/2 cua 200g
