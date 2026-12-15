@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from app_ui import order, state
+from hotpot.model import build_problem
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "expected_demo.json").read_text(encoding="utf-8"))
 
@@ -58,3 +59,25 @@ def test_build_instance_copies_state():
     inst.pins["x"] = 1
     inst.bans.add("y")
     assert "x" not in ss["pins"] and "y" not in ss["bans"]
+
+
+# ---- vô nghiệm ----
+
+
+def test_infeasible_messages():
+    # bàn 10, ngân sách 300.000 < tiền nồi 356.000
+    inst = table_inst("ban_10_nguoi", budget=300_000)
+    P = build_problem(inst)
+    assert P.infeasible and P.cap_money0 < 0
+    assert order.infeasible_message(P) == "Ngân sách chưa đủ tiền nồi"
+    # bàn 4, ghim bo1 ở 20 nửa phần (10 phần) vượt sức ăn
+    inst = table_inst("ban_4_nguoi", pins={"bo1": 20})
+    P = build_problem(inst)
+    assert P.infeasible and P.cap_money0 == 1_012_000
+    assert order.infeasible_message(P) == "Các món đã ghim đã vượt ngân sách hoặc sức ăn"
+
+
+def test_solve_cached_skips_solve_when_infeasible():
+    inst = table_inst("ban_4_nguoi", pins={"bo1": 20})
+    P, res = order.solve_cached("khoa-thu", "abc", inst)
+    assert P.infeasible and res is None
