@@ -13,7 +13,9 @@ pip install -r requirements.txt ruff
 workflow\scripts\setup-dev.ps1    # macOS, Linux: sh workflow/scripts/setup-dev.sh
 ```
 
-Lệnh cuối bật hook kiểm commit. Git phải đặt đúng tên và email gắn với tài khoản GitHub của bạn.
+Lệnh cuối bật hook kiểm commit.
+
+**Để commit được tính công:** `git config --global user.email` phải là một email **đã xác minh** trong <https://github.com/settings/emails> (hoặc email dạng `...@users.noreply.github.com` của bạn). Email khác thì commit vẫn lên repo nhưng **không được tính cho bạn** trên trang Contributors; CI sẽ báo đỏ để bạn sửa kịp.
 
 ## 2. Làm một việc: 5 bước
 
@@ -37,6 +39,8 @@ pytest -q
 
 Xanh thì commit. Không hiểu đoạn nào thì hỏi AI giải thích trước khi commit.
 
+**Commit nhỏ và thường xuyên**: mỗi hàm hoặc mỗi phần nhỏ kèm test của nó là một commit, một issue thường có 4 đến 10 commit. Repo dùng rebase merge nên **mọi commit của bạn đều được giữ trên `main` và tính công**; đừng gộp chúng lại thành một (không squash, không amend dồn).
+
 **Bước 4. Mở PR**: `/hotpot-mo-pr` (Antigravity: `/mo-pr`). AI kiểm lại và mở PR tiếng Việt có `Closes #N`.
 
 **Bước 5. Chờ duyệt.** Phát (hoặc Long với phần code) duyệt và merge. Có góp ý thì sửa trên cùng nhánh rồi push lại.
@@ -56,6 +60,7 @@ Xanh thì commit. Không hiểu đoạn nào thì hỏi AI giải thích trướ
 ## 4. Mấy điều nên nhớ
 
 - **Mỗi người tự commit phần của mình**, từ máy mình. Thầy chấm cột chia việc.
+- **Commit chỉ được tính khi vào `main`**: mở PR sớm, sửa góp ý nhanh để được merge. Xem công của từng người ở tab Insights > Contributors của repo.
 - **Công thức lấy từ `docs/01`**, logic bám `reference/demo_chot_mon_lau.html`. Bàn 4 người phải ra **295**, bàn 10 người **1.089**.
 - **Không dùng thư viện làm thay thuật toán** (simpleai, deap...): thầy chấm "cài đặt lại từ đầu".
 - **Chỉ sửa file issue cho phép.** Thấy lỗi ở phần người khác thì ghi vào issue, nhắn họ.

@@ -22,4 +22,4 @@ sh workflow/scripts/check-contributors.sh identity
 
 echo "Done. Hooks are active for this clone (core.hooksPath = .githooks)."
 echo "Commits are authored as: $name <$email>"
-echo "Make sure that e-mail is added to your GitHub account, or CI will reject your commits."
+echo "Kiểm email trên có trong https://github.com/settings/emails (đã xác minh). Không thì commit không được tính công và CI báo đỏ."
