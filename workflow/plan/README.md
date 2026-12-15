@@ -56,7 +56,7 @@ Mã `P<giai đoạn>-<module><số>`. Mỗi việc là một issue; cột Issue 
 | P7-C1 | Khối 8 Nếu đổi ngân sách thì sao, "Được thích nhưng chưa gọi" | C | P5-C1, P7-D3 || #32 |
 | P7-A2 | Khối 9 Mô hình đang chạy | A | P7-D1 || #33 |
 | P7-A3 | Menu thật `data/menu.csv`, `data/broths.csv` + test dữ liệu (nút chọn menu do Tú làm ở P7-D2) | A | P1-A1 || #34 |
-| P7-C2 | Làm lại giao diện (theme, CSS, khối thương hiệu), đổi tên app thành Haidilẫu | C | P7-D3, P7-B1, P7-C1 || #60 |
+| P7-C2 | Làm lại giao diện (theme, CSS, khối thương hiệu), đổi tên app thành AnhHaiđilẫu | C | P7-D3, P7-B1, P7-C1 || #60 |
 | P7-D4 | Rà toàn app theo kịch bản demo `docs/07` mục 7 | D | mọi P7 || #35 |
 
 ## 4. File của ai
