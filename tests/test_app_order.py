@@ -6,9 +6,12 @@ import json
 from pathlib import Path
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from app_ui import order, state
 from hotpot.model import build_problem
+
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "expected_demo.json").read_text(encoding="utf-8"))
 
@@ -261,3 +264,90 @@ def test_cert_texts():
     assert kind == "error" and "sau 250.000 nút sinh ra" in text and "chế độ Tự động" in text
     kind, text = order.cert_message({"status": "infeasible"})
     assert kind == "error" and "Không tìm được đơn gọi hợp lệ" in text
+
+
+# ---- chạy cả app (solve thật) ----
+
+
+def run_app() -> AppTest:
+    at = AppTest.from_file(APP).run(timeout=60)
+    assert not at.exception
+    return at
+
+
+def metrics(at: AppTest) -> list[str]:
+    return [m.value for m in at.metric]
+
+
+def test_app_ban10_end_to_end():
+    at = run_app()
+    assert metrics(at) == ["1.089", "298.800 đ", "26,5"]
+    assert any("Đã chứng minh" in s.value for s in at.success)
+    lr = at.session_state["last_result"]
+    assert set(lr) == {"inst", "P", "res", "levels_abs"}
+    assert lr["res"]["status"] == "proved" and lr["res"]["value"] + lr["res"]["forced_value"] == 1089
+    assert any("Được thích nhưng chưa gọi" in m.value for m in at.markdown)
+
+
+def test_app_keep_pin_then_unpin():
+    at = run_app()
+    at.button(key="order_keep_bo2").click().run(timeout=60)
+    assert not at.exception
+    assert at.session_state["pins"] == {"bo2": 1}  # mức tuyệt đối: 1 nửa phần
+    assert metrics(at)[0] == "1.089"  # ghim s = 1 vẫn tối ưu (bản JS đo cùng giá trị)
+    assert any("ghim ≥ 0,5 phần" in m.value for m in at.markdown)
+    assert [b.label for b in at.button if b.key == "order_unpin_bo2"] == ["Bỏ ghim"]
+    assert not [b for b in at.button if b.key == "order_keep_bo2"]
+    at.button(key="order_unpin_bo2").click().run(timeout=60)
+    assert at.session_state["pins"] == {}
+
+
+def test_app_ban_dish():
+    at = run_app()
+    at.button(key="order_ban_bo1").click().run(timeout=60)
+    assert not at.exception
+    assert at.session_state["bans"] == {"bo1"}
+    assert metrics(at)[0] == "978"  # giá trị tối ưu khi bỏ ba chỉ bò Mỹ
+    assert not [b for b in at.button if b.key == "order_ban_bo1"]
+
+
+def test_app_ban_removes_pin():
+    at = run_app()
+    at.button(key="order_keep_bo2").click().run(timeout=60)
+    at.button(key="order_ban_bo2").click().run(timeout=60)
+    assert at.session_state["pins"] == {} and at.session_state["bans"] == {"bo2"}
+
+
+def test_app_infeasible_budget():
+    at = run_app()
+    at.session_state["budget"] = 300_000
+    at.run(timeout=60)
+    assert not at.exception
+    assert metrics(at) == ["–", "–", "–"]
+    assert [e.value for e in at.error] == ["Ngân sách chưa đủ tiền nồi"]
+    assert not [b for b in at.button if b.key and b.key.startswith("order_ban_")]  # bảng ẩn
+    lr = at.session_state["last_result"]
+    assert lr["inst"] is not None and lr["res"] is None  # chốt 65
+
+
+def test_app_infeasible_pin_can_be_removed():
+    at = run_app()
+    at.session_state["pins"] = {"bo1": 40}
+    at.run(timeout=60)
+    assert [e.value for e in at.error] == ["Các món đã ghim đã vượt ngân sách hoặc sức ăn"]
+    at.button(key="order_unpin_bo1").click().run(timeout=60)  # chốt 51
+    assert not at.error and metrics(at)[0] == "1.089"
+
+
+def test_app_abc_mode_gives_warning_line():
+    at = run_app()
+    at.session_state["mode"] = "abc"
+    at.run(timeout=60)
+    assert not at.exception
+    # Seed cố định: ABC thường chưa chạm cận trên nên ra dòng vàng bound_root; nếu chạm thì là proved
+    res = at.session_state["last_result"]["res"]
+    assert res["mode"] == "abc" and res["status"] in ("bound_root", "proved")
+    if res["status"] == "bound_root":
+        assert any("đạt ít nhất" in w.value for w in at.warning)
+    else:
+        assert any("Đã chứng minh" in s.value for s in at.success)
