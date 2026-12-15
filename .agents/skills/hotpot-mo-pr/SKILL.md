@@ -1,6 +1,7 @@
 ---
 name: hotpot-mo-pr
 description: Kiểm tra việc đã làm xong rồi mở Pull Request tiếng Việt cho một issue của đồ án lẩu, không có dòng ghi công AI. Dùng khi code xong và người dùng muốn mở, tạo hay nộp PR.
+model: claude-sonnet-5-5
 ---
 
 Mở đúng một PR cho nhánh hiện tại. Kiểm trước, mở sau cùng.
