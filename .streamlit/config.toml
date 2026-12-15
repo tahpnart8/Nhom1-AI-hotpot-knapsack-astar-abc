@@ -1,0 +1,21 @@
+# Giao diện Haidilẫu (issue #60, P7-C2). Màu lấy từ bản demo của nhóm (reference/demo_chot_mon_lau.html):
+# đỏ ớt làm màu nhấn, nền sáng hơi ấm. Có cả bản sáng và bản tối; app theo chế độ của máy,
+# người xem đổi được trong menu Settings của Streamlit. CSS thêm nằm ở app_ui/theme.py.
+
+[theme]
+font = "sans-serif"
+baseRadius = "0.65rem"
+
+[theme.light]
+primaryColor = "#C8243A"
+backgroundColor = "#FAF5F2"
+secondaryBackgroundColor = "#F3EBE7"
+textColor = "#1D1A22"
+borderColor = "#E6DAD4"
+
+[theme.dark]
+primaryColor = "#FF5A6E"
+backgroundColor = "#141118"
+secondaryBackgroundColor = "#28222E"
+textColor = "#EEEAF2"
+borderColor = "#3B3442"

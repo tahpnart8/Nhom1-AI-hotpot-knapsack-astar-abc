@@ -1,16 +1,16 @@
-"""App Streamlit "Chốt món lẩu nhóm". Chỉ giao diện; thuật toán import từ hotpot/.
+"""App Streamlit "Haidilẫu" cho bài "Chốt món lẩu nhóm". Chỉ giao diện; thuật toán import từ hotpot/.
 
 Đặc tả: docs/07-app-streamlit.md. Chạy: streamlit run app.py
 """
 
 import streamlit as st
 
-from app_ui import budget_pot, encoding, internals, menu_vote, mode, model_info, order, state, table
+from app_ui import budget_pot, encoding, internals, menu_vote, mode, model_info, order, state, table, theme
 from app_ui import whatif as whatif_block  # tránh nhầm với hotpot.whatif
 
-st.set_page_config(page_title="Chốt món lẩu nhóm", layout="wide")
-st.title("Chốt món lẩu nhóm")
-st.caption("Gọi món nào, mỗi món mấy phần, để vừa tiền, vừa no, và cả bàn được ăn món mình thích nhất.")
+st.set_page_config(page_title=theme.APP_NAME, page_icon=theme.LOGO_SVG, layout="wide")
+theme.apply()  # CSS chung (P7-C2, issue #60)
+theme.render_header()  # khối thương hiệu Haidilẫu, giữ dòng giới thiệu cũ
 
 state.init_state()
 
