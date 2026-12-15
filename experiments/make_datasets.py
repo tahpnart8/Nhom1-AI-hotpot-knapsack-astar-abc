@@ -7,6 +7,7 @@ Chạy: python -m experiments.make_datasets          (240 bộ, chưa gồm D3 k
 from __future__ import annotations
 
 import argparse
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -47,6 +48,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Sinh bộ dữ liệu thực nghiệm D1–D3")
     parser.add_argument("--both", action="store_true", help="chỉ sinh 30 bộ D3 kiểu both (cần greedy, #23)")
     args = parser.parse_args(argv)
+    # Console Windows mặc định cp1252 không in được tiếng Việt có dấu
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     counts: Counter[str] = Counter()
     for config, seed in dataset_configs(both=args.both):
