@@ -131,3 +131,98 @@ def test_highlight_marks_only_current_row():
     assert marked == {6}
     assert df.loc[6, "Tiền"] == "507.000 đ" and df.loc[7, "Điểm thêm"] == "+10,8"
     assert df.loc[0, "Điểm thêm"] == "" and df.loc[7, "Điểm"] == "206,8"
+
+
+# ---- ghi chú dưới bảng ----
+
+
+def _note_of(preset: str, dish_id: str, cur: int | None = None) -> str:
+    from app_ui.encoding import _note
+
+    rows, S, show, _, V = _table(preset, dish_id, cur=cur)
+    inst = load_preset(str(ROOT / "data" / "presets_demo.json"), preset, list(MENU.values()))
+    P = build_problem(inst)
+    return _note(MENU[dish_id], S, show, V, inst.r, P.cap_gram0)
+
+
+def test_note_bo1_ban_10():
+    assert _note_of("ban_10_nguoi", "bo1") == (
+        "Bàn này cho phép tối đa s = 31 (15,5 phần), suy ra từ sức ăn 4.650 g và ngân sách; "
+        "bảng chỉ hiện 9 mức đầu. Điểm bình chọn của món: 10 × 10 = 100. "
+        'Cột "Điểm thêm" giảm dần: đó là lý do thuật toán không dồn tiền vào một món.'
+    )
+
+
+def test_note_dish_nobody_likes():
+    note = _note_of("ban_4_nguoi", "rn3")
+    assert note.startswith("Bàn này cho phép tối đa s = 14 (7 phần)")
+    assert note.endswith("Chưa ai thích món này nên mọi mức đều 0 điểm.")
+
+
+# ---- chạy khối bằng AppTest (chưa phải kiểm bằng mắt trên trình duyệt) ----
+
+
+def _block_app():
+    """Ứng dụng tối thiểu: khởi tạo trạng thái (bàn mẫu 10 người) rồi chỉ vẽ khối 6."""
+    from app_ui import encoding, state
+
+    state.init_state()
+    encoding.render()
+
+
+def _run():
+    from streamlit.testing.v1 import AppTest
+
+    return AppTest.from_function(_block_app, default_timeout=60).run()
+
+
+def test_apptest_default_shows_bo1_table():
+    at = _run()
+    assert not at.exception
+    assert at.selectbox[0].value == "bo1"
+    df = at.dataframe[0].value
+    assert list(df.columns) == ["s", "Lượng", "Cách gọi thật", "Tiền", "Gam", "Điểm", "Điểm thêm"]
+    assert len(df) == 9
+    assert df["Cách gọi thật"].tolist()[:3] == ["không gọi", "1 nửa phần", "1 phần"]
+    assert any(c.value.startswith("Bàn này cho phép tối đa s = 31 (15,5 phần)") for c in at.caption)
+
+
+def test_apptest_pick_noodle_and_unliked_dish():
+    at = _run()
+    at.selectbox[0].set_value("tb2").run()
+    assert not at.exception
+    assert at.dataframe[0].value["Lượng"].tolist()[:4] == ["0", "1", "2", "3"]
+    at.selectbox[0].set_value("rn3").run()  # món ít người thích: bảng vẫn dựng được
+    assert not at.exception
+    assert len(at.dataframe[0].value) >= 1
+
+
+def test_apptest_decay_changes_score_column():
+    at = _run()
+    before = at.dataframe[0].value["Điểm"].tolist()
+    at.session_state["decay"] = 0.8
+    at.run()
+    assert not at.exception
+    assert at.dataframe[0].value["Điểm"].tolist() != before
+
+
+def test_apptest_pins_bans_and_last_result_do_not_break():
+    at = _run()
+    at.session_state["pins"] = {"bo1": 4}
+    at.session_state["bans"] = {"he1"}
+    at.session_state["last_result"] = {"levels_abs": {"bo1": 6}}
+    at.run()
+    assert not at.exception
+    at.selectbox[0].set_value("he1").run()  # món bị Bỏ món vẫn xem được, dùng V thật
+    assert not at.exception
+    assert len(at.dataframe[0].value) == 9
+
+
+def test_apptest_pending_when_broths_missing(monkeypatch):
+    from app_ui import state
+
+    monkeypatch.setattr(state, "get_broths", lambda: None)
+    at = _run()
+    assert not at.exception
+    assert any("Đang chờ dữ liệu (#11)" in i.value for i in at.info)
+    assert len(at.dataframe) == 0
