@@ -122,6 +122,11 @@ def astar(
             status = "incumbent_optimal" if L > -math.inf else "infeasible"
             U = L
             break
+        # đếm nút sinh ra len(K), không phải nút mở rộng như JS dòng 305 (chốt 14); giờ kiểm mỗi 512 nút
+        if len(K) >= node_limit or (expanded % 512 == 0 and time.perf_counter() - t0 > time_limit):
+            status = "limit"
+            U = max(L, -heap[0][0])
+            break
         _, _, _, nid = pop(heap)
         k = K[nid]
         if k == D:
