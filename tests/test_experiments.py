@@ -1,10 +1,13 @@
 """Test bộ sinh dữ liệu thực nghiệm (docs/06 mục 3, docs/12 chốt 2, 18–23)."""
 
+import csv
+import dataclasses
 import re
 from collections import Counter
 
 import pytest
 
+from experiments import compute_opt
 from experiments.generator import (
     CATS,
     NO_MONEY_LIMIT,
@@ -15,9 +18,11 @@ from experiments.generator import (
     round_half_up,
 )
 from experiments.make_datasets import dataset_configs, main
-from hotpot.data import save_instance_json
+from hotpot.astar import astar
+from hotpot.data import load_menu, load_preset, save_instance_json
 from hotpot.greedy import greedy
 from hotpot.model import build_problem
+from hotpot.reference import solve_reference
 
 STRONG = {"dataset": "D3", "n": 40, "people": 10, "score": "strong", "tight": "money"}
 
@@ -185,3 +190,86 @@ def test_both_count(tmp_path, monkeypatch):
     first = {f.name: f.read_bytes() for f in files}
     main(["--both"])
     assert {f.name: f.read_bytes() for f in files} == first
+
+
+# ---- experiments/compute_opt.py (P6-E2, #24) ----
+
+
+@pytest.fixture
+def opt_solver(monkeypatch):
+    """solve_reference thật khi #18 đã vào main; chưa có thì thay bằng A* (bài mẫu A* chắc chắn tối ưu)."""
+    menu = load_menu("data/menu_demo.csv")
+    probe = build_problem(load_preset("data/presets_demo.json", "ban_4_nguoi", menu))
+    try:
+        solve_reference(probe, time_limit=10)
+    except NotImplementedError:
+        def fake(P, time_limit=120):
+            res = astar(P)
+            return {"levels": res["levels"], "value": res["value"], "status": "Optimal", "proven": True}
+
+        monkeypatch.setattr(compute_opt, "solve_reference", fake)
+    return menu
+
+
+def _write_presets(folder, menu, dataset=None):
+    folder.mkdir()
+    for name in ("ban_4_nguoi", "ban_10_nguoi"):
+        inst = load_preset("data/presets_demo.json", name, menu)
+        if dataset:
+            inst = dataclasses.replace(inst, meta={**inst.meta, "dataset": dataset})
+        save_instance_json(inst, str(folder / f"{name}.json"))
+
+
+def _opt(tmp_path, check, out="opt.csv"):
+    compute_opt.main(["--instances", str(tmp_path / "inst"), "--out", str(tmp_path / out), "--check", check])
+    return _read(tmp_path / out)
+
+
+def _read(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_compute_opt_presets(tmp_path, opt_solver):
+    _write_presets(tmp_path / "inst", opt_solver)
+    rows = {r["instance_id"]: r for r in _opt(tmp_path, "all")}
+    with open(tmp_path / "opt.csv", encoding="utf-8") as f:
+        assert f.readline().rstrip("\n").split(",") == compute_opt.COLUMNS
+    assert float(rows["ban_4_nguoi"]["opt"]) == pytest.approx(295, abs=1e-6)
+    assert float(rows["ban_10_nguoi"]["opt"]) == pytest.approx(1089, abs=1e-6)
+    assert rows["ban_4_nguoi"]["n_vars"] == "491" and rows["ban_10_nguoi"]["n_vars"] == "1415"
+    assert all(r["opt_proven"] == "True" and r["r"] == "0.6" for r in rows.values())
+    assert all(r["solver"] == "pulp_cbc" for r in rows.values())
+
+
+def test_compute_opt_extra_r_for_d3(tmp_path, opt_solver):
+    _write_presets(tmp_path / "inst", opt_solver, dataset="D3")
+    rows = _opt(tmp_path, "none")
+    assert sorted((r["instance_id"], r["r"]) for r in rows) == [
+        (name, r) for name in ("ban_10_nguoi", "ban_4_nguoi") for r in ("0.5", "0.6", "0.7", "0.8")]
+    by_r = {r["r"]: float(r["opt"]) for r in rows if r["instance_id"] == "ban_4_nguoi"}
+    assert by_r["0.5"] < by_r["0.6"] < by_r["0.7"] < by_r["0.8"]  # r lớn thì đĩa sau giữ nhiều điểm hơn
+
+
+def test_compute_opt_overwrite(tmp_path, opt_solver):
+    _write_presets(tmp_path / "inst", opt_solver)
+    (tmp_path / "out").mkdir()
+    first = _opt(tmp_path, "none", out="out/opt.csv")
+    second = _opt(tmp_path, "none", out="out/opt.csv")
+    drop = [{k: v for k, v in r.items() if k != "solver_time_s"} for r in first]
+    assert drop == [{k: v for k, v in r.items() if k != "solver_time_s"} for r in second]
+    assert [p.name for p in (tmp_path / "out").iterdir()] == ["opt.csv"]  # không sót file tạm
+
+
+def test_compute_opt_mismatch_exits(tmp_path, opt_solver, monkeypatch):
+    _write_presets(tmp_path / "inst", opt_solver)
+    real = compute_opt.astar
+
+    def off_by_one(P, **kw):
+        res = real(P, **kw)
+        return {**res, "value": res["value"] - 1}
+
+    monkeypatch.setattr(compute_opt, "astar", off_by_one)
+    with pytest.raises(SystemExit):
+        _opt(tmp_path, "all")
+    assert len(_read(tmp_path / "opt.csv")) == 2  # opt.csv vẫn ghi đủ trước khi thoát
