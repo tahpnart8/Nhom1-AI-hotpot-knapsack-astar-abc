@@ -93,3 +93,43 @@ def test_status_of_codes():
     assert _status_of(0, 0) == ("No Solution Found", False)
     assert _status_of(-1, -1) == ("Infeasible", False)
     assert _status_of(99, 0) == ("Unknown", False)
+
+
+def test_reference_budget_3600000(menu):
+    inst = table(menu, "ban_10_nguoi")
+    P, res = solve(inst, budget=3_600_000)
+    assert res["status"] == "Optimal"
+    assert res["value"] == pytest.approx(1091.4, abs=1e-6)  # không phải số nguyên
+    check_solution(inst, P, res)
+    assert P.budget == 3_600_000
+
+
+def test_reference_r_1(menu):
+    inst = table(menu, "ban_4_nguoi", r=1.0)
+    P, res = solve(inst)
+    assert res["value"] == pytest.approx(405, abs=1e-6)  # fixture ban_4_nguoi_r_bang_1
+    check_solution(inst, P, res)
+
+
+def test_reference_pin(menu):
+    inst = table(menu, "ban_10_nguoi", pins={"bo2": 2})
+    P, res = solve(inst)
+    assert P.forced_value == pytest.approx(30, abs=1e-9)
+    assert res["value"] == pytest.approx(1058.8, abs=1e-6)  # value không gồm phần ghim
+    assert res["value"] + P.forced_value == pytest.approx(1088.8, abs=1e-6)
+    check_solution(inst, P, res)
+
+
+def test_reference_ban(menu):
+    inst = table(menu, "ban_10_nguoi", bans={"bo1"})
+    P, res = solve(inst)
+    assert len(P.dishes) == 33
+    assert res["value"] == pytest.approx(978, abs=1e-6)
+    check_solution(inst, P, res)
+
+
+def test_reference_small_budget(menu):
+    inst = table(menu, "ban_4_nguoi")
+    P, res = solve(inst, budget=500_000)
+    assert res["value"] == pytest.approx(160.8, abs=1e-6)
+    check_solution(inst, P, res)
