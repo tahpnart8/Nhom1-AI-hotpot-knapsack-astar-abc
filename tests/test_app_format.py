@@ -108,3 +108,31 @@ def test_preset_state_none_when_data_pending(monkeypatch):
 
     monkeypatch.setattr(state, "load_menu", pending)
     assert state.preset_state("ban_10_nguoi") is None
+
+
+# ---- app chạy được, đủ 9 khối đúng thứ tự ----
+
+BLOCK_TITLES = [
+    "Bàn ăn",
+    "Ngân sách và nồi lẩu",
+    "Cách xếp món",
+    "Menu và bình chọn",
+    "Đơn gọi đề xuất",
+    "Một món được mã hoá thế nào",
+    "Bên trong thuật toán",
+    "Nếu đổi ngân sách thì sao?",
+    "Mô hình đang chạy",
+]
+
+
+def test_app_runs():
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py")).run(timeout=30)
+    assert not at.exception
+    titles = [s.value for s in at.subheader]
+    assert len(titles) == 9
+    assert titles[0].startswith("Bàn ăn")  # số người đổi theo việc #11 đã có hay chưa
+    assert titles[1:] == BLOCK_TITLES[1:]
