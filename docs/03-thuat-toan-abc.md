@@ -87,7 +87,7 @@ Số lần đánh giá xấp xỉ SN + MCN·2·SN + số lần trinh sát ≈ 6.
 - Chỉ đổi **một chiều j** mỗi bước, đúng như ABC gốc.
 - Repair làm bước lân cận thực chất là "đổi một món rồi cân bằng lại đơn". Cần ghi rõ điều này trong Chương 3, vì nó làm ABC mạnh hơn ABC thuần.
 - ABC không tự biết mình cách tối ưu bao xa. Muốn biết thì cần cận trên từ A\*: chế độ "Nhanh" của app so với `root_ub`; chế độ "Tự động" dùng A\* (xem `04-solver-auto-reference.md`).
-- Từ seminar: với limit = 40 và bài nhỏ, ong trinh sát **gần như không kích hoạt**. Thực nghiệm phải đếm `scouts` để nói đúng điều này (KB4).
+- Số đo trên bàn mẫu (bản JS, seed 7): 53–80 lần trinh sát mỗi lần chạy với limit = 40, tức ong trinh sát **có** kích hoạt. KB4 đo đầy đủ theo limit; thực nghiệm phải đếm `scouts` (`12` chốt 58).
 
 ## 5. Kiểm thử bắt buộc
 

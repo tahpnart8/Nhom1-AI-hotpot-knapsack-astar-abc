@@ -7,7 +7,10 @@ from hotpot.model import Problem
 
 
 def explain_unordered(inst: Instance, P: Problem, levels: list[int]) -> list[dict]:
-    """Mỗi món được thích mà lượng 0, không bị ban: {id, name, V, reason, over_money, over_gram}."""
+    """Mỗi món được thích mà lượng 0, kể cả món bị bỏ.
+
+    Trả list {id, name, V, reason, over_money, over_gram, banned} (docs/12 chốt 62).
+    """
     raise NotImplementedError
 
 

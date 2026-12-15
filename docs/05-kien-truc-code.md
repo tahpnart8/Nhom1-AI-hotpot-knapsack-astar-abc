@@ -22,7 +22,7 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 ├── experiments/
 │   ├── __init__.py
 │   ├── generator.py          # generate(config, seed) -> Instance
-│   ├── make_datasets.py      # sinh D1–D4 ra data/instances/
+│   ├── make_datasets.py      # sinh D1–D3 ra data/instances/ (cờ --both cho D3 kiểu both)
 │   ├── compute_opt.py        # OPT cho D1–D3 -> data/opt.csv
 │   ├── run.py                # chạy kịch bản, ghi results/results.csv (append, resume được)
 │   ├── configs/

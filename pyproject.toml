@@ -8,7 +8,8 @@ requires-python = ">=3.10"
 testpaths = ["tests"]
 # Cho lệnh pytest (không chỉ python -m pytest) import được hotpot và experiments từ gốc repo.
 pythonpath = ["."]
-addopts = "-q"
+addopts = "-q -m 'not slow'"
+markers = ["slow: test chạy lâu (ví dụ ABC 30 seed); chạy tay bằng pytest -m slow trước khi mở PR"]
 
 [tool.ruff]
 line-length = 110
