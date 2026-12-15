@@ -1,6 +1,7 @@
 ---
 name: hotpot-review
 description: Leader hoặc Long duyệt một Pull Request của đồ án lẩu so với issue của nó, chạy test trên cây đã ghép với main, đưa khuyến nghị. Dùng khi được bảo review, kiểm tra hay đánh giá PR số N. Không tự duyệt hay merge nếu không được bảo.
+model: claude-sonnet-5-5
 ---
 
 Câu hỏi của review: **nếu merge ngay bây giờ, `main` còn đúng không?** Chỉ đọc, không sửa file của PR.

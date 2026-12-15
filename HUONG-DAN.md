@@ -17,6 +17,10 @@ Lệnh cuối bật hook kiểm commit.
 
 **Để commit được tính công:** `git config --global user.email` phải là một email **đã xác minh** trong <https://github.com/settings/emails> (hoặc email dạng `...@users.noreply.github.com` của bạn). Email khác thì commit vẫn lên repo nhưng **không được tính cho bạn** trên trang Contributors; CI sẽ báo đỏ để bạn sửa kịp.
 
+**Model AI: cả nhóm dùng Claude Sonnet 5.5**, không dùng Opus.
+- Claude Code: repo đã đặt sẵn mặc định (`.claude/settings.json`) và mọi skill đều chạy Sonnet 5.5. Đừng đổi bằng `/model`.
+- Antigravity: chọn **Claude Sonnet 5.5** trong ô chọn model trước khi bắt đầu.
+
 ## 2. Làm một việc: 5 bước
 
 **Bước 1. Nhận issue.** Leader giao issue cho bạn trên GitHub. Việc nào của ai: [`workflow/plan/README.md`](workflow/plan/README.md).
