@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import heapq
+import itertools
+import math
+import time
 from collections.abc import Callable
 
-from hotpot.model import Problem
+from hotpot.model import EPS, Problem
 
 _BOUNDS = ("min", "gram", "money")
 
@@ -78,7 +82,72 @@ def astar(
 ) -> dict:
     """Trả dict: levels, value, status, time_s, nodes_expanded, nodes_generated, open_max,
     upper_bound, root_ub (docs/02 mục 3)."""
-    raise NotImplementedError
+    _check_bound(bound)
+    t0 = time.perf_counter()
+    D = len(P.dishes)
+    L = -math.inf
+    order, ub = _prepare(P, bound)
+    dishes = P.dishes
+
+    # nút lưu trong list song song như JS; gốc luôn được tạo (id 0)
+    K, VAL, RM, RG, PAR, LV = [0], [0.0], [P.cap_money], [P.cap_gram], [-1], [0]
+    root_ub = ub(0, P.cap_money, P.cap_gram)
+    heap: list[tuple[float, int, int, int]] = []
+    counter = itertools.count()
+    push, pop = heapq.heappush, heapq.heappop
+    # khoá (-f, -k, counter, id): heapq là min-heap, lấy f lớn nhất, hoà f thì nút sâu hơn
+    if root_ub > L + EPS:
+        push(heap, (-root_ub, 0, next(counter), 0))
+    expanded, open_max, goal = 0, len(heap), -1
+
+    while True:
+        if not heap:
+            status = "incumbent_optimal" if L > -math.inf else "infeasible"
+            U = L
+            break
+        _, _, _, nid = pop(heap)
+        k = K[nid]
+        if k == D:
+            status, goal, U = "optimal", nid, VAL[nid]
+            break
+        expanded += 1
+        x = dishes[order[k]]
+        rm, rg, val = RM[nid], RG[nid], VAL[nid]
+        c, g, v = x.c, x.g, x.v
+        for t in range(x.T + 1):
+            nm, ng = rm - c[t], rg - g[t]
+            if nm < -EPS or ng < -EPS:
+                break  # c, g tăng theo t nên các mức sau cũng vượt
+            nv = val + v[t]
+            f = nv + ub(k + 1, nm, ng)
+            if f > L + EPS:
+                cid = len(K)
+                K.append(k + 1)
+                VAL.append(nv)
+                RM.append(nm)
+                RG.append(ng)
+                PAR.append(nid)
+                LV.append(t)
+                push(heap, (-f, -(k + 1), next(counter), cid))
+        if len(heap) > open_max:
+            open_max = len(heap)
+
+    levels = [0] * D
+    nid = goal
+    while nid > 0:  # truy vết về gốc (JS dòng 313); goal = -1 thì bỏ qua
+        levels[order[K[nid] - 1]] = LV[nid]
+        nid = PAR[nid]
+    return {
+        "levels": levels,
+        "value": VAL[goal] if goal >= 0 else 0.0,
+        "status": status,
+        "time_s": time.perf_counter() - t0,
+        "nodes_expanded": expanded,
+        "nodes_generated": len(K),
+        "open_max": open_max,
+        "upper_bound": U,
+        "root_ub": root_ub,
+    }
 
 
 def root_upper_bound(P: Problem, bound: str = "min") -> float:

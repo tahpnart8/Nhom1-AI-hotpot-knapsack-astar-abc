@@ -1,8 +1,12 @@
 """Test A* (P3-B1). Bài dựng tay chạy ngay; test dùng bàn mẫu chờ build_problem (#12) vào main."""
 
+import itertools
+import math
+import random
+
 import pytest
 
-from hotpot.astar import _frac_linear, root_upper_bound
+from hotpot.astar import _frac_linear, astar, root_upper_bound
 from hotpot.data import Dish
 from hotpot.model import DishLevels, Problem
 
@@ -94,3 +98,88 @@ def test_root_upper_bound_khong_sua_problem():
 def test_root_upper_bound_khong_hop_le():
     with pytest.raises(ValueError):
         root_upper_bound(_small_problem(), "abc")
+
+
+# ---------- vòng lặp A* ----------
+
+def _random_problem(seed: int, n: int = 4) -> Problem:
+    """Bài nhỏ ngẫu nhiên: 2 người (300 + 450 g), V = 10 hoặc 20 mỗi người, trần S như docs/01 mục 4."""
+    rng = random.Random(seed)
+    cap_gram = 750.0
+    cap_money = rng.randint(150, 400) * 1000
+    dishes = []
+    for j in range(n):
+        price = rng.randint(3, 20) * 10000
+        half = rng.random() < 0.5
+        hp = math.floor(0.55 * price / 1000 + 0.5) * 1000 if half else 0
+        d = Dish(f"d{j}", f"Món {j}", "Bò", price, float(rng.choice([100, 150, 200, 250])), half, hp)
+        V = 10 * (rng.randint(1, 2) + rng.randint(1, 2))
+        S = 0
+        while _gram(d, S + 1) <= cap_gram + 1e-9 and _cost(d, S + 1) <= cap_money:
+            S += 1
+        dishes.append(_levels(d, V, S))
+    return _problem(dishes, cap_money, cap_gram)
+
+
+def _brute_force(P: Problem) -> float:
+    best = 0.0
+    for lv in itertools.product(*(range(x.T + 1) for x in P.dishes)):
+        cost = sum(x.c[t] for x, t in zip(P.dishes, lv, strict=True))
+        gram = sum(x.g[t] for x, t in zip(P.dishes, lv, strict=True))
+        if cost <= P.cap_money + 1e-9 and gram <= P.cap_gram + 1e-9:
+            best = max(best, sum(x.v[t] for x, t in zip(P.dishes, lv, strict=True)))
+    return best
+
+
+def _feasible(P: Problem, levels: list[int]) -> bool:
+    """Kiểm độc lập từ món gốc, thay check_feasible cho tới khi #12 vào main."""
+    if len(levels) != len(P.dishes):
+        return False
+    cost = sum(_cost(x.dish, t) for x, t in zip(P.dishes, levels, strict=True))
+    gram = sum(_gram(x.dish, t) for x, t in zip(P.dishes, levels, strict=True))
+    return all(0 <= t <= x.T for x, t in zip(P.dishes, levels, strict=True)) and (
+        cost <= P.cap_money and gram <= P.cap_gram + 1e-9
+    )
+
+
+def _score(P: Problem, levels: list[int]) -> float:
+    return sum(x.v[t] for x, t in zip(P.dishes, levels, strict=True))
+
+
+def test_astar_bai_nho_tinh_tay():
+    P = _small_problem()
+    res = astar(P)
+    assert set(res) == {
+        "levels", "value", "status", "time_s", "nodes_expanded",
+        "nodes_generated", "open_max", "upper_bound", "root_ub",
+    }
+    assert res["status"] == "optimal"
+    assert res["value"] == pytest.approx(_brute_force(P), abs=1e-6)
+    assert res["upper_bound"] == pytest.approx(res["value"], abs=1e-6)
+    assert res["root_ub"] == pytest.approx(root_upper_bound(P), abs=1e-6)
+    assert res["root_ub"] >= res["value"] - 1e-6
+    assert _feasible(P, res["levels"])
+    assert _score(P, res["levels"]) == pytest.approx(res["value"], abs=1e-6)
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_astar_trung_vet_can(seed):
+    P = _random_problem(seed)
+    opt = _brute_force(P)
+    for bound in ("min", "gram", "money"):
+        res = astar(P, bound=bound)
+        assert res["status"] == "optimal"
+        assert res["value"] == pytest.approx(opt, abs=1e-6)
+        assert res["root_ub"] == pytest.approx(root_upper_bound(P, bound), abs=1e-6)
+        assert res["root_ub"] >= opt - 1e-6
+        assert _feasible(P, res["levels"])
+        assert _score(P, res["levels"]) == pytest.approx(opt, abs=1e-6)
+
+
+def test_astar_khong_co_mon():
+    res = astar(_problem([], 100000, 300.0))
+    assert res["status"] == "optimal"
+    assert res["value"] == 0.0
+    assert res["levels"] == []
+    assert res["nodes_generated"] == 1
+    assert res["nodes_expanded"] == 0
