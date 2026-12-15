@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 import app_ui.whatif as W
 from hotpot.data import Dish, Instance, load_menu, load_preset
@@ -43,6 +44,57 @@ def test_curve_message_khong_du_diem():
     assert W._curve_message(_curve(500_000, 100_000, [160.8]), 1_200_000, 295) == ""
     # mức cuối 1.300.000 < 1.200.000 + 2 bước
     assert W._curve_message(_curve(500_000, 100_000, [160.8] * 9), 1_200_000, 295) == ""
+
+
+# ---- Dòng "bản giải nhanh" và chấm rỗng (leader chốt trong issue #32) ----
+
+
+def test_curve_at_noi_suy():
+    curve = _curve(1_200_000, 300_000, [600, 900, 1200])
+    assert W._curve_at(curve, 1_500_000) == 900  # đúng một điểm
+    assert W._curve_at(curve, 1_350_000) == pytest.approx(750)  # giữa hai điểm, như nét vẽ
+    assert W._curve_at(curve, 1_200_000) == 600 and W._curve_at(curve, 1_800_000) == 1200
+    assert W._curve_at(curve, 1_100_000) is None and W._curve_at(curve, 1_900_000) is None
+    assert W._curve_at([], 1_200_000) is None
+    assert W._curve_at(curve[:1], 1_200_000) == 600
+
+
+def test_quick_note_khi_cham_do_cao_hon_duong():
+    # bàn 10: solve quick cho mức 3.000.000 là bound 1.068,8, khối 5 giải đầy đủ ra 1.089
+    values = [647.6, 781, 904.6, 1007.2, 1053.6, 1070.4, 1068.8] + [1091.4] * 8
+    curve = _curve(1_200_000, 300_000, values)
+    curve[6]["status"] = "bound"
+    assert W._needs_quick_note(curve, 3_000_000, 1089)
+    assert not W._needs_quick_note(curve, 3_000_000, 1068.8)  # trùng điểm đường cong thì không cần
+    # bàn 4: mức 1.200.000 đã chứng minh 295, chấm đỏ nằm trên đường
+    curve4 = _curve(500_000, 100_000, [160.8, 200.2, 225.8, 255, 270, 282, 287, 295] + [302] * 9)
+    assert not W._needs_quick_note(curve4, 1_200_000, 295)
+    assert not W._needs_quick_note(curve4, 9_000_000, 302)  # ngoài đường cong
+    assert W.QUICK_NOTE == (
+        "Đường cong dùng bản giải nhanh nên một số mức chỉ là đơn gần tốt nhất; "
+        "đơn gọi ở khối 5 được giải đầy đủ."
+    )
+
+
+def _marker_lines(fig):
+    ax = fig.axes[0]
+    return {line.get_label(): line for line in ax.get_lines() if line.get_marker() == "o"}
+
+
+def test_figure_cham_rong_cho_muc_chua_chung_minh():
+    curve = _curve(1_200_000, 300_000, [647.6, 781, 904.6, 1089, 1091.4])
+    curve[1]["status"] = "bound"
+    curve[2]["status"] = "bound_root"
+    lines = _marker_lines(W._figure(curve, 2_100_000, 1089))
+    quick = lines["đơn gần tốt nhất"]
+    assert list(quick.get_xdata()) == [1_500_000, 1_800_000]
+    assert quick.get_markerfacecolor() == "white"
+    assert list(lines["đã chứng minh tối ưu"].get_xdata()) == [1_200_000, 2_100_000, 2_400_000]
+    assert W._figure(curve, 2_100_000, 1089).axes[0].get_legend() is not None
+    # mọi mức đã chứng minh: không chấm rỗng, không chú giải
+    fig = W._figure(_curve(1_200_000, 300_000, [647.6, 1089]), 1_500_000, 1089)
+    assert "đơn gần tốt nhất" not in _marker_lines(fig)
+    assert fig.axes[0].get_legend() is None
 
 
 # ---- Khoá đầu vào của đường cong ----
@@ -220,3 +272,43 @@ def test_unordered_rows_rong():
     inst, P = _demo("ban_4_nguoi", votes=[{"tb2": 1}] + [{} for _ in inst.votes[1:]])
     assert [x.dish.id for x in P.dishes] == ["tb2"]
     assert _rows(inst, P, [1]) == []
+
+
+def _render_unordered_page():
+    import app_ui.whatif as W
+
+    W.render_unordered()
+
+
+def test_render_unordered_vo_nghiem_khong_loi():
+    # khối 5 ghi res = None khi vô nghiệm (app_ui/order.py); mục này không vẽ gì, không lỗi
+    at = AppTest.from_function(_render_unordered_page)
+    at.session_state["last_result"] = {"inst": None, "P": None, "res": None, "levels_abs": {}}
+    at.run(timeout=30)
+    assert not at.exception
+    assert not at.button and not at.caption
+
+
+# ---- Chạy cả app với khối 5 thật (bàn 10 người nạp sẵn) ----
+
+
+def test_app_ban_10_ve_duong_cong():
+    at = AppTest.from_file(str(ROOT / "app.py")).run(timeout=60)
+    assert not at.exception
+    assert at.session_state["curve_result"] is None  # mở app không tự tính đường cong
+    pins = [b.key for b in at.button if b.key.startswith("whatif_pin_")]
+    assert pins  # mục "Được thích nhưng chưa gọi" có nút ghim
+    at.button(key="whatif_draw").click().run(timeout=120)
+    assert not at.exception
+    points = at.session_state["curve_result"]["points"]
+    assert [c["budget"] for c in points] == list(range(1_200_000, 5_400_001, 300_000))
+    captions = [c.value for c in at.caption]
+    assert any(c.startswith("Thêm 600.000 đ thì tổng điểm từ 1.089 lên 1.091,4.") for c in captions)
+    # dòng giải nhanh hiện đúng khi chấm đỏ 1.089 cao hơn đường cong tại 3.000.000
+    # (mức đó bound hay proved tuỳ máy nhanh chậm, nên so theo số thật của lần chạy này)
+    assert (W.QUICK_NOTE in captions) == W._needs_quick_note(points, 3_000_000, 1089)
+    # ghim một món thì đơn đổi, khoá đổi, đường cong cũ tự ẩn cho tới khi bấm lại
+    at.button(key=pins[0]).click().run(timeout=60)
+    assert not at.exception
+    assert not any("thì tổng điểm từ" in c.value for c in at.caption)  # lý do chưa gọi cũng mở đầu "Thêm"
+    assert W.QUICK_NOTE not in [c.value for c in at.caption]
