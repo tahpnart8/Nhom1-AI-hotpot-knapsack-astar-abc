@@ -1,5 +1,6 @@
 """Test khối 6 Một món được mã hoá thế nào (module A, P7-A1, issue #30)."""
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -83,3 +84,37 @@ def test_level_table_show_rule():
     assert (S, show, len(rows)) == (31, 12, 13)
     rows, S, show, _, _ = _table("ban_10_nguoi", "bo1", cap_money0=-38000)
     assert (S, show, len(rows)) == (0, 0, 1)
+
+
+def _state_of(preset: str) -> dict:
+    """Các khoá session_state của một bàn mẫu, như state.apply_preset đặt."""
+    from app_ui.state import default_state, preset_state
+
+    return {**default_state(), **preset_state(preset)}
+
+
+def test_build_instance_from_state_ban_10():
+    from app_ui.encoding import _build_instance
+    from hotpot.data import load_broths
+
+    broths = load_broths(str(ROOT / "data" / "broths_demo.csv"))
+    inst = _build_instance(list(MENU.values()), broths, _state_of("ban_10_nguoi"))
+    ref = load_preset(str(ROOT / "data" / "presets_demo.json"), "ban_10_nguoi", list(MENU.values()))
+    assert (inst.budget, inst.pot_price, inst.r) == (3_000_000, 356_000, 0.6)
+    assert inst.appetites_g == ref.appetites_g and sum(inst.appetites_g) == 4650
+    assert inst.votes == ref.votes  # theo thứ tự members
+    assert (inst.pins, inst.bans) == ({}, set())
+    assert build_problem(inst).cap_money0 == 2_644_000
+
+
+def test_build_instance_keeps_pins_bans_and_decay():
+    from app_ui.encoding import _build_instance, _dish_votes
+    from hotpot.data import load_broths
+
+    ss = _state_of("ban_4_nguoi")
+    ss.update(decay=0.8, pins={"bo1": 2}, bans={"he1"})
+    inst = _build_instance(list(MENU.values()), load_broths(str(ROOT / "data" / "broths_demo.csv")), ss)
+    assert (inst.r, inst.pins, inst.bans) == (0.8, {"bo1": 2}, {"he1"})
+    P_all = build_problem(dataclasses.replace(inst, pins={}, bans=set()))  # món bị bỏ vẫn có V
+    assert _dish_votes(P_all, "he1") > 0
+    assert _dish_votes(P_all, "rn3") == 0
