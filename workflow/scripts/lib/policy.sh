@@ -1,7 +1,7 @@
 #!/bin/sh
 # Shared rules for the contributor and naming policy. POSIX sh only (Git for Windows, dash on CI).
-# Sourced by check-contributors.sh (local hooks) and ci-policy.sh (GitHub Actions).
-# Naming grammar is documented in .github/NAMING.md; keep the two in step.
+# Sourced by check-contributors.sh (git hooks and the CI build).
+# The naming grammar is summarised in HUONG-DAN.md section 3; keep the two in step.
 
 TYPES='feat|fix|docs|refactor|test|chore|build|ci'
 # The summary after the colon may be English or Vietnamese: it must not start with a space or an ASCII

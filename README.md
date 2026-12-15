@@ -94,7 +94,7 @@ data/              Menu demo, nồi lẩu, bàn mẫu, bộ dữ liệu thực n
 results/, reports/ Kết quả thô, bảng và hình cho báo cáo
 docs/              Tài liệu thiết kế (00 đến 11)
 reference/         Bản demo JavaScript đã kiểm chứng, nguồn logic để port sang Python
-workflow/          Kế hoạch, barem, guide dùng AI, bộ nhớ quyết định, script
+workflow/          Kế hoạch, barem, mục lục báo cáo, script
 local/             Thư mục nháp riêng của mỗi người, không bao giờ được commit
 ```
 
@@ -125,7 +125,7 @@ Chi tiết: [`docs/08-thuc-nghiem-chuong4.md`](docs/08-thuc-nghiem-chuong4.md).
 | Trần Anh Tú | [@tranannhtu21012006](https://github.com/tranannhtu21012006) | App Streamlit |
 | Nguyễn Hoàng Phúc | [@PmSubin](https://github.com/PmSubin) | ABC và tham lam |
 
-Phân công theo từng file: [`workflow/plan/so-huu.md`](workflow/plan/so-huu.md). Người viết từng mục báo cáo: [`workflow/plan/muc-luc-bao-cao.md`](workflow/plan/muc-luc-bao-cao.md).
+Phân công và việc của từng người: [`workflow/plan/README.md`](workflow/plan/README.md). Người viết từng mục báo cáo: [`workflow/plan/muc-luc-bao-cao.md`](workflow/plan/muc-luc-bao-cao.md).
 
 ## Làm việc nhóm
 
@@ -138,7 +138,7 @@ flowchart LR
 2. Mỗi việc là một **issue**. Không ai push thẳng lên `main`.
 3. Commit **không bao giờ** có dòng `Co-authored-by` mang tên công cụ AI (Claude, Gemini, Copilot, Codex…). Áp dụng cho mọi thành viên; hook và CI sẽ chặn.
 4. Thư mục **`local/`** là chỗ nháp riêng, đã bị loại khỏi git.
-5. Làm cùng AI: [`workflow/guide/`](workflow/guide/README.md) · Luật cho AI: [`AGENTS.md`](AGENTS.md) · Quy tắc đặt tên: [`.github/NAMING.md`](.github/NAMING.md) · Đóng góp: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md)
+5. Hướng dẫn 5 phút: [`HUONG-DAN.md`](HUONG-DAN.md) · Luật cho AI: [`AGENTS.md`](AGENTS.md)
 
 ## Tài liệu
 

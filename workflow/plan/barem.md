@@ -14,11 +14,11 @@ Nguồn: thầy phát cho học phần Trí tuệ nhân tạo (leader chép lạ
 
 | Cột | Nghĩa | Đồ án đáp ứng bằng | Phần việc chính |
 | --- | --- | --- | --- |
-| C-Modulization | Tổ chức chương trình, tách hàm | Package `hotpot/` tách theo thuật toán, app chỉ import (`docs/05`); skill `hotpot-code` | Mọi module |
+| C-Modulization | Tổ chức chương trình, tách hàm | Package `hotpot/` tách theo thuật toán, app chỉ import (`docs/05`) | Mọi module |
 | C-Algo setup | Thuật toán cài đặt lại từ đầu, trình bày rõ | `hotpot/astar.py`, `hotpot/abc_colony.py`, `hotpot/greedy.py` tự viết; PuLP chỉ là thước đo OPT, không phải thuật toán được chấm | Module B, C |
 | C-Experiments | Khai thác tình huống, so sánh hiệu năng | KB1 đến KB6, D1 đến D3 (`docs/08`) | Module E (và B, C hỗ trợ) |
 | C-GUI | Giao diện ứng dụng | App Streamlit 9 khối (`docs/07`) | Module D (và A, B, C mỗi người một khối) |
-| C-Task distribution | Chia việc trong nhóm | Mỗi người sở hữu một module, issue và PR mang tên mình, commit của chính mình (`so-huu.md`) | Cả nhóm |
+| C-Task distribution | Chia việc trong nhóm | Mỗi người sở hữu một module, issue và PR mang tên mình, commit của chính mình (`workflow/plan/README.md` mục 4) | Cả nhóm |
 | R-Chapter 1 đến 4 | Từng chương báo cáo | Theo mẫu `Mau Do An.docx` của thầy | Xem mục 3 |
 | Presentation | Trình bày | Kịch bản demo `docs/07` mục 7 | Cả nhóm |
 | QA | Hỏi đáp | Bộ câu hỏi `docs/10` mục 2 | Cả nhóm |

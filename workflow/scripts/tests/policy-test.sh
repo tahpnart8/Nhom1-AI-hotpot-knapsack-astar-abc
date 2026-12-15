@@ -90,79 +90,6 @@ no "symbols do not count"     vi_text_ok "→ → → → → → → → → �
 ok "decomposed vietnamese"    vi_text_ok "$(printf 'eÌ')" 1
 no "an empty text"            vi_text_ok "" 1
 
-# ---- server side functions ----------------------------------------------------------------------
-export POLICY_SOURCE_ONLY=1 POLICY_SCRIPTS_DIR="$root/workflow/scripts"
-. "$root/workflow/scripts/ci-policy.sh"
-set +e
-set +u
-b64() { printf '%s' "$1" | base64 | tr -d '\n'; }
-count_problems() { problems=0; "$@" >/dev/null 2>&1; echo "$problems"; }
-
-# expect <description> <none|some> <command...>: none means the check reports no problem, some means it reports one.
-expect() {
-    d=$1; want=$2; shift 2
-    got=$(count_problems "$@")
-    case "$want:$got" in
-        none:0) pass=$((pass + 1)) ;;
-        none:*) failed=$((failed + 1)); echo "FAIL (expected accept): $d" ;;
-        some:0) failed=$((failed + 1)); echo "FAIL (expected reject): $d" ;;
-        *) pass=$((pass + 1)) ;;
-    esac
-}
-
-good=$(b64 "feat(auth): add google sign-in button")
-expect "team member commit"            none check_commit_row aaaaaaaa1 tahpnart8 tahpnart8 "Tran Duc Phat" a@b.c "$good"
-expect "login case and web-flow"       none check_commit_row aaaaaaaa1 TAHPNART8 web-flow "Tran Duc Phat" a@b.c "$good"
-expect "unlinked e-mail"               some check_commit_row aaaaaaaa2 NONE NONE "Someone" a@b.c "$good"
-expect "merge commit with two parents" some check_commit_row aaaaaaaa3 tahpnart8 tahpnart8 "Tran Duc Phat" a@b.c "$good" 2
-expect "ordinary commit one parent"    none check_commit_row aaaaaaaa4 tahpnart8 tahpnart8 "Tran Duc Phat" a@b.c "$good" 1
-expect "outsider"                      some check_commit_row aaaaaaaa3 stranger stranger "Stranger" a@b.c "$good"
-expect "AI identity"                   some check_commit_row aaaaaaaa4 tahpnart8 tahpnart8 "Claude" noreply@anthropic.com "$good"
-expect "outside co-author"             some check_commit_row aaaaaaaa5 tahpnart8 tahpnart8 "Tran Duc Phat" a@b.c "$(b64 "feat: x
-
-Co-authored-by: Gemini <g@example.com>")"
-expect "team suggestion co-author"     none check_commit_row aaaaaaaa6 PmSubin PmSubin "Nguyen Hoang Phuc" a@b.c "$(b64 "fix(ui): apply review suggestion
-
-Co-authored-by: Tran Duc Phat <123456+tahpnart8@users.noreply.github.com>")"
-expect "outsider noreply co-author"    some check_commit_row aaaaaaaa7 PmSubin PmSubin "Nguyen Hoang Phuc" a@b.c "$(b64 "fix(ui): apply review suggestion
-
-Co-authored-by: Someone <99+stranger@users.noreply.github.com>")"
-expect "claude noreply co-author"      some check_commit_row aaaaaaaa8 PmSubin PmSubin "Nguyen Hoang Phuc" a@b.c "$(b64 "fix(ui): x
-
-Co-authored-by: Claude <noreply@anthropic.com>")"
-
-T="feat(astar): add x"
-expect "delete algorithm, no issue"    some check_files_row hotpot/astar.py removed 40 - "$T" "Closes #1"
-expect "rename app block, no issue"    some check_files_row app_ui/order.py renamed 0 app_ui/result.py "$T" "Closes #1"
-expect "delete a doc is fine"          none check_files_row docs/old.md removed 40 - "$T" "Closes #1"
-expect "plain edit"                    none check_files_row hotpot/astar.py modified 40 - "$T" "Closes #1"
-expect "large deletion only warns"     none check_files_row app.py modified 300 - "$T" "Closes #1"
-expect "dependency in a feature PR"    some check_files_row requirements.txt modified 1 - "$T" ""
-expect "pyproject in a feature PR"     some check_files_row pyproject.toml modified 1 - "$T" ""
-expect "dependency in a build PR"      none check_files_row requirements.txt modified 1 - "build(deps): add plotly" ""
-expect "dependency in a chore PR"      none check_files_row pyproject.toml modified 1 - "chore(deps): add ruff" ""
-
-# Pull request body: the template's own hints live in <!-- --> comments and must not count. Both templates,
-# the long one for code and the short one for documents, must fail while unfilled and pass once filled.
-for tmpl_file in .github/PULL_REQUEST_TEMPLATE.md .github/PULL_REQUEST_TEMPLATE/tai-lieu.md; do
-    tmpl=$(cat "$root/$tmpl_file")
-    if body_links_issue "$(strip_comments "$tmpl")"; then failed=$((failed + 1)); echo "FAIL: unfilled $tmpl_file satisfied the Closes check"; else pass=$((pass + 1)); fi
-    if body_links_issue "$(strip_comments "$(printf '%s\n' "$tmpl" | sed 's/^Closes #$/Closes #12/')")"; then pass=$((pass + 1)); else failed=$((failed + 1)); echo "FAIL: filled $tmpl_file rejected"; fi
-done
-
-# A filled document template must also satisfy the Vietnamese check, or the short body would be rejected
-# for the wrong reason and nobody would understand why.
-doc_body=$(printf '%s\n' "$(cat "$root/.github/PULL_REQUEST_TEMPLATE/tai-lieu.md")" | sed 's/^Closes #$/Closes #16/')
-doc_body="$doc_body
-Bài phân tích cho ứng dụng, thuộc giai đoạn phân tích đề bài."
-if vi_text_ok "$(strip_comments "$doc_body")" 12; then pass=$((pass + 1)); else failed=$((failed + 1)); echo "FAIL: a filled document body failed the Vietnamese check"; fi
-if body_links_issue "$(strip_comments "Closes: none")"; then pass=$((pass + 1)); else failed=$((failed + 1)); echo "FAIL: Closes: none rejected"; fi
-if body_links_issue "$(strip_comments "Reverts tahpnart8/Nhom1-AI-hotpot-knapsack-astar-abc#12")"; then pass=$((pass + 1)); else failed=$((failed + 1)); echo "FAIL: GitHub revert body rejected"; fi
-case "$(strip_comments "a <!-- x
-Closes #9
---> b")" in *"Closes"*) failed=$((failed + 1)); echo "FAIL: multi-line comment not stripped" ;; *) pass=$((pass + 1)) ;; esac
-set -u
-
 # ---- hooks in a throwaway repository ------------------------------------------------------------
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -199,6 +126,15 @@ sha=$(git rev-parse HEAD)
 no "push to main is refused"      sh -c "printf 'refs/heads/main $sha refs/heads/main 0000000000000000000000000000000000000000\n' | sh '$root/.githooks/pre-push' origin url"
 no "bad branch name is refused"   sh -c "printf 'refs/heads/mywork $sha refs/heads/mywork 0000000000000000000000000000000000000000\n' | sh '$root/.githooks/pre-push' origin url"
 ok "good branch name is allowed"  sh -c "printf 'refs/heads/feat/1-x $sha refs/heads/feat/1-x 0000000000000000000000000000000000000000\n' | sh '$root/.githooks/pre-push' origin url"
+
+base=$(git rev-parse HEAD)
+git -c core.hooksPath=/dev/null commit -q --allow-empty -m "feat: x
+
+Co-authored-by: Claude <noreply@anthropic.com>"
+no "range rejects a co-author commit" sh "$root/workflow/scripts/check-contributors.sh" range "$base" HEAD
+git reset -q --hard "$base"
+git commit -q --allow-empty -m "docs: ghi chú thêm"
+ok "range accepts a clean commit" sh "$root/workflow/scripts/check-contributors.sh" range "$base" HEAD
 
 echo "policy tests: $pass passed, $failed failed"
 [ "$failed" -eq 0 ]
