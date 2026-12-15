@@ -6,6 +6,8 @@ requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Cho lệnh pytest (không chỉ python -m pytest) import được hotpot và experiments từ gốc repo.
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]
