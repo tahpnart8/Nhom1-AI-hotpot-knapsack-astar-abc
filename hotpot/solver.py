@@ -21,12 +21,16 @@ def _run_abc(P: Problem, quick: bool) -> dict:
     return abc(P, MCN=60 if quick else 150, seed=ABC_SEED)
 
 
+def _ratio(P: Problem, value: float, U: float) -> float:
+    # JS dòng 419, bẫy 4: điều kiện là U > 0 (không phải U + forced > 0), chặn trên 1
+    return min(1.0, (value + P.forced_value) / (U + P.forced_value)) if U > 0 else 1.0
+
+
 def _result(P: Problem, mode: str, levels: list[int], value: float, status: str, U: float,
             time_s: float, abc_res: dict | None, astar_res: dict | None) -> dict:
     # tỉ lệ hiển thị cộng cả phần ghim ở tử và mẫu (docs/04 mục 1)
-    denom = U + P.forced_value
-    # astar_limit: chưa có đơn nên không có tỉ lệ
-    ratio = None if status == "astar_limit" else (value + P.forced_value) / denom if denom > 0 else 1.0
+    # astar_limit: chưa có đơn nên không có tỉ lệ (None)
+    ratio = None if status == "astar_limit" else _ratio(P, value, U)
     return {"levels": levels, "value": value, "status": status, "time_s": time_s, "U": U,
             "ratio": ratio, "mode": mode, "forced_value": P.forced_value,
             "abc": abc_res, "astar": astar_res}
