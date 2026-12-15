@@ -8,6 +8,7 @@ import os
 from dataclasses import dataclass, field
 
 BROTH_COLUMNS = ("id", "ten", "gia")
+INSTANCE_REQUIRED_KEYS = ("budget", "pot_price", "dishes", "appetites_g", "votes")
 MENU_COLUMNS = ("id", "ten", "nhom", "gia_phan", "gam_phan", "co_nua_phan", "gia_nua_phan")
 
 
@@ -159,9 +160,56 @@ def _pot_price(broth_ids: list[str], pot_size: int, prices: dict[str, dict]) -> 
 
 def load_instance_json(path: str) -> Instance:
     """Đọc một file instance theo schema docs/06-du-lieu.md mục 3.6."""
-    raise NotImplementedError
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    missing = [k for k in INSTANCE_REQUIRED_KEYS if k not in data]
+    if missing:
+        raise ValueError(f"File instance thiếu khoá: {', '.join(missing)}")
+    override = data.get("V_override")
+    return Instance(
+        dishes=[_dish_from_json(x) for x in data["dishes"]],
+        appetites_g=[float(a) for a in data["appetites_g"]],
+        budget=int(data["budget"]),
+        pot_price=int(data["pot_price"]),
+        votes=[{k: int(v) for k, v in person.items()} for person in data["votes"]],
+        r=float(data.get("r", 0.6)),
+        pins={},  # schema không có pins và bans (docs/12 chốt 6)
+        bans=set(),
+        meta=dict(data.get("meta", {})),
+        V_override=None if override is None else {k: int(v) for k, v in override.items()},
+    )
+
+
+def _dish_from_json(x: dict) -> Dish:
+    return Dish(
+        id=str(x["id"]),
+        name=x["name"],
+        cat=x["cat"],
+        price=int(x["price"]),
+        g=float(x["g"]),
+        half=bool(x["half"]),
+        hp=int(x["hp"]),
+    )
 
 
 def save_instance_json(inst: Instance, path: str) -> None:
     """Ghi Instance ra JSON theo schema docs/06-du-lieu.md mục 3.6."""
-    raise NotImplementedError
+    # Thứ tự khoá đúng schema; pins và bans không ghi (docs/12 chốt 6)
+    obj = {
+        "meta": inst.meta,
+        "r": inst.r,
+        "budget": inst.budget,
+        "pot_price": inst.pot_price,
+        "dishes": [
+            {"id": d.id, "name": d.name, "cat": d.cat, "price": d.price, "g": d.g, "half": d.half, "hp": d.hp}
+            for d in inst.dishes
+        ],
+        "appetites_g": inst.appetites_g,
+        "votes": inst.votes,
+        "V_override": inst.V_override,
+    }
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
