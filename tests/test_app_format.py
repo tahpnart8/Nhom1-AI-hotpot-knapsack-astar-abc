@@ -136,3 +136,58 @@ def test_app_runs():
     assert len(titles) == 9
     assert titles[0].startswith("Bàn ăn")  # số người đổi theo việc #11 đã có hay chưa
     assert titles[1:] == BLOCK_TITLES[1:]
+
+
+# ---- khối 1 Bàn ăn ----
+
+
+def test_member_helpers():
+    from app_ui.table import add_member, default_new_name, delete_member, rename_member
+
+    members = [{"name": "An", "appetite": "vua"}, {"name": "Bình", "appetite": "it"}]
+    votes = {"An": {"bo1": 2}, "Bình": {}}
+    assert default_new_name(members) == "Bạn 3"
+    assert not rename_member(members, votes, 0, "  ")  # trống
+    assert not rename_member(members, votes, 0, "Bình")  # trùng người khác
+    assert rename_member(members, votes, 0, " Ân ")
+    assert members[0]["name"] == "Ân" and votes["Ân"] == {"bo1": 2} and "An" not in votes
+    assert add_member(members, votes, "") == "Bạn 3"
+    assert add_member(members, votes, "Ân") == "Bạn 4"  # tên trùng thì tự đặt
+    assert len(members) == 4 and votes["Bạn 4"] == {}
+    assert delete_member(members, votes, 0) and "Ân" not in votes
+    only = [{"name": "X", "appetite": "vua"}]
+    assert not delete_member(only, {"X": {}}, 0)
+
+
+def test_cannot_delete_last_member():
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py")).run(timeout=30)
+    if len(at.session_state["members"]) > 1:  # đã có dữ liệu bàn mẫu: bàn mặc định chỉ để kiểm nút
+        at.session_state["members"] = at.session_state["members"][:1]
+        at.session_state["votes"] = {}
+        at.run()
+    assert at.button(key="table_del_0").disabled is True
+    at.button(key="table_add").click().run()
+    assert len(at.session_state["members"]) == 2
+    assert at.button(key="table_del_0").disabled is False
+
+
+def test_rename_in_app_rejects_duplicate_and_moves_votes():
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py")).run(timeout=30)
+    at.session_state["members"] = [{"name": "An", "appetite": "vua"}, {"name": "Bình", "appetite": "it"}]
+    at.session_state["votes"] = {"An": {"bo1": 2}, "Bình": {}}
+    at.run()
+    at.text_input(key="table_name_0").set_value("Bình").run()  # trùng: trả về tên cũ
+    assert at.session_state["members"][0]["name"] == "An"
+    assert at.text_input(key="table_name_0").value == "An"
+    at.text_input(key="table_name_0").set_value("Ân").run()
+    assert at.session_state["members"][0]["name"] == "Ân"
+    assert at.session_state["votes"]["Ân"] == {"bo1": 2}
+    assert not at.exception
