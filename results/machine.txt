@@ -1,0 +1,16 @@
+﻿CPU: 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz (4 nhân, 8 luồng)
+RAM: 15.7 GB
+OS: Microsoft Windows 11 Pro 10.0.26300
+Python 3.11.9
+
+matplotlib==3.10.9
+numpy==2.4.4
+pandas==2.2.3
+PuLP==3.3.2
+PyYAML==6.0.3
+scipy==1.17.1
+code_version: 2b7868b
+Bắt đầu: 2026-12-15T19:45:34
+
+
+Kết thúc: 2026-12-16T03:50:36
