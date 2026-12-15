@@ -1,0 +1,85 @@
+"""Test khối 6 Một món được mã hoá thế nào (module A, P7-A1, issue #30)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app_ui.encoding import _level_table, _portion_text
+from hotpot.data import load_menu, load_preset
+from hotpot.model import build_problem
+
+ROOT = Path(__file__).resolve().parent.parent
+MENU = {d.id: d for d in load_menu(str(ROOT / "data" / "menu_demo.csv"))}
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "expected_demo.json").read_text(encoding="utf-8"))
+
+
+def _table(preset: str, dish_id: str, cur: int | None = None, cap_money0: int | None = None):
+    """Dựng bảng của một món ở bàn mẫu; cur mặc định lấy từ items của fixture (không gọi solver)."""
+    inst = load_preset(str(ROOT / "data" / "presets_demo.json"), preset, list(MENU.values()))
+    P = build_problem(inst)
+    d = MENU[dish_id]
+    V = next((x.V for x in P.dishes if x.dish.id == dish_id), 0)
+    if cur is None:
+        cur = {it["id"]: it["s"] for it in FIXTURE[preset]["items"]}.get(dish_id, 0)
+    cap = P.cap_money0 if cap_money0 is None else cap_money0
+    rows, S, show = _level_table(d, V, inst.r, cap, P.cap_gram0, cur)
+    return rows, S, show, cur, V
+
+
+def _col(rows, key):
+    return [r[key] for r in rows]
+
+
+def test_portion_text():
+    bo1, tb2 = MENU["bo1"], MENU["tb2"]
+    assert [_portion_text(bo1, s) for s in (0, 1, 2, 3, 5)] == [
+        "không gọi",
+        "1 nửa phần",
+        "1 phần",
+        "1 phần + 1 nửa phần",
+        "2 phần + 1 nửa phần",
+    ]
+    assert _portion_text(tb2, 3) == "3 phần"
+    assert _portion_text(tb2, 0) == "không gọi"
+
+
+def test_level_table_bo1_ban_10():
+    rows, S, show, cur, V = _table("ban_10_nguoi", "bo1")
+    assert (cur, V, S, show) == (6, 100, 31, 8)
+    assert len(rows) == 9
+    assert _col(rows, "cost") == [0, 93000, 169000, 262000, 338000, 431000, 507000, 600000, 676000]
+    assert _col(rows, "grams") == [0, 100, 200, 300, 400, 500, 600, 700, 800]
+    assert _col(rows, "value") == pytest.approx([0, 50, 100, 130, 160, 178, 196, 206.8, 217.6], abs=1e-9)
+    assert _col(rows, "gain")[0] is None
+    assert _col(rows, "gain")[1:] == pytest.approx([50, 50, 30, 30, 18, 18, 10.8, 10.8], abs=1e-9)
+    assert _col(rows, "qty")[:4] == [0.0, 0.5, 1.0, 1.5]
+
+
+def test_level_table_tb2_ban_10():
+    rows, S, show, cur, V = _table("ban_10_nguoi", "tb2")
+    assert (cur, V, S, show) == (3, 50, 46, 8)
+    assert _col(rows, "qty") == [float(s) for s in range(9)]
+    assert rows[1]["cost"] == 25000
+    expected = [50 * u for u in (0, 1, 1.6, 1.96, 2.176, 2.3056, 2.38336, 2.430016, 2.4580096)]
+    assert _col(rows, "value") == pytest.approx(expected, abs=1e-9)
+
+
+def test_level_table_bo1_ban_4():
+    rows, S, show, cur, V = _table("ban_4_nguoi", "bo1")
+    assert (cur, S) == (2, 11)
+    assert _col(rows, "value") == pytest.approx([0, 25, 50, 65, 80, 89, 98, 103.4, 108.8], abs=1e-9)
+
+
+def test_level_table_v0():
+    rows, S, show, cur, V = _table("ban_4_nguoi", "rn3")
+    assert (V, S, cur) == (0, 14, 0)
+    assert all(r["value"] == 0 for r in rows)
+    assert all(r["gain"] == 0 for r in rows[1:])
+
+
+def test_level_table_show_rule():
+    rows, S, show, _, _ = _table("ban_10_nguoi", "bo1", cur=10)
+    assert (S, show, len(rows)) == (31, 12, 13)
+    rows, S, show, _, _ = _table("ban_10_nguoi", "bo1", cap_money0=-38000)
+    assert (S, show, len(rows)) == (0, 0, 1)
