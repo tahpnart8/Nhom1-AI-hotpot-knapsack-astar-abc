@@ -7,12 +7,13 @@ bỏ món, ngân sách thiếu tiền nồi, đổi bàn mẫu giữa chừng. S
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from app_ui import order, state
+from app_ui import encoding, order, state
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = str(ROOT / "app.py")
@@ -78,6 +79,21 @@ def test_step1_other_tabs_render_without_exception():
     assert len(at.tabs) >= 4  # Chốt món, ngân sách, bên trong thuật toán, mô hình
     assert not at.exception
     assert not any("Đang làm" in i.value or "Đang chờ" in i.value for i in at.info)
+
+
+# ---- Bước 2: "Một món được mã hoá thế nào", Ba chỉ bò Mỹ ----
+
+
+def test_step2_encoding_table_for_pork_belly_beef():
+    at = open_app()
+    box = next(sb for sb in at.selectbox if sb.label == encoding.LABEL)
+    assert box.value == "bo1"  # mở sẵn Ba chỉ bò Mỹ như demo
+    note = next(c.value for c in at.caption if "tối đa s =" in c.value)
+    assert "s = 31 (15,5 phần)" in note and "10 × 10 = 100" in note
+    text = " ".join(re.sub(r"<[^>]+>", " ", html(at)).split())  # bỏ thẻ để đọc chữ hiện ra
+    for cell in ("93.000 đ", "169.000 đ", "262.000 đ", "338.000 đ", "431.000 đ", "507.000 đ"):
+        assert cell in text
+    assert "196" in text and "+18" in text and "3 phần đang gọi" in text  # s = 6 là mức đang gọi
 
 
 # ---- Bước 3: bấm "Rất thích" cho món đang chưa gọi ----
