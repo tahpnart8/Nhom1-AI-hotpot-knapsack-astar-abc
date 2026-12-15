@@ -1,12 +1,20 @@
 """Test hotpot/data.py (P1-A1): đọc menu, nồi, bàn mẫu, file instance."""
 
+import dataclasses
 import json
 import math
 from pathlib import Path
 
 import pytest
 
-from hotpot.data import Dish, load_broths, load_menu, load_preset
+from hotpot.data import (
+    Dish,
+    load_broths,
+    load_instance_json,
+    load_menu,
+    load_preset,
+    save_instance_json,
+)
 
 DATA = Path(__file__).parent.parent / "data"
 MENU_HEADER = "id,ten,nhom,gia_phan,gam_phan,co_nua_phan,gia_nua_phan"
@@ -168,3 +176,61 @@ def test_load_preset_errors(tmp_path, menu):
         _load_edited(tmp_path, menu, lambda p: p["broths"].__setitem__(0, "la_hat"))
     with pytest.raises(ValueError, match="Số vị ít hơn số ngăn nồi"):
         _load_edited(tmp_path, menu, lambda p: p.update(pot_size=3))
+
+
+def test_instance_json_roundtrip(tmp_path, menu):
+    inst = load_preset(PRESETS, "ban_10_nguoi", menu)
+    path = str(tmp_path / "ban10.json")
+    save_instance_json(inst, path)
+    assert load_instance_json(path) == inst
+
+
+def test_instance_json_ignores_pins_and_bans(tmp_path, menu):
+    inst = load_preset(PRESETS, "ban_4_nguoi", menu)
+    path = str(tmp_path / "ban4.json")
+    save_instance_json(dataclasses.replace(inst, pins={"bo1": 3}, bans={"bo2"}), path)
+    back = load_instance_json(path)
+    assert back.pins == {} and back.bans == set()
+    assert back == inst
+
+
+def test_instance_json_v_override(tmp_path, menu):
+    inst = load_preset(PRESETS, "ban_10_nguoi", menu)
+    path = str(tmp_path / "ov.json")
+    save_instance_json(dataclasses.replace(inst, V_override={"bo1": 4}), path)
+    assert load_instance_json(path).V_override == {"bo1": 4}
+    save_instance_json(inst, path)
+    assert json.loads(Path(path).read_text(encoding="utf-8"))["V_override"] is None
+    assert load_instance_json(path).V_override is None
+
+
+def test_instance_json_schema_utf8(tmp_path, menu):
+    inst = load_preset(PRESETS, "ban_10_nguoi", menu)
+    path = tmp_path / "sub" / "dir" / "ban10.json"  # thư mục cha chưa có, hàm phải tự tạo
+    save_instance_json(inst, str(path))
+    text = path.read_text(encoding="utf-8")
+    assert "Ba chỉ bò Mỹ" in text and "\\u" not in text
+    obj = json.loads(text)
+    assert list(obj) == ["meta", "r", "budget", "pot_price", "dishes", "appetites_g", "votes", "V_override"]
+    assert set(obj) == {"meta", "r", "budget", "pot_price", "dishes", "appetites_g", "votes", "V_override"}
+    assert list(obj["dishes"][0]) == ["id", "name", "cat", "price", "g", "half", "hp"]
+    del obj["budget"]
+    path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="File instance thiếu khoá: budget"):
+        load_instance_json(str(path))
+
+
+def test_instance_json_defaults(tmp_path):
+    dish = {"id": "d01", "name": "Món 1", "cat": "Bò", "price": 20000, "g": 100, "half": False, "hp": 0}
+    text = json.dumps(
+        {
+            "budget": 100000,
+            "pot_price": 50000,
+            "dishes": [dish],
+            "appetites_g": [450],
+            "votes": [{"d01": 2}],
+        }
+    )
+    inst = load_instance_json(_write(tmp_path / "min.json", text))
+    assert inst.r == 0.6 and inst.meta == {} and inst.V_override is None
+    assert inst.dishes == [Dish("d01", "Món 1", "Bò", 20000, 100.0, False, 0)]
