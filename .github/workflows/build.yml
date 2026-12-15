@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -28,6 +29,23 @@ jobs:
       - name: Commit của PR không có co-author AI, đúng khuôn, không có merge commit
         if: github.event_name == 'pull_request'
         run: sh workflow/scripts/check-contributors.sh range "${{ github.event.pull_request.base.sha }}" HEAD
+
+      # GitHub chỉ tính commit cho người có email commit gắn với tài khoản. Commit không gắn được thì
+      # không hiện trong Contributors, mất công của người làm, nên chặn ngay ở PR.
+      - name: Mọi commit của PR gắn với tài khoản GitHub (để được tính công)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bad=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/commits" \
+            --jq '.[] | select(.author == null) | "\(.sha[0:8]) \(.commit.author.name) <\(.commit.author.email)>"')
+          if [ -n "$bad" ]; then
+            echo "::error::Các commit sau không gắn với tài khoản GitHub nào, nên sẽ không được tính công:"
+            echo "$bad"
+            echo "Thêm email đó vào https://github.com/settings/emails (và xác minh), hoặc đặt git config user.email đúng email tài khoản rồi sửa commit."
+            exit 1
+          fi
+          echo "mọi commit đều gắn tài khoản GitHub"
 
       - name: Script quy trình chạy đúng
         run: sh workflow/scripts/tests/policy-test.sh

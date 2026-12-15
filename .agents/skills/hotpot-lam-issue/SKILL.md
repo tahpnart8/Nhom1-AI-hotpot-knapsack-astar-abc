@@ -20,7 +20,7 @@ Làm issue `N` theo đúng `AGENTS.md`. Trả lời người dùng bằng tiến
 - **Tự cài đặt**: thuật toán chỉ dùng `heapq`, `bisect`, `random`, `time`, numpy. Không thư viện làm thay việc tìm kiếm.
 - **Dễ đọc**: hàm nhỏ làm một việc (khoảng 40 dòng); type hint ở hàm công khai; tên tiếng Anh đủ nghĩa, riêng ký hiệu của tài liệu (`P`, `D`, `V`, `T`, `c`, `g`, `v`, `SN`, `MCN`, `r`) giữ nguyên; comment tiếng Việt 1–2 dòng nói **vì sao** (ví dụ `# công thức (2.2), docs/03 mục 3`); không code chết, không biến toàn cục.
 - **Test cùng lúc**: so giá trị bằng `pytest.approx(..., abs=1e-6)`; mọi nghiệm qua `check_feasible`; thuật toán ngẫu nhiên có test cùng seed cùng kết quả; test chạy nhanh.
-- **Commit từng bước nhỏ** mà `pytest -q` vẫn qua, subject `type(scope): tóm tắt`. **Không bao giờ** thêm `Co-authored-by` hay dòng ghi công AI.
+- **Commit từng bước nhỏ** mà `pytest -q` vẫn qua, subject `type(scope): tóm tắt`: mỗi hàm (hoặc mỗi phần nhỏ) kèm test của nó là một commit, một issue thường 4 đến 10 commit. Mỗi commit của thành viên đều được giữ và tính công (rebase merge), nên **không gộp, không squash, không amend dồn** nhiều bước vào một commit. Commit đứng tên chính người dùng (git config của máy họ). **Không bao giờ** thêm `Co-authored-by` hay dòng ghi công AI.
 
 ## C. Nếu là việc thực nghiệm (`experiments/`)
 
