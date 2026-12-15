@@ -37,8 +37,11 @@ def _frac_linear(ks: list[int], vs: list[float], ws: list[float], k: int, cap: f
     return s
 
 
-def _prepare(P: Problem, bound: str) -> tuple[list[int], Callable[[int, float, float], float]]:
-    """Thứ tự xét món và hàm cận ub(k, rm, rg), dùng chung cho astar và root_upper_bound.
+_Steps = tuple[list[int], list[float], list[float]]  # (tầng, điểm tăng, trọng số) đã sắp theo tỉ lệ
+
+
+def _step_lists(P: Problem) -> tuple[list[int], _Steps, _Steps]:
+    """Thứ tự xét món và danh sách bước theo gam (by_g) và theo tiền (by_c).
 
     Thứ tự: hiệu quả bước đầu giảm dần, hoà giữ thứ tự gốc (sorted ổn định như JS dòng 285).
     """
@@ -58,9 +61,14 @@ def _prepare(P: Problem, bound: str) -> tuple[list[int], Callable[[int, float, f
     ]
     by_g = sorted(steps, key=lambda s: -(s[1] / s[2]))
     by_c = sorted(steps, key=lambda s: -(s[1] / s[3]))
-    kG, vG, wG = [s[0] for s in by_g], [s[1] for s in by_g], [s[2] for s in by_g]
-    kC, vC, wC = [s[0] for s in by_c], [s[1] for s in by_c], [float(s[3]) for s in by_c]
+    g_steps = ([s[0] for s in by_g], [s[1] for s in by_g], [s[2] for s in by_g])
+    c_steps = ([s[0] for s in by_c], [s[1] for s in by_c], [float(s[3]) for s in by_c])
+    return order, g_steps, c_steps
 
+
+def _prepare(P: Problem, bound: str) -> tuple[list[int], Callable[[int, float, float], float]]:
+    """Thứ tự xét món và hàm cận ub(k, rm, rg), dùng chung cho astar và root_upper_bound."""
+    order, (kG, vG, wG), (kC, vC, wC) = _step_lists(P)
     if bound == "gram":
         def ub(k: int, rm: float, rg: float) -> float:
             return _frac_linear(kG, vG, wG, k, rg)
