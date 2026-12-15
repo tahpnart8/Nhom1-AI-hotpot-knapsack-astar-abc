@@ -146,3 +146,48 @@ def test_app_vote_button_cycles_for_active_member():
     at.radio(key="vote_active").set_value(2).run()  # Chi: chưa chấm bo1
     assert at.button(key="vote_bo1").label == "Không"
     assert not at.exception
+
+
+# ---- nút chọn menu ở khối 1 (docs/12 chốt 74) ----
+
+
+def test_menu_reset_values():
+    from app_ui.table import menu_reset_values
+
+    got = menu_reset_values([{"name": "An", "appetite": "vua"}, {"name": "Bình", "appetite": "it"}])
+    assert got["votes"] == {"An": {}, "Bình": {}}
+    assert got["pins"] == {} and got["bans"] == set() and got["last_result"] is None
+
+
+def test_choosing_missing_real_menu_reverts_and_keeps_votes(monkeypatch):
+    from app_ui import state
+
+    monkeypatch.setitem(state.MENU_PATHS, "that", Path("/không/có/menu.csv"))
+    at = AppTest.from_file(APP).run(timeout=30)
+    at.radio(key="table_menu").set_value("that").run()
+    assert at.session_state["menu_source"] == "demo"
+    assert at.session_state["votes"]["An"]["bo1"] == 2  # chưa đổi gì
+    assert at.radio(key="table_menu").value == "demo"
+    assert not at.exception
+
+
+def test_switching_menu_clears_votes_pins_bans(monkeypatch, tmp_path):
+    from app_ui import state
+
+    menu = tmp_path / "menu.csv"
+    menu.write_text(
+        "id,ten,nhom,gia_phan,gam_phan,co_nua_phan,gia_nua_phan\nx1,Món thử,Bò,100000,100,1,55000\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(state.MENU_PATHS, "that", menu)
+    at = AppTest.from_file(APP).run(timeout=30)
+    at.session_state["pins"] = {"bo1": 2}
+    at.session_state["bans"] = {"bo2"}
+    at.run()
+    at.radio(key="table_menu").set_value("that").run()
+    ss = at.session_state
+    assert ss["menu_source"] == "that"
+    assert all(v == {} for v in ss["votes"].values())
+    assert ss["pins"] == {} and ss["bans"] == set() and ss["active_member"] == 0
+    assert [t.label for t in at.tabs] == ["Bò"]  # menu mới có 1 nhóm
+    assert not at.exception
