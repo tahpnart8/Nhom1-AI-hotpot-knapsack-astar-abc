@@ -130,8 +130,11 @@ def _render_explanations() -> None:
 
 
 def render() -> None:
-    """Khối 9: Mô hình đang chạy, nằm trong expander đóng sẵn (chốt 73)."""
+    """Khối 9: Mô hình đang chạy, nằm trong expander (chốt 73).
+
+    Từ giao diện #60 khối này có tab "Mô hình" riêng nên expander mở sẵn (leader chốt trong review PR #63).
+    """
     st.subheader("Mô hình đang chạy")
-    with st.expander("Xem công thức và cách app tìm đơn gọi", expanded=False):
+    with st.expander("Xem công thức và cách app tìm đơn gọi", expanded=True):
         _render_formulas()
         _render_explanations()

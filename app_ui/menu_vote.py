@@ -20,6 +20,8 @@ COLORS = [
     "#9C3D6E", "#5B6B2E", "#C2410C", "#4338CA", "#0F766E", "#A21CAF",
 ]  # fmt: skip
 VOTE_LABELS = ["Không", "Thích", "Rất thích"]
+# Kiểu nút theo mức đang chấm, để ba trạng thái khác màu (CSS ở app_ui/theme.py tô màu theo kiểu nút)
+VOTE_TYPES = ["tertiary", "secondary", "primary"]
 
 
 # ---- phần thuần (không đụng st) để test ----
@@ -53,6 +55,34 @@ def cast_vote(votes: dict[str, dict[str, int]], name: str, dish_id: str) -> int:
     else:
         mine.pop(dish_id, None)
     return v
+
+
+def dish_card_html(d: Dish, banned: bool, chips: str = "") -> str:
+    """Món trình bày như một dòng trong cuốn thực đơn (giao diện #60): tên, đường chấm, giá.
+
+    Dòng dưới là gam và nhãn nửa phần; dưới cùng là vòng tên người đã thích (chips, đã escape sẵn).
+    Cùng thông tin với dish_meta.
+    """
+    half = (
+        f'<span class="hdl-pill">nửa phần {format_money(d.hp)}</span>'
+        if d.half
+        else '<span class="hdl-pill hdl-pill-off">không có nửa phần</span>'
+    )
+    ban = '<span class="hdl-pill hdl-pill-ban">đã bỏ khỏi đơn</span>' if banned else ""
+    who = f'<div class="hdl-dish-who">{chips}</div>' if chips else ""
+    return (
+        f'<div class="hdl-dish{" hdl-dish-banned" if banned else ""}">'
+        '<div class="hdl-dish-line">'
+        f'<span class="hdl-dish-name">{escape(d.name)}</span><span class="hdl-dots"></span>'
+        f'<span class="hdl-dish-price">{format_money(d.price)}</span></div>'
+        f'<div class="hdl-dish-sub"><span>{format_grams(d.g)}</span>{half}{ban}</div>'
+        f"{who}</div>"
+    )
+
+
+def cat_title_html(cat: str, count: int) -> str:
+    """Tiêu đề trang trí của một nhóm món, kiểu đầu trang thực đơn."""
+    return f'<div class="hdl-menu-cat"><span>{escape(cat)}</span><small>{count} món</small></div>'
 
 
 def initial(name: str) -> str:
@@ -115,12 +145,14 @@ def _render_dish(d: Dish) -> None:
     ss = st.session_state
     me = ss["members"][ss["active_member"]]["name"]
     mine = ss["votes"].get(me, {}).get(d.id, 0)
-    c_name, c_who, c_btn = st.columns([4, 2, 1.4], vertical_alignment="center")
-    banned = " *(đã bỏ khỏi đơn)*" if d.id in ss["bans"] else ""  # chỉ tô mờ, vẫn chấm được
-    c_name.markdown(f"**{d.name}**{banned}")
-    c_name.caption(dish_meta(d))
-    c_who.markdown(voter_chips_html(ss["members"], ss["votes"], d.id), unsafe_allow_html=True)
-    c_btn.button(VOTE_LABELS[mine], key=f"vote_{d.id}", on_click=_on_vote, args=(d.id,))
+    c_name, c_btn = st.columns([4, 1.25], vertical_alignment="center", gap="small")
+    banned = d.id in ss["bans"]  # chỉ tô mờ, vẫn chấm được
+    chips = voter_chips_html(ss["members"], ss["votes"], d.id)
+    c_name.markdown(dish_card_html(d, banned, chips), unsafe_allow_html=True)
+    c_btn.button(
+        VOTE_LABELS[mine], key=f"vote_{d.id}", type=VOTE_TYPES[mine], on_click=_on_vote, args=(d.id,),
+        width="stretch",
+    )  # fmt: skip
 
 
 def render() -> None:
@@ -134,7 +166,8 @@ def render() -> None:
         st.info(state.PENDING_MSG)
         return
     groups = group_by_cat(menu)
-    for tab, (_cat, dishes) in zip(st.tabs([cat for cat, _ in groups]), groups, strict=True):
+    for tab, (cat, dishes) in zip(st.tabs([cat for cat, _ in groups]), groups, strict=True):
         with tab:
+            st.markdown(cat_title_html(cat, len(dishes)), unsafe_allow_html=True)
             for d in dishes:
                 _render_dish(d)

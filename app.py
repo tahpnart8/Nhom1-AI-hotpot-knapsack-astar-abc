@@ -1,6 +1,10 @@
 """App Streamlit "AnhHaiđilẫu" cho bài "Chốt món lẩu nhóm". Chỉ giao diện; thuật toán import từ hotpot/.
 
 Đặc tả: docs/07-app-streamlit.md. Chạy: streamlit run app.py
+
+Bố cục do leader chốt trong review PR #63: thiết lập (khối 1, 2, 3) ở sidebar, trang chính là khối thương
+hiệu rồi bốn tab. Khối 5 phải chạy trước khối 8 và khối 6 vì hai khối đó đọc last_result do khối 5 ghi;
+st.tabs vẫn chạy nội dung của mọi tab ở mỗi lần chạy, nên giữ thứ tự gọi như dưới.
 """
 
 import streamlit as st
@@ -8,35 +12,36 @@ import streamlit as st
 from app_ui import budget_pot, encoding, internals, menu_vote, mode, model_info, order, state, table, theme
 from app_ui import whatif as whatif_block  # tránh nhầm với hotpot.whatif
 
-st.set_page_config(page_title=theme.APP_NAME, page_icon=theme.LOGO_SVG, layout="wide")
+st.set_page_config(
+    page_title=theme.APP_NAME, page_icon=theme.LOGO_SVG, layout="wide", initial_sidebar_state="expanded"
+)
 theme.apply()  # CSS chung (P7-C2, issue #60)
-theme.render_header()  # khối thương hiệu AnhHaiđilẫu, giữ dòng giới thiệu cũ
 
 state.init_state()
 
-# Khối 1, 2, 3 cạnh nhau như .setup của demo
-c1, c2, c3 = st.columns(3)
-with c1:
-    table.render()
-with c2:
-    budget_pot.render()
-with c3:
-    mode.render()
+# Sidebar: khối 1, 2, 3 theo thứ tự thao tác; số thứ tự vẽ bằng CSS (theme.py)
+with st.sidebar:
+    theme.render_sidebar_title()
+    for step, block in enumerate((table, budget_pot, mode), start=1):
+        with st.container(key=f"{theme.STEP_KEY}{step}"):
+            block.render()
 
-# Khối 4 | khối 5 (docs/07 mục 3)
-left, right = st.columns([3, 2])
-with left:
-    menu_vote.render()
-with right:
-    order.render()
+theme.render_header()  # khối thương hiệu AnhHaiđilẫu, giữ dòng giới thiệu cũ
 
-# Khối 6 | khối 7
-c6, c7 = st.columns(2)
-with c6:
-    encoding.render()
-with c7:
-    internals.render()
-
-# Khối 8, 9 cả chiều ngang
-whatif_block.render()
-model_info.render()
+tab_order, tab_whatif, tab_inside, tab_model = st.tabs(theme.MAIN_TABS, key=theme.TABS_KEY)
+with tab_order:
+    # Khối 4 | khối 5 (cột phải rộng hơn vì có bảng đơn gọi)
+    left, right = st.columns([5, 6], gap="medium")
+    with left, st.container(key=f"{theme.CARD_KEY}menu"):
+        menu_vote.render()
+    with right, st.container(key=f"{theme.CARD_KEY}order"):
+        order.render()
+with tab_whatif, st.container(key=f"{theme.CARD_KEY}whatif"):
+    whatif_block.render()
+with tab_inside:
+    with st.container(key=f"{theme.CARD_KEY}internals"):
+        internals.render()
+    with st.container(key=f"{theme.CARD_KEY}encoding"):
+        encoding.render()
+with tab_model, st.container(key=f"{theme.CARD_KEY}model"):
+    model_info.render()

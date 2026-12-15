@@ -246,6 +246,55 @@ def chips_html(members: list[dict], votes: dict[str, dict[str, int]], levels_abs
     return "".join(chip_html(i, name, got, liked) for i, (name, got, liked) in enumerate(counts))
 
 
+# ---- phiếu gọi món (giao diện #60): chỉ trình bày lại số đã có, không tính thêm gì ----
+
+
+def stamp_text(res: dict) -> str | None:
+    """Chữ con dấu trên phiếu theo status, cùng ý với dòng chứng nhận; chưa chứng nhận thì không đóng dấu."""
+    status = res["status"]
+    if status == "proved":
+        return "Đã chứng minh"
+    if status in ("bound", "bound_root"):
+        return f"Đạt ≥ {format_pct(res['ratio'])}"
+    return None
+
+
+def receipt_head_html(n_people: int, stamp: str | None, proved: bool = True) -> str:
+    """Đầu phiếu: tiêu đề, số người, con dấu (nếu có): xanh khi đã chứng minh, vàng khi mới có cận."""
+    kind = "hdl-stamp" if proved else "hdl-stamp hdl-stamp-bound"
+    seal = f'<div class="{kind}">{escape(stamp)}</div>' if stamp else ""
+    return (
+        '<div class="hdl-receipt-head">'
+        '<div class="hdl-receipt-title">Phiếu gọi món</div>'
+        f'<div class="hdl-receipt-meta">Bàn {n_people} người</div>{seal}</div>'
+    )
+
+
+def item_html(name: str, sub: str, label: str | None = None) -> str:
+    """Ô tên của một dòng trên phiếu: tên (kèm nhãn ghim nếu có), dòng phụ nhỏ bên dưới."""
+    pin = f'<span class="hdl-pin">{escape(label)}</span>' if label else ""
+    return (
+        f'<div class="hdl-item"><div class="hdl-item-name">{escape(name)}{pin}</div>'
+        f'<div class="hdl-item-sub">{escape(sub)}</div></div>'
+    )
+
+
+def cell_html(text: str, kind: str = "") -> str:
+    """Một ô số trên phiếu, căn phải, chữ số cùng bề rộng."""
+    return f'<div class="hdl-cell {kind}">{escape(text)}</div>'
+
+
+def receipt_total_html(totals: dict) -> str:
+    """Chân phiếu: tổng tiền gồm nồi và tiền mỗi người, số lấy từ order_totals."""
+    return (
+        '<div class="hdl-receipt-total">'
+        f"<div><span>Tổng cộng (gồm nồi)</span><b>{format_money(totals['cost'])}</b></div>"
+        '<div class="hdl-receipt-each">'
+        f"<span>Mỗi người trả</span><b>{format_money(totals['per_head'])}</b></div>"
+        "</div>"
+    )
+
+
 # ---- lời giải có cache ----
 
 
@@ -290,44 +339,63 @@ def _render_pins(menu: list[Dish]) -> None:
         c_btn.button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,))
 
 
-TABLE_COLS = [3.2, 0.8, 1.2, 0.8, 2.2]
+TABLE_COLS = [3.4, 0.75, 1.25, 0.75, 0.55]
+HELP_KEEP = "Chắc chắn gọi ít nhất từng này"  # docs/07 mục 2
+HELP_BAN = "Không gọi món này"
 
 
-def _render_table(inst: Instance, P: Problem, levels_abs: dict[str, int], broths: dict[str, dict]) -> None:
+def _row(cells: list[str]):
+    """Một dòng của phiếu: bốn ô HTML (món, lượng, tiền, điểm) và cột nút để trống hay có popover."""
+    cols = st.columns(TABLE_COLS, vertical_alignment="center", gap="small")
+    for col, html in zip(cols, cells, strict=False):
+        col.markdown(html, unsafe_allow_html=True)
+    return cols[4]
+
+
+def _render_table(
+    inst: Instance, P: Problem, res: dict, totals: dict, levels_abs: dict[str, int], broths: dict[str, dict]
+) -> None:
+    """Đơn gọi như một tờ phiếu gọi món: đầu phiếu có con dấu, mỗi món một dòng gọn, chân phiếu có tổng.
+
+    Nút "Giữ lượng này" / "Bỏ ghim" / "Bỏ món" gộp vào một popover ở cuối dòng (leader chốt trong PR #63);
+    khoá nút giữ nguyên như trước.
+    """
     ss = st.session_state
-    head = st.columns(TABLE_COLS)
-    for col, title in zip(head, ["Món", "Lượng", "Tiền", "Điểm", ""], strict=True):
-        col.markdown(f"**{title}**" if title else "")
-    pot = pot_row_texts(ss["pot_size"], ss["broths"], broths, inst.pot_price)
-    c = st.columns(TABLE_COLS, vertical_alignment="center")
-    c[0].markdown(f"**{pot['title']}**")
-    c[0].caption(pot["sub"])
-    c[2].write(pot["cost"])
-    for x, s in sorted_rows(P, levels_abs):
-        dish_id = x.dish.id
-        t = row_texts(x, s, inst.r)
-        c = st.columns(TABLE_COLS, vertical_alignment="center")
-        label = pin_label(x)
-        c[0].markdown(f"**{t['name']}**" + (f" :orange[{label}]" if label else ""))
-        c[0].caption(t["sub"])
-        c[1].write(t["qty"])
-        c[2].write(t["cost"])
-        c[3].write(t["score"])
-        if x.m > 0:
-            c[4].button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,))
-        else:
-            c[4].button("Giữ lượng này", key=f"order_keep_{dish_id}", on_click=_on_keep, args=(dish_id, s))
-        c[4].button("Bỏ món", key=f"order_ban_{dish_id}", on_click=_on_ban, args=(dish_id,))
+    with st.container(key="order_receipt"):
+        head = receipt_head_html(len(ss["members"]), stamp_text(res), res["status"] == "proved")
+        st.markdown(head, unsafe_allow_html=True)
+        _row([cell_html("Món", "hdl-th hdl-left"), cell_html("Lượng", "hdl-th"), cell_html("Tiền", "hdl-th"),
+              cell_html("Điểm", "hdl-th")])  # fmt: skip
+        pot = pot_row_texts(ss["pot_size"], ss["broths"], broths, inst.pot_price)
+        _row([item_html(pot["title"], pot["sub"]), cell_html(""), cell_html(pot["cost"]), cell_html("")])
+        for x, s in sorted_rows(P, levels_abs):
+            dish_id = x.dish.id
+            t = row_texts(x, s, inst.r)
+            act = _row([
+                item_html(t["name"], t["sub"], pin_label(x)), cell_html(t["qty"]), cell_html(t["cost"]),
+                cell_html(t["score"], "hdl-score"),
+            ])  # fmt: skip
+            with act.popover("", icon=":material/more_horiz:", key=f"order_more_{dish_id}"):
+                st.markdown(f"**{t['name']}** · {t['qty']} phần")
+                if x.m > 0:
+                    st.button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,),
+                              width="stretch")  # fmt: skip
+                else:
+                    st.button("Giữ lượng này", key=f"order_keep_{dish_id}", on_click=_on_keep,
+                              args=(dish_id, s), help=HELP_KEEP, width="stretch")  # fmt: skip
+                st.button("Bỏ món", key=f"order_ban_{dish_id}", on_click=_on_ban, args=(dish_id,),
+                          help=HELP_BAN, width="stretch")  # fmt: skip
+        st.markdown(receipt_total_html(totals), unsafe_allow_html=True)
 
 
 def _render_unordered() -> None:
     """Tiêu đề thuộc khối 5, nội dung do app_ui/whatif.py (P7-C1) cung cấp qua render_unordered (chốt 47)."""
-    st.markdown("**Được thích nhưng chưa gọi**")
     render_unordered = getattr(whatif_ui, "render_unordered", None)
-    if render_unordered is None:
-        st.info("Đang làm (#32)")
-    else:
-        render_unordered()
+    with st.expander("Được thích nhưng chưa gọi", expanded=False):  # leader chốt trong PR #63
+        if render_unordered is None:
+            st.info("Đang làm (#32)")
+        else:
+            render_unordered()
 
 
 def _render_metrics(texts: dict[str, str] | None) -> None:
@@ -368,7 +436,7 @@ def render() -> None:
     _render_metrics(totals_texts(totals))
     _render_cert(res)
     st.markdown(bars_html(inst, totals), unsafe_allow_html=True)
-    _render_table(inst, P, levels_abs, broths)
+    _render_table(inst, P, res, totals, levels_abs, broths)
     st.markdown("**Ai được ăn món mình thích**")
     st.markdown(chips_html(ss["members"], ss["votes"], levels_abs), unsafe_allow_html=True)
     _render_unordered()
