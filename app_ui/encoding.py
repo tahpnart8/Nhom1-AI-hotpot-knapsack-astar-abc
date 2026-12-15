@@ -11,7 +11,13 @@ import pandas as pd
 import streamlit as st
 
 from app_ui import state
-from app_ui.format import format_grams, format_money, format_num1, format_order_text, format_score
+from app_ui.format import (
+    format_grams,
+    format_money,
+    format_num1,
+    format_order_text,
+    format_score,
+)
 from hotpot.data import Dish, Instance
 from hotpot.model import APPETITE_G, EPS, build_problem, cost_of, gram_of, qty, value_of
 
@@ -23,6 +29,8 @@ INTRO = (
     "Dòng tô màu là mức đang được chọn."
 )
 COLUMNS = ["s", "Lượng", "Cách gọi thật", "Tiền", "Gam", "Điểm", "Điểm thêm"]
+# cùng tông --chili-soft của demo, đọc được cả nền tối
+CUR_STYLE = "background-color: rgba(200, 36, 58, 0.18)"
 DEFAULT_DISH = "bo1"  # món mở sẵn như demo dòng 441 (bước 2 của kịch bản bảo vệ)
 
 # ---- phần thuần (không đụng st) để test ----
@@ -125,6 +133,26 @@ def _format_table(rows: list[dict]) -> pd.DataFrame:
     )[COLUMNS]
 
 
+def _highlight(df: pd.DataFrame, cur: int):
+    """Tô dòng có s == cur (demo dòng 103, tr.cur)."""
+    return df.style.apply(lambda row: [CUR_STYLE if row["s"] == cur else ""] * len(row), axis=1)
+
+
+def _note(d: Dish, S: int, show: int, V: int, r: float, cap_gram0: float) -> str:
+    """Ghi chú dưới bảng, chép đúng demo dòng 454: trần S, số mức đang hiện và ý nghĩa của V."""
+    text = (
+        f"Bàn này cho phép tối đa s = {S} ({format_num1(qty(d, S))} phần), suy ra từ sức ăn "
+        f"{format_grams(cap_gram0)} và ngân sách; bảng chỉ hiện {show + 1} mức đầu. "
+    )
+    if V <= 0:
+        return text + "Chưa ai thích món này nên mọi mức đều 0 điểm."
+    one = value_of(d, 2 if d.half else 1, V, r)  # điểm của 1 phần = V vì u(1) = 1
+    return text + (
+        f"Điểm bình chọn của món: {format_num1(one / 10)} × 10 = {format_score(one)}. "
+        'Cột "Điểm thêm" giảm dần: đó là lý do thuật toán không dồn tiền vào một món.'
+    )
+
+
 def render() -> None:
     """Khối 6: Một món được mã hoá thế nào. Chủ khối: module A (P7-A1)."""
     st.subheader(TITLE)
@@ -142,5 +170,6 @@ def render() -> None:
     P_all = build_problem(dataclasses.replace(inst, pins={}, bans=set()))
     V = _dish_votes(P_all, d.id)
     cur = _current_level(st.session_state.get("last_result"), d.id)
-    rows, _, _ = _level_table(d, V, inst.r, P.cap_money0, P.cap_gram0, cur)
-    st.dataframe(_format_table(rows), hide_index=True, width="stretch")
+    rows, S, show = _level_table(d, V, inst.r, P.cap_money0, P.cap_gram0, cur)
+    st.dataframe(_highlight(_format_table(rows), cur), hide_index=True, width="stretch")
+    st.caption(_note(d, S, show, V, inst.r, P.cap_gram0))

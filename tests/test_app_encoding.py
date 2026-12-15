@@ -118,3 +118,16 @@ def test_build_instance_keeps_pins_bans_and_decay():
     P_all = build_problem(dataclasses.replace(inst, pins={}, bans=set()))  # món bị bỏ vẫn có V
     assert _dish_votes(P_all, "he1") > 0
     assert _dish_votes(P_all, "rn3") == 0
+
+
+def test_highlight_marks_only_current_row():
+    from app_ui.encoding import CUR_STYLE, _format_table, _highlight
+
+    rows, *_ = _table("ban_10_nguoi", "bo1")
+    df = _format_table(rows)
+    assert list(df.columns) == ["s", "Lượng", "Cách gọi thật", "Tiền", "Gam", "Điểm", "Điểm thêm"]
+    styled = _highlight(df, 6)._compute()
+    marked = {i for (i, _), css in styled.ctx.items() if any(CUR_STYLE.split(":")[0] in c[0] for c in css)}
+    assert marked == {6}
+    assert df.loc[6, "Tiền"] == "507.000 đ" and df.loc[7, "Điểm thêm"] == "+10,8"
+    assert df.loc[0, "Điểm thêm"] == "" and df.loc[7, "Điểm"] == "206,8"
