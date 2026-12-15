@@ -37,7 +37,7 @@ Code tham chiếu đã kiểm chứng: `reference/demo_chot_mon_lau.html`. Khi p
 8. **Mọi thứ ngẫu nhiên có seed**; thực nghiệm phải tái lập được.
 9. **Tham số mặc định bị khoá** (SN 20, limit 40, MCN 150, r 0,6) từ khi chạy KB1–KB3. Đổi thì chạy lại toàn bộ.
 10. **Mọi nghiệm qua `check_feasible()`** trước khi ghi kết quả.
-11. **Không tên thương hiệu quán** trong tên app hay giao diện. Báo cáo gọi chế độ ABC → A\* là "thiết kế của nhóm".
+11. **Tên app là "Haidilẫu"** (tên chơi chữ, leader chốt 2026-12-15, đồ án học tập). Không dùng logo, hình ảnh, khẩu hiệu hay font riêng của quán thật; mọi hình trong app do nhóm tự vẽ. Báo cáo gọi chế độ ABC → A\* là "thiết kế của nhóm".
 12. **Mốc kiểm tra**: bàn mẫu 4 người = **295**, 10 người = **1.089** (r = 0,6). Test so giá trị, không so danh sách món.
 
 ## 4. Luật làm việc
