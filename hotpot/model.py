@@ -75,8 +75,25 @@ def build_problem(inst: Instance, budget: int | None = None) -> Problem:
 
 
 def check_feasible(inst: Instance, P: Problem, levels: list[int]) -> bool:
-    """Kiểm tra độc lập từ dữ liệu món gốc (docs/04 mục 4), không dùng mảng c, g đã tính sẵn."""
-    raise NotImplementedError
+    """Kiểm tra độc lập từ dữ liệu món gốc (docs/04 mục 4), không dùng mảng c, g đã tính sẵn.
+
+    Mỗi phần tử của levels phải là int thuần của Python (numpy int thì đổi bằng int(t) trước khi gọi).
+    """
+    if P.infeasible or len(levels) != len(P.dishes):
+        return False
+    by_id = {d.id: d for d in inst.dishes}
+    cost, gram = inst.pot_price, 0.0
+    for x, t in zip(P.dishes, levels, strict=True):
+        if not isinstance(t, int) or t < 0 or t > x.T:
+            return False
+        did = x.dish.id
+        if did in inst.bans or did not in by_id or x.m != inst.pins.get(did, 0):
+            return False
+        s = x.m + t  # mức tuyệt đối, đã gồm phần ghim
+        cost += cost_of(by_id[did], s)
+        gram += gram_of(by_id[did], s)
+    # So với P.budget chứ không phải inst.budget vì build_problem(inst, budget=...) có thể dùng mức khác
+    return cost <= P.budget and gram <= sum(inst.appetites_g) + EPS
 
 
 def to_order(P: Problem, levels: list[int]) -> list[dict]:
