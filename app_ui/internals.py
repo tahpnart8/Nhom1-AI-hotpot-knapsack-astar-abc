@@ -6,13 +6,15 @@ Hàm có gạch dưới đầu là hàm thuần, không đụng st, để test �
 
 from __future__ import annotations
 
+import json
 import math
 
 import streamlit as st
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
 
-from app_ui.format import format_score
+from app_ui.format import format_pct, format_score
+from hotpot.solver import solve
 
 DASH = "–"
 NOT_RUN = "không chạy"
@@ -22,10 +24,14 @@ CURVE_NOTE = (
     "Nét đứt là cận trên do A* hoặc cận lạc quan cho."
 )
 NO_CURVE_NOTE = "Chế độ A* không dùng ABC nên không có đường hội tụ."
+NEED_ORDER_NOTE = "Cần có đơn gọi hợp lệ trước khi so sánh."
+# thứ tự dòng và tên chế độ chép đúng demo dòng 485
+COMPARE_MODES = (("astar", "Chính xác (A*)"), ("abc", "Nhanh (ABC)"), ("auto", "Tự động (ABC → A*)"))
 
 
 def _ms(time_s: float) -> str:
-    return f"{format_score(round(time_s * 1000))} ms"
+    # làm tròn nửa lên như Math.round của demo; round() của Python làm tròn về số chẵn
+    return f"{format_score(math.floor(time_s * 1000 + 0.5))} ms"
 
 
 def _metrics(P, res: dict | None) -> list[tuple[str, str]]:
@@ -91,6 +97,65 @@ def _render_curve(res: dict | None) -> None:
     st.caption(CURVE_NOTE)
 
 
+def _conclusion(r: dict) -> str:
+    """Cột "Kết luận" của bảng so sánh (demo dòng 486)."""
+    if r["status"] == "proved":
+        return "tối ưu (đã chứng minh)"
+    if r["status"] == "astar_limit":
+        return "chạm giới hạn, chưa có đơn"
+    if r["status"] in ("bound", "bound_root"):
+        return f"≥ {format_pct(r['ratio'])} tối ưu"
+    return "không hợp lệ"
+
+
+def _compare_row(name: str, r: dict) -> dict:
+    no_order = r["status"] in ("astar_limit", "infeasible")
+    return {
+        "Chế độ": name,
+        "Điểm": DASH if no_order else format_score(r["value"] + r["forced_value"]),  # cột điểm cộng ghim
+        "Thời gian": _ms(r["time_s"]),
+        "Nút A*": format_score(r["astar"]["nodes_expanded"]) if r["astar"] else DASH,
+        "Kết luận": _conclusion(r),
+    }
+
+
+def _compare_rows(P) -> list[dict]:
+    """Chạy solve đầy đủ ở cả ba chế độ trên cùng P; chỉ gọi khi bấm nút (docs/07 mục 6)."""
+    return [_compare_row(name, solve(P, mode=mode, quick=False)) for mode, name in COMPARE_MODES]
+
+
+def _compare_key(inst) -> str:
+    """Khoá đầu vào của bảng so sánh: đổi ngân sách, phiếu, ghim, bỏ món, r hay menu thì bảng cũ tự ẩn."""
+    data = {
+        "budget": inst.budget,
+        "pot_price": inst.pot_price,
+        "appetites_g": list(inst.appetites_g),
+        "r": inst.r,
+        "votes": [sorted((d, v) for d, v in vote.items() if v > 0) for vote in inst.votes],
+        "pins": sorted(inst.pins.items()),
+        "bans": sorted(inst.bans),
+        "menu": [[d.id, d.price, d.hp, d.g, d.half] for d in inst.dishes],
+    }
+    return json.dumps(data, sort_keys=True, ensure_ascii=False)
+
+
+def _render_compare(lr: dict | None) -> None:
+    ss = st.session_state
+    ready = lr is not None and lr["res"] is not None
+    clicked = st.button("So sánh 3 chế độ trên bàn hiện tại", key="internals_compare", disabled=not ready)
+    if not ready:
+        st.caption(NEED_ORDER_NOTE)
+        return
+    key = _compare_key(lr["inst"])
+    if clicked:
+        with st.spinner("Đang chạy…"):
+            ss["compare_result"] = {"key": key, "rows": _compare_rows(lr["P"])}  # chốt 42
+    cr = ss.get("compare_result")
+    if cr is None or cr["key"] != key:
+        return  # chưa bấm, hoặc bàn đã đổi nên bảng cũ ẩn tới khi bấm lại
+    st.dataframe(cr["rows"], hide_index=True, use_container_width=True)
+
+
 def render() -> None:
     """Khối 7: Bên trong thuật toán. Chủ khối: module B (P7-B1)."""
     st.subheader("Bên trong thuật toán")
@@ -99,3 +164,4 @@ def render() -> None:
     res = lr["res"] if lr else None
     _render_metrics(P, res)
     _render_curve(res)
+    _render_compare(lr)

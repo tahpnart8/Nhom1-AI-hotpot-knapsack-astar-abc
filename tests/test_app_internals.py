@@ -1,5 +1,6 @@
 """Test hàm thuần của khối 7 "Bên trong thuật toán" (module B, issue #31, docs/12 chốt 43)."""
 
+import dataclasses
 import json
 import math
 from pathlib import Path
@@ -115,3 +116,49 @@ def test_convergence_figure_co_net_dut_U():
 def test_convergence_figure_khong_U():
     ax = I._convergence_figure([0.0, 0.0], None).axes[0]
     assert not [ln for ln in ax.get_lines() if ln.get_linestyle() == "--"]
+
+
+# ---- So sánh 3 chế độ ----
+
+
+def _r(status, value=0.0, forced=0.0, ratio=None, astar=None):
+    return {"status": status, "value": value, "forced_value": forced, "ratio": ratio,
+            "time_s": 0.0125, "astar": astar}
+
+
+def test_conclusion_bon_truong_hop():
+    assert I._conclusion(_r("proved")) == "tối ưu (đã chứng minh)"
+    assert I._conclusion(_r("astar_limit")) == "chạm giới hạn, chưa có đơn"
+    assert I._conclusion(_r("bound_root", ratio=0.957)) == "≥ 95,7% tối ưu"
+    assert I._conclusion(_r("bound", ratio=1.0)) == "≥ 100,0% tối ưu"
+    assert I._conclusion(_r("infeasible")) == "không hợp lệ"
+
+
+def test_compare_row_cong_ghim_va_gach_khi_chua_co_don():
+    row = I._compare_row("Nhanh (ABC)", _r("bound_root", value=245.0, forced=50.0, ratio=0.97))
+    assert row == {"Chế độ": "Nhanh (ABC)", "Điểm": "295", "Thời gian": "13 ms", "Nút A*": "–",
+                   "Kết luận": "≥ 97,0% tối ưu"}
+    limit = I._compare_row("Chính xác (A*)", _r("astar_limit", astar={"nodes_expanded": 1234}))
+    assert limit["Điểm"] == "–" and limit["Nút A*"] == "1.234"
+
+
+def test_compare_rows_ban_4(ban4):
+    _, P, _ = ban4
+    rows = I._compare_rows(P)
+    assert [r["Chế độ"] for r in rows] == ["Chính xác (A*)", "Nhanh (ABC)", "Tự động (ABC → A*)"]
+    astar_row, abc_row, auto_row = rows
+    assert astar_row["Điểm"] == auto_row["Điểm"] == "295"
+    assert astar_row["Kết luận"] == auto_row["Kết luận"] == "tối ưu (đã chứng minh)"
+    assert abc_row["Nút A*"] == "–"
+    # ABC so với cận gốc 305 nên không chứng minh được: tối đa 295 / 305 = 96,7%
+    assert abc_row["Kết luận"].startswith("≥ ") and abc_row["Kết luận"].endswith("% tối ưu")
+    pct = float(abc_row["Kết luận"][2:-8].replace(",", "."))
+    assert pct <= 96.7
+
+
+def test_compare_key_doi_khi_r_doi(ban4):
+    inst, _, _ = ban4
+    k1 = I._compare_key(inst)
+    other = dataclasses.replace(inst, r=0.8)
+    assert I._compare_key(other) != k1
+    assert I._compare_key(dataclasses.replace(inst)) == k1
