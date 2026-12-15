@@ -40,15 +40,19 @@ class Problem:
 
 
 def qty(d: Dish, s: int) -> float:
-    raise NotImplementedError
+    """Lượng phần ứng với mức s (docs/01 mục 3): s là số nửa phần nếu món có nửa phần."""
+    return s / 2 if d.half else float(s)  # phải dùng "/" chứ không "//", nếu không 0,5 phần thành 0
 
 
 def cost_of(d: Dish, s: int) -> int:
-    raise NotImplementedError
+    """Tiền thật của mức s, luôn là int: mỗi cặp nửa phần tính một phần nguyên, nửa lẻ tính giá nửa phần."""
+    if d.half:
+        return (s // 2) * d.price + (s % 2) * d.hp
+    return s * d.price
 
 
 def gram_of(d: Dish, s: int) -> float:
-    raise NotImplementedError
+    return qty(d, s) * d.g
 
 
 def utility(q: float, r: float) -> float:
