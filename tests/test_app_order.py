@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from app_ui import order, state
 from hotpot.model import build_problem
 
@@ -21,6 +23,18 @@ def table_ss(name: str) -> dict:
 def table_inst(name: str, **over):
     ss = {**table_ss(name), **over}
     return order.build_instance(ss, state.get_menu(), state.get_broths())
+
+
+def fixture_case(name: str):
+    """(inst, P, res giả, levels_abs) từ nghiệm trong fixture, không gọi solve, khỏi lệ thuộc nghiệm hoà."""
+    fx = FIXTURE[name]
+    inst = table_inst(name)
+    P = build_problem(inst)
+    s_of = {it["id"]: it["s"] for it in fx["items"]}
+    levels = [s_of.get(x.dish.id, 0) - x.m for x in P.dishes]
+    res = {"levels": levels, "value": fx["optimal_value"], "forced_value": P.forced_value}
+    levels_abs = {x.dish.id: x.m + t for x, t in zip(P.dishes, levels, strict=True)}
+    return inst, P, res, levels_abs
 
 
 # ---- khoá đóng băng ----
@@ -81,3 +95,50 @@ def test_solve_cached_skips_solve_when_infeasible():
     inst = table_inst("ban_4_nguoi", pins={"bo1": 20})
     P, res = order.solve_cached("khoa-thu", "abc", inst)
     assert P.infeasible and res is None
+
+
+# ---- ba số lớn và chứng nhận ----
+
+
+@pytest.mark.parametrize(
+    ("name", "score", "cost", "grams", "per_head", "portions"),
+    [
+        ("ban_10_nguoi", "1.089", 2_988_000, 4650, "298.800 đ", "26,5"),
+        ("ban_4_nguoi", "295", 1_193_000, 1800, "298.250 đ", "11"),
+    ],
+)
+def test_totals(name, score, cost, grams, per_head, portions):
+    inst, P, res, levels_abs = fixture_case(name)
+    t = order.order_totals(inst, P, res, levels_abs)
+    assert t["score"] == pytest.approx(FIXTURE[name]["optimal_value"], abs=1e-6)
+    assert t["cost"] == cost == FIXTURE[name]["total_cost_incl_pot"]
+    assert t["grams"] == pytest.approx(grams)
+    assert t["portions"] == pytest.approx(FIXTURE[name]["total_portions"])
+    texts = order.totals_texts(t)
+    assert texts == {"score": score, "per_head": per_head, "portions": portions}
+
+
+def test_totals_add_forced_value():
+    # điểm hiển thị = value + forced_value (chốt 31, 46)
+    inst, P, res, levels_abs = fixture_case("ban_4_nguoi")
+    res = {**res, "value": 265.0, "forced_value": 30.0}
+    assert order.order_totals(inst, P, res, levels_abs)["score"] == 295.0
+
+
+def test_cert_texts():
+    kind, text = order.cert_message({"status": "proved"})
+    assert kind == "success"
+    assert text.replace("**", "") == (
+        "Đã chứng minh: đây là đơn gọi được tổng điểm cao nhất với ngân sách và sức ăn này."
+    )
+    root = {"status": "bound_root", "ratio": 1074.6 / 1092.3}
+    kind, text = order.cert_message(root)
+    assert kind == "warning" and "đạt ít nhất 98,4%" in text and "cận trên lạc quan" in text
+    bound = {"status": "bound", "ratio": (1058.8 + 30) / (1070.0 + 30)}
+    kind, text = order.cert_message(bound)
+    assert kind == "warning" and "Đạt ít nhất 99,0%" in text and "A\\* chưa duyệt hết cây" in text
+    limit = {"status": "astar_limit", "ratio": None, "astar": {"nodes_generated": 250_000}}
+    kind, text = order.cert_message(limit)
+    assert kind == "error" and "sau 250.000 nút sinh ra" in text and "chế độ Tự động" in text
+    kind, text = order.cert_message({"status": "infeasible"})
+    assert kind == "error" and "Không tìm được đơn gọi hợp lệ" in text

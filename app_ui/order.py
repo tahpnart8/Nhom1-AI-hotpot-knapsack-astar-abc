@@ -11,9 +11,9 @@ from collections.abc import Mapping
 import streamlit as st
 
 from app_ui import state
-from app_ui.format import format_qty
+from app_ui.format import format_money, format_num1, format_pct, format_qty, format_score
 from hotpot.data import Dish, Instance
-from hotpot.model import APPETITE_G, Problem, build_problem, qty
+from hotpot.model import APPETITE_G, Problem, build_problem, cost_of, gram_of, qty
 from hotpot.solver import solve
 
 MSG_NO_POT_MONEY = "Ngân sách chưa đủ tiền nồi"
@@ -67,6 +67,65 @@ def infeasible_message(P: Problem) -> str:
     return MSG_NO_POT_MONEY if P.cap_money0 < 0 else MSG_PINS_TOO_BIG
 
 
+def order_totals(inst: Instance, P: Problem, res: dict, levels_abs: dict[str, int]) -> dict:
+    """Tổng của đơn để hiển thị: điểm (gồm điểm ghim), tiền gồm nồi, gam, số phần, tiền mỗi người.
+
+    cost_of, gram_of, qty chỉ dùng để cộng lại số đã có, không tính thuật toán (docs/07 mục 4).
+    """
+    cost, grams, portions = inst.pot_price, 0.0, 0.0
+    for x in P.dishes:
+        s = levels_abs.get(x.dish.id, 0)
+        if s > 0:
+            cost += cost_of(x.dish, s)
+            grams += gram_of(x.dish, s)
+            portions += qty(x.dish, s)
+    return {
+        "score": res["value"] + res["forced_value"],  # quên forced thì bấm Giữ lượng này điểm bị tụt
+        "cost": cost,
+        "grams": grams,
+        "portions": portions,
+        "per_head": cost / len(inst.appetites_g),
+    }
+
+
+def totals_texts(totals: dict) -> dict[str, str]:
+    """Chữ của ba số lớn: Tổng điểm, Mỗi người trả, Tổng số phần."""
+    return {
+        "score": format_score(totals["score"]),
+        "per_head": format_money(totals["per_head"]),
+        "portions": format_num1(totals["portions"]),
+    }
+
+
+def cert_message(res: dict) -> tuple[str, str]:
+    """(loại, câu) của dòng chứng nhận theo status (docs/04 mục 1); loại: success, warning hay error.
+
+    Dấu sao của A* viết \\* để Markdown không hiểu là in nghiêng.
+    """
+    status = res["status"]
+    if status == "proved":
+        return "success", (
+            "**Đã chứng minh:** đây là đơn gọi được tổng điểm cao nhất với ngân sách và sức ăn này."
+        )
+    if status == "bound":
+        return "warning", (
+            f"**Đạt ít nhất {format_pct(res['ratio'])}** mức tốt nhất có thể. A\\* chưa duyệt hết cây "
+            "trong thời gian cho phép, nhưng đã có cận trên để chứng nhận."
+        )
+    if status == "bound_root":
+        return "warning", (
+            "**ABC không tự chứng minh được là tốt nhất.** So với cận trên lạc quan, đơn này "
+            f"**đạt ít nhất {format_pct(res['ratio'])}**."
+        )
+    if status == "astar_limit":
+        nodes = format_num1((res.get("astar") or {}).get("nodes_generated", 0))
+        return "error", (
+            f"**A\\* dừng ở giới hạn sau {nodes} nút sinh ra mà chưa tìm xong.** "
+            "Đây là lý do cần ABC: hãy chọn chế độ Tự động."
+        )
+    return "error", "**Không tìm được đơn gọi hợp lệ.**"
+
+
 # ---- lời giải có cache ----
 
 
@@ -101,6 +160,21 @@ def _render_pins(menu: list[Dish]) -> None:
         c_btn.button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,))
 
 
+def _render_metrics(texts: dict[str, str] | None) -> None:
+    """Ba số lớn; vô nghiệm thì hiện dấu gạch (texts là None)."""
+    dash = dict.fromkeys(("score", "per_head", "portions"), "–")
+    texts = texts or dash
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Tổng điểm", texts["score"])
+    c2.metric("Mỗi người trả", texts["per_head"])
+    c3.metric("Tổng số phần", texts["portions"])
+
+
+def _render_cert(res: dict) -> None:
+    kind, text = cert_message(res)
+    getattr(st, kind)(text)
+
+
 def render() -> None:
     """Khối 5: Đơn gọi đề xuất. Chủ khối: module D (P7-D3)."""
     ss = st.session_state
@@ -114,9 +188,12 @@ def render() -> None:
     if res is None:
         # chốt 65: vẫn giữ inst để khối 8 vẽ được đường cong
         ss["last_result"] = {"inst": inst, "P": P, "res": None, "levels_abs": {}}
+        _render_metrics(None)
         st.error(infeasible_message(P))
         _render_pins(menu)
         return
     levels_abs = {x.dish.id: x.m + t for x, t in zip(P.dishes, res["levels"], strict=True)}
     ss["last_result"] = {"inst": inst, "P": P, "res": res, "levels_abs": levels_abs}
+    _render_metrics(totals_texts(order_totals(inst, P, res, levels_abs)))
+    _render_cert(res)
     st.info("Đang làm (#29)")
