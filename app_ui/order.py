@@ -21,6 +21,8 @@ from app_ui.format import (
     format_qty,
     format_score,
 )
+from app_ui import whatif as whatif_ui  # tránh nhầm với hotpot.whatif
+from app_ui.menu_vote import COLORS, initial
 from hotpot.data import Dish, Instance
 from hotpot.model import APPETITE_G, DishLevels, Problem, build_problem, cost_of, gram_of, qty, value_of
 from hotpot.solver import solve
@@ -209,6 +211,41 @@ def pot_row_texts(
     return {"title": f"Nồi {pot_size} ngăn", "sub": ", ".join(names), "cost": format_money(pot_price)}
 
 
+def happy_counts(
+    members: list[dict], votes: dict[str, dict[str, int]], levels_abs: dict[str, int]
+) -> list[tuple[str, int, int]]:
+    """Mỗi người: (tên, số món mình thích có trong đơn, số món mình thích), theo thứ tự bàn.
+
+    Món bị bỏ vẫn tính vào số món thích, như demo (dòng 433); người không thích món nào cho 0/0.
+    """
+    out = []
+    for m in members:
+        liked = [d for d, v in votes.get(m["name"], {}).items() if v > 0]
+        got = sum(1 for d in liked if levels_abs.get(d, 0) > 0)
+        out.append((m["name"], got, len(liked)))
+    return out
+
+
+def chip_html(index: int, name: str, got: int, liked: int) -> str:
+    """Chip "Tên được/tổng" kèm vòng chữ cái đầu; được 0 món (kể cả 0/0) thì nền đỏ nhạt."""
+    sad = got == 0
+    color = COLORS[index % len(COLORS)]
+    bg = "rgba(200,36,58,.18)" if sad else "rgba(128,128,128,.18)"
+    border = "#C8243A" if sad else "rgba(128,128,128,.35)"
+    return (
+        f'<span style="display:inline-block;margin:0 6px 6px 0;padding:2px 10px 2px 3px;'
+        f'border-radius:999px;background:{bg};border:1px solid {border};font-size:.9em">'
+        '<span style="display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;border-radius:50%;'
+        f'text-align:center;color:#fff;font-size:.8em;margin-right:6px;background:{color}">'
+        f"{escape(initial(name))}</span>{escape(name)} <b>{got}/{liked}</b></span>"
+    )
+
+
+def chips_html(members: list[dict], votes: dict[str, dict[str, int]], levels_abs: dict[str, int]) -> str:
+    counts = happy_counts(members, votes, levels_abs)
+    return "".join(chip_html(i, name, got, liked) for i, (name, got, liked) in enumerate(counts))
+
+
 # ---- lời giải có cache ----
 
 
@@ -283,6 +320,16 @@ def _render_table(inst: Instance, P: Problem, levels_abs: dict[str, int], broths
         c[4].button("Bỏ món", key=f"order_ban_{dish_id}", on_click=_on_ban, args=(dish_id,))
 
 
+def _render_unordered() -> None:
+    """Tiêu đề thuộc khối 5, nội dung do app_ui/whatif.py (P7-C1) cung cấp qua render_unordered (chốt 47)."""
+    st.markdown("**Được thích nhưng chưa gọi**")
+    render_unordered = getattr(whatif_ui, "render_unordered", None)
+    if render_unordered is None:
+        st.info("Đang làm (#32)")
+    else:
+        render_unordered()
+
+
 def _render_metrics(texts: dict[str, str] | None) -> None:
     """Ba số lớn; vô nghiệm thì hiện dấu gạch (texts là None)."""
     dash = dict.fromkeys(("score", "per_head", "portions"), "–")
@@ -322,3 +369,6 @@ def render() -> None:
     _render_cert(res)
     st.markdown(bars_html(inst, totals), unsafe_allow_html=True)
     _render_table(inst, P, levels_abs, broths)
+    st.markdown("**Ai được ăn món mình thích**")
+    st.markdown(chips_html(ss["members"], ss["votes"], levels_abs), unsafe_allow_html=True)
+    _render_unordered()
