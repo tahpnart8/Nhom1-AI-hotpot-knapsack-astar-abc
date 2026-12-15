@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 import app_ui.internals as I
 from hotpot.data import load_menu, load_preset
@@ -162,3 +163,66 @@ def test_compare_key_doi_khi_r_doi(ban4):
     other = dataclasses.replace(inst, r=0.8)
     assert I._compare_key(other) != k1
     assert I._compare_key(dataclasses.replace(inst)) == k1
+
+
+# ---- Cả app (AppTest), bàn 10 người mặc định ----
+
+APP = str(ROOT / "app.py")
+LABELS = [label for label, _ in I._metrics(None, None)]
+
+
+def _run_app() -> AppTest:
+    at = AppTest.from_file(APP).run(timeout=60)
+    assert not at.exception
+    return at
+
+
+def _block7(at: AppTest) -> dict[str, str]:
+    return {m.label: m.value for m in at.metric if m.label in LABELS}
+
+
+def _compare_tables(at: AppTest) -> int:
+    return sum("Kết luận" in df.value.columns for df in at.dataframe)
+
+
+def test_app_auto_hien_so_va_duong_hoi_tu():
+    at = _run_app()
+    m = _block7(at)
+    assert list(m) == LABELS
+    assert m["Món được xét (biến nguyên)"] == "34" and m["Tổng số mức lựa chọn"] == "1.415"
+    assert m["A*: nút mở rộng"] != "không chạy" and m["ABC: số lần đánh giá"] != "không chạy"
+    assert I.CURVE_NOTE in [c.value for c in at.caption]
+    assert not at.button(key="internals_compare").disabled
+
+
+def test_app_che_do_astar_khong_co_duong_hoi_tu():
+    at = _run_app()
+    at.session_state["mode"] = "astar"
+    at.run(timeout=60)
+    assert _block7(at)["ABC: số lần đánh giá"] == "không chạy"
+    assert I.NO_CURVE_NOTE in [c.value for c in at.caption]
+
+
+def test_app_vo_nghiem_khoa_nut_so_sanh():
+    at = _run_app()
+    at.session_state["budget"] = 300_000  # dưới tiền nồi bàn 10 người (356.000)
+    at.run(timeout=60)
+    assert not at.exception
+    assert _block7(at)["Thời gian"] == "–"
+    assert at.button(key="internals_compare").disabled
+    assert I.NEED_ORDER_NOTE in [c.value for c in at.caption]
+
+
+def test_app_bam_so_sanh_giu_bang_va_an_khi_doi_ban():
+    at = _run_app()
+    at.button(key="internals_compare").click().run(timeout=120)
+    assert not at.exception
+    rows = at.session_state["compare_result"]["rows"]
+    assert [r["Kết luận"] for r in rows][0::2] == ["tối ưu (đã chứng minh)"] * 2
+    assert rows[0]["Điểm"] == rows[2]["Điểm"] == "1.089"
+    assert _compare_tables(at) == 1
+    at.run(timeout=60)  # lượt chạy lại khác: bảng vẫn còn (chốt 42)
+    assert _compare_tables(at) == 1
+    at.session_state["decay"] = 0.8  # đổi r: bảng cũ ẩn cho tới khi bấm lại
+    at.run(timeout=60)
+    assert _compare_tables(at) == 0

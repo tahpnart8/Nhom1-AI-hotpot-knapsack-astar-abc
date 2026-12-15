@@ -153,7 +153,7 @@ def _render_compare(lr: dict | None) -> None:
     cr = ss.get("compare_result")
     if cr is None or cr["key"] != key:
         return  # chưa bấm, hoặc bàn đã đổi nên bảng cũ ẩn tới khi bấm lại
-    st.dataframe(cr["rows"], hide_index=True, use_container_width=True)
+    st.dataframe(cr["rows"], hide_index=True, width="stretch")
 
 
 def render() -> None:
