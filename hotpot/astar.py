@@ -7,6 +7,7 @@ import itertools
 import math
 import time
 from array import array
+from bisect import bisect_right
 from collections.abc import Callable
 
 import numpy as np
@@ -65,6 +66,19 @@ def _build_prefix(ks: list[int], vs: list[float], ws: list[float], n_tiers: int)
             array("q", ix.astype(np.int64).tobytes()),
         ))
     return tables
+
+
+def _frac_prefix(table: _Table, vs: list[float], ws: list[float], cap: float) -> float:
+    """Cùng giá trị _frac_linear nhưng tra bằng bisect trên bảng cộng dồn: O(log NI)."""
+    cw, cv, ix = table
+    j = bisect_right(cw, cap) - 1  # số bước lấy trọn: cw[j] <= cap < cw[j+1]
+    if j < 0:  # cap âm cỡ -1e-9: bản tuyến tính vẫn lấy phần lẻ (âm) của bước đầu
+        j = 0
+    s = cv[j]
+    if j < len(ix):  # còn bước kế tiếp: lấy phần lẻ (cap - cw[j]) / w
+        i = ix[j]
+        s += vs[i] * (cap - cw[j]) / ws[i]
+    return s
 
 
 _Steps = tuple[list[int], list[float], list[float]]  # (tầng, điểm tăng, trọng số) đã sắp theo tỉ lệ

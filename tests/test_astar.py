@@ -8,7 +8,7 @@ from array import array
 
 import pytest
 
-from hotpot.astar import _build_prefix, _frac_linear, _step_lists, astar, root_upper_bound
+from hotpot.astar import _build_prefix, _frac_linear, _frac_prefix, _step_lists, astar, root_upper_bound
 from hotpot.data import Dish, load_menu, load_preset
 from hotpot.model import DishLevels, Problem, build_problem, check_feasible
 
@@ -493,3 +493,32 @@ def test_prefix_bang_numpy_trung_bit():
             assert cw.tobytes() == array("d", wcw).tobytes()
             assert cv.tobytes() == array("d", wcv).tobytes()
             assert list(ix) == wix
+
+
+def _steps_va_bang(name: str):
+    """Với mỗi tài nguyên (gam, tiền): danh sách bước, các bảng tầng và trần cap."""
+    _, P = _demo(name)
+    D = len(P.dishes)
+    _, g_steps, c_steps = _step_lists(P)
+    for steps, cap_max in ((g_steps, P.cap_gram), (c_steps, P.cap_money)):
+        yield steps, _build_prefix(*steps, D + 1), D, cap_max
+
+
+@pytest.mark.parametrize("name", [B4, B10])
+def test_prefix_trung_tuyen_tinh_ngau_nhien(name):
+    rng = random.Random(1)
+    for (ks, vs, ws), tables, D, cap_max in _steps_va_bang(name):
+        cases = [(rng.randint(0, D), float(rng.randint(0, int(cap_max)))) for _ in range(2000)]
+        cases += [(rng.randint(0, D), rng.uniform(0, cap_max)) for _ in range(2000)]
+        cases += [(k, -1e-10) for k in range(D + 1)]
+        for k, cap in cases:
+            assert _frac_prefix(tables[k], vs, ws, cap) == _frac_linear(ks, vs, ws, k, cap)
+
+
+@pytest.mark.parametrize("name", [B4, B10])
+def test_prefix_trung_tuyen_tinh_tai_bien(name):
+    for (ks, vs, ws), tables, D, _ in _steps_va_bang(name):
+        for k in range(D + 1):
+            cw = tables[k][0]
+            for cap in [*cw, 0.0, cw[-1], cw[-1] + 1]:
+                assert _frac_prefix(tables[k], vs, ws, cap) == _frac_linear(ks, vs, ws, k, cap)
