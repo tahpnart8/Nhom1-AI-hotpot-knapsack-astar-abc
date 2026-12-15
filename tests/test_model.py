@@ -14,6 +14,7 @@ from hotpot.model import (
     cost_of,
     gram_of,
     qty,
+    to_order,
     utility,
     value_of,
 )
@@ -259,3 +260,81 @@ def test_infeasible_two_kinds(menu):
     c = build_problem(inst)
     assert (c.cap_money, c.cap_gram) == (537000, -100)
     assert c.infeasible
+
+
+def levels_from_items(P, items):
+    """Đổi `items` của fixture (mức tuyệt đối s) thành levels tương đối theo thứ tự P.dishes."""
+    s_by_id = {it["id"]: it["s"] for it in items}
+    return [s_by_id.get(x.dish.id, 0) - x.m for x in P.dishes]
+
+
+def set_level(P, levels, dish_id, t):
+    levels = list(levels)
+    levels[[x.dish.id for x in P.dishes].index(dish_id)] = t
+    return levels
+
+
+@pytest.mark.parametrize(
+    "name, optimal, cost, grams", [("ban_4_nguoi", 295, 1193000, 1800), ("ban_10_nguoi", 1089, 2988000, 4650)]
+)
+def test_check_feasible_optimal(menu, name, optimal, cost, grams):
+    inst = table(menu, name)
+    P = build_problem(inst)
+    fx = FIXTURE[name]
+    levels = levels_from_items(P, fx["items"])
+    assert check_feasible(inst, P, levels) is True
+    order = to_order(P, levels)
+    assert sum(o["cost"] for o in order) + inst.pot_price == cost == fx["total_cost_incl_pot"]
+    assert sum(o["grams"] for o in order) == grams == fx["total_grams"]
+    assert sum(o["value"] for o in order) == pytest.approx(optimal, abs=1e-6)  # mốc 295 và 1.089
+
+
+def test_check_feasible_optimal_ban_4_levels(menu):
+    inst = table(menu, "ban_4_nguoi")
+    P = build_problem(inst)
+    levels = [2, 1, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 4, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 1, 2, 0, 2, 0, 0]
+    assert levels == levels_from_items(P, FIXTURE["ban_4_nguoi"]["items"])
+    assert check_feasible(inst, P, levels) is True
+
+
+def test_check_feasible_violations_demo(menu):
+    inst = table(menu, "ban_4_nguoi")
+    P = build_problem(inst)
+    zero = [0] * len(P.dishes)
+    # vượt tiền: 1.277.000 đ > 1.200.000 đ, gam 910 vẫn vừa
+    assert check_feasible(inst, P, set_level(P, set_level(P, zero, "bo2", 9), "bo1", 1)) is False
+    # vượt gam: 1.900 g > 1.800 g, tiền 552.000 đ vẫn vừa
+    assert check_feasible(inst, P, set_level(P, set_level(P, zero, "vd4", 14), "rn2", 1)) is False
+    assert check_feasible(inst, P, set_level(P, zero, "bo1", 12)) is False  # t = 12 > T = 11
+    assert check_feasible(inst, P, zero[:-1]) is False  # thiếu một phần tử
+    assert check_feasible(inst, build_problem(inst, budget=150000), zero) is False  # bài vô nghiệm
+    pinned = table(menu, "ban_10_nguoi")
+    pinned.pins = {"bo1": 3}
+    P10 = build_problem(pinned)
+    assert check_feasible(pinned, P10, [0] * len(P10.dishes)) is True
+
+
+def test_to_order_ban_4(menu):
+    inst = table(menu, "ban_4_nguoi")
+    P = build_problem(inst)
+    expected = FIXTURE["ban_4_nguoi"]["items"]
+    order = to_order(P, levels_from_items(P, expected))
+    assert len(order) == len(expected) == 10
+    for got, want in zip(order, expected, strict=True):
+        assert set(got) == {"id", "name", "s", "qty", "cost", "grams", "value"}
+        assert got["id"] == want["id"] and got["name"] == want["name"] and got["s"] == want["s"]
+        assert got["qty"] == pytest.approx(want["qty"], abs=1e-9)
+        assert got["cost"] == want["cost"] and type(got["cost"]) is int
+        assert got["grams"] == pytest.approx(want["grams"], abs=1e-9)
+        assert got["value"] == pytest.approx(want["value"], abs=1e-6)
+
+
+def test_to_order_with_pin_uses_absolute_value(menu):
+    inst = table(menu, "ban_10_nguoi")
+    inst.pins = {"bo1": 3}
+    P = build_problem(inst)
+    order = to_order(P, [0] * len(P.dishes))
+    assert [o["id"] for o in order] == ["bo1"]  # món chỉ có phần ghim thì vẫn có trong đơn
+    assert order[0]["s"] == 3
+    assert order[0]["cost"] == 262000
+    assert order[0]["value"] == pytest.approx(130, abs=1e-9)  # điểm tuyệt đối, gồm cả phần ghim

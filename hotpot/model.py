@@ -142,5 +142,25 @@ def check_feasible(inst: Instance, P: Problem, levels: list[int]) -> bool:
 
 
 def to_order(P: Problem, levels: list[int]) -> list[dict]:
-    """Đổi levels sang list {id, name, s, qty, cost, grams, value} (docs/05 mục 3)."""
-    raise NotImplementedError
+    """Đổi levels sang list {id, name, s, qty, cost, grams, value} (docs/05 mục 3).
+
+    Chỉ giữ món có s > 0, theo thứ tự P.dishes. s là mức tuyệt đối (đã gồm phần ghim m) và value là
+    điểm tuyệt đối của món ở mức đó, giống cột Điểm của bản JS.
+    """
+    order = []
+    for x, t in zip(P.dishes, levels, strict=True):
+        s = x.m + t
+        if s > 0:
+            d = x.dish
+            order.append(
+                {
+                    "id": d.id,
+                    "name": d.name,
+                    "s": s,
+                    "qty": qty(d, s),
+                    "cost": cost_of(d, s),
+                    "grams": gram_of(d, s),
+                    "value": value_of(d, s, x.V, P.r),
+                }
+            )
+    return order
