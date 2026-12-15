@@ -9,7 +9,7 @@ import pytest
 
 from hotpot.data import Dish, Instance, load_menu, load_preset
 from hotpot.model import DishLevels, Problem, build_problem
-from hotpot.whatif import _dish_V, _so_vn, explain_unordered
+from hotpot.whatif import _dish_V, _so_vn, budget_curve, explain_unordered
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = ["id", "name", "V", "reason", "over_money", "over_gram", "banned"]
@@ -160,3 +160,85 @@ def test_explain_vo_nghiem_va_sai_do_dai():
     inst, P = _demo("ban_4_nguoi")
     with pytest.raises(ValueError):
         explain_unordered(inst, P, [0] * 29)
+
+
+# ---- budget_curve (cần solve của P5-B1) ----
+
+def _curve(inst: Instance, **kw) -> list[dict]:
+    try:
+        return budget_curve(inst, **kw)
+    except NotImplementedError:
+        pytest.skip("chờ solve trong hotpot/solver.py (P5-B1)")
+
+
+def _kiem_theo_opt(curve: list[dict], opt: list[float], min_ratio: float | None = None) -> None:
+    assert len(curve) == len(opt)
+    for c, o in zip(curve, opt, strict=True):
+        assert isinstance(c["budget"], int)
+        assert list(c) == ["budget", "value", "status"]
+        assert c["value"] <= o + 1e-6, c
+        if c["status"] == "proved":
+            assert c["value"] == pytest.approx(o), c
+        if min_ratio is not None:
+            assert c["value"] >= min_ratio * o, c
+
+
+OPT_BAN_4 = [160.8, 200.2, 225.8, 255, 270, 282, 287, 295] + [302] * 9  # [node], 500.000 đến 2.100.000
+# [node], 1.200.000 đến 5.400.000
+OPT_BAN_10 = [647.6, 788.6, 915.6, 1008.6, 1058.8, 1078.8, 1089] + [1091.4] * 8
+
+
+def test_budget_curve_ban_4():
+    inst, _ = _demo("ban_4_nguoi")
+    curve = _curve(inst)
+    assert [c["budget"] for c in curve] == list(range(500_000, 2_100_001, 100_000))
+    _kiem_theo_opt(curve, OPT_BAN_4)
+    assert curve[7]["budget"] == 1_200_000 and curve[7]["value"] == pytest.approx(295)
+
+
+def test_budget_curve_ban_10():
+    inst, _ = _demo("ban_10_nguoi")
+    curve = _curve(inst)
+    assert [c["budget"] for c in curve] == list(range(1_200_000, 5_400_001, 300_000))
+    _kiem_theo_opt(curve, OPT_BAN_10, min_ratio=0.95)
+    at_3600 = next(c for c in curve if c["budget"] == 3_600_000)
+    assert at_3600["value"] <= 1091.4 + 1e-6
+
+
+def test_budget_curve_lam_tron_buoc():
+    inst, _ = _demo("ban_4_nguoi", budget=2_250_000)
+    curve = _curve(inst)
+    # bước round(4,5) = 5 -> 250.000 như Math.round của JS; round() của Python cho 200.000
+    assert [c["budget"] for c in curve] == list(range(1_000_000, 4_000_001, 250_000))
+    _kiem_theo_opt(curve, [282, 297] + [302] * 11)
+
+
+def test_budget_curve_ngan_sach_nho():
+    inst, _ = _demo("ban_4_nguoi", budget=250_000)
+    curve = _curve(inst)
+    assert [c["budget"] for c in curve] == [238_000, 288_000, 338_000, 388_000, 438_000]
+    _kiem_theo_opt(curve, [32, 65, 92, 115, 140])
+    inst, _ = _demo("ban_4_nguoi", budget=100_000)
+    assert _curve(inst) == []
+
+
+def test_budget_curve_vo_nghiem_do_ghim():
+    inst, _ = _demo("ban_4_nguoi", pins={"bo2": 8})
+    curve = _curve(inst)
+    assert [c["budget"] for c in curve] == list(range(500_000, 2_100_001, 100_000))
+    for c in curve[:6]:  # 500.000 đến 1.000.000: ghim 4 phần bò không vừa tiền
+        assert (c["status"], c["value"]) == ("infeasible", 0.0)
+    at_1100 = curve[6]
+    assert at_1100["budget"] == 1_100_000 and at_1100["status"] != "infeasible"
+    assert at_1100["value"] <= 85.28 + 1e-6  # đã cộng 65,28 điểm ghim
+    if at_1100["status"] == "proved":
+        assert at_1100["value"] == pytest.approx(85.28)
+
+
+def test_budget_curve_khong_sua_inst_va_mode_sai():
+    inst, _ = _demo("ban_4_nguoi")
+    before = copy.deepcopy(inst)
+    _curve(inst, mode="abc")
+    assert inst == before and inst.budget == 1_200_000
+    with pytest.raises(ValueError):
+        budget_curve(inst, mode="xyz")

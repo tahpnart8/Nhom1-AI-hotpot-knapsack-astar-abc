@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 
 from hotpot.data import Dish, Instance
-from hotpot.model import EPS, Problem, cost_of, gram_of
+from hotpot.model import EPS, Problem, build_problem, cost_of, gram_of
+from hotpot.solver import solve
 
 BANNED_REASON = "Bạn đã bỏ món này"
 
@@ -74,5 +75,27 @@ def explain_unordered(inst: Instance, P: Problem, levels: list[int]) -> list[dic
 
 
 def budget_curve(inst: Instance, mode: str = "auto", points: int = 15) -> list[dict]:
-    """Tổng điểm theo khoảng 15 mức ngân sách: list {budget, value, status}, dùng solve(quick=True)."""
-    raise NotImplementedError
+    """Tổng điểm theo khoảng 15 mức ngân sách: list {budget, value, status}, dùng solve(quick=True).
+
+    Cách chọn mức như JS dòng 480–481 (docs/04 mục 5, docs/12 chốt 60): bước là bội 50.000 gần 10% ngân sách
+    nhất, mức đầu khoảng 40% ngân sách (ít nhất tiền nồi + 1 bước), mức cuối không quá 1,8 lần ngân sách. Với
+    points = 15 đây đúng là cách của JS; chốt 60 giữ cách này nên points chưa đổi số mức.
+    value là tổng điểm hiển thị = value của solve + điểm ghim; mức vô nghiệm cho status "infeasible",
+    value 0 (chốt 61). Không sửa inst.
+    """
+    if mode not in ("auto", "astar", "abc"):
+        raise ValueError("mode phải là 'auto', 'astar' hoặc 'abc'")
+    B, pot = inst.budget, inst.pot_price
+    # math.floor(x + 0.5) là Math.round của JS; round() của Python làm tròn về số chẵn nên lệch mức
+    step = max(50_000, math.floor(B * 0.1 / 50_000 + 0.5) * 50_000)
+    b = max(pot + step, math.floor(B * 0.4 / step + 0.5) * step)
+    out = []
+    while b <= B * 1.8:
+        P = build_problem(inst, budget=b)
+        if P.infeasible:
+            out.append({"budget": int(b), "value": 0.0, "status": "infeasible"})
+        else:
+            res = solve(P, mode=mode, quick=True)
+            out.append({"budget": int(b), "value": res["value"] + P.forced_value, "status": res["status"]})
+        b += step
+    return out
