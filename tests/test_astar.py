@@ -1,5 +1,6 @@
 """Test A* (P3-B1). Bài dựng tay chạy ngay; test dùng bàn mẫu chờ build_problem (#12) vào main."""
 
+import dataclasses
 import itertools
 import math
 import random
@@ -7,8 +8,8 @@ import random
 import pytest
 
 from hotpot.astar import _frac_linear, astar, root_upper_bound
-from hotpot.data import Dish
-from hotpot.model import DishLevels, Problem
+from hotpot.data import Dish, load_menu, load_preset
+from hotpot.model import DishLevels, Problem, build_problem, check_feasible
 
 R = 0.6
 
@@ -286,3 +287,178 @@ def test_astar_ngan_sach_vua_het():
     assert res["value"] == 0.0
     assert res["root_ub"] == 0.0
     assert res["levels"] == [0, 0]
+
+
+# ---------- cận admissible trên đường tới nghiệm tối ưu (docs/02 mục 6) ----------
+
+def _check_subsets_admissible(P: Problem, levels: list[int], opt: float, rng: random.Random, n: int):
+    """Cố định một tập con món ở mức tối ưu; điểm đã cố định + cận gốc phần còn lại phải >= OPT."""
+    D = len(P.dishes)
+    min_slack = math.inf
+    for _ in range(n):
+        fixed = set(rng.sample(range(D), rng.randint(0, D)))
+        rest = [x for i, x in enumerate(P.dishes) if i not in fixed]
+        sub = dataclasses.replace(
+            P,
+            dishes=rest,
+            cap_money=P.cap_money - sum(P.dishes[i].c[levels[i]] for i in fixed),
+            cap_gram=P.cap_gram - sum(P.dishes[i].g[levels[i]] for i in fixed),
+        )
+        done = sum(P.dishes[i].v[levels[i]] for i in fixed)
+        slack = done + root_upper_bound(sub) - opt
+        assert slack >= -1e-6
+        min_slack = min(min_slack, slack)
+    return min_slack
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_can_admissible_tap_con_bai_nho(seed):
+    P = _random_problem(seed, n=8)
+    res = astar(P)
+    _check_subsets_admissible(P, res["levels"], res["value"], random.Random(seed), 50)
+
+
+# ---------- bàn mẫu (chờ load_menu, load_preset, build_problem của #11, #12) ----------
+
+def _demo(name: str, budget: int | None = None, r: float | None = None):
+    try:
+        menu = load_menu("data/menu_demo.csv")
+        inst = load_preset("data/presets_demo.json", name, menu)
+        if r is not None:
+            inst.r = r
+        return inst, build_problem(inst, budget)
+    except NotImplementedError:
+        pytest.skip("Chờ load_menu, load_preset, build_problem (#11, #12) vào main")
+
+
+B4, B10 = "ban_4_nguoi", "ban_10_nguoi"
+
+
+@pytest.mark.parametrize(
+    "name, opt, root, n_dishes", [(B4, 295, 305, 30), (B10, 1089, 1092.3, 34)]
+)
+def test_astar_ban_mau_toi_uu(name, opt, root, n_dishes):
+    inst, P = _demo(name)
+    res = astar(P)
+    assert res["status"] == "optimal"
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+    assert res["upper_bound"] == pytest.approx(opt, abs=1e-6)
+    assert res["root_ub"] == pytest.approx(root, abs=1e-6)
+    assert len(res["levels"]) == n_dishes
+    assert check_feasible(inst, P, res["levels"])
+    assert _score(P, res["levels"]) == pytest.approx(opt, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    "name, budget, ub_min, ub_gram, ub_money",
+    [
+        (B4, None, 305, 305, 386.25),
+        (B10, None, 1092.3, 1092.3, 1383.6377777777778),
+        (B4, 300_000, 81.93548387096774, 261.5, 81.93548387096774),
+    ],
+)
+def test_root_upper_bound_ban_mau(name, budget, ub_min, ub_gram, ub_money):
+    _, P = _demo(name, budget)
+    expected = {"min": ub_min, "gram": ub_gram, "money": ub_money}
+    for bound, value in expected.items():
+        assert root_upper_bound(P, bound) == pytest.approx(value, abs=1e-6)
+    assert root_upper_bound(P) == pytest.approx(min(ub_gram, ub_money), abs=1e-6)
+    assert astar(P, node_limit=1)["root_ub"] == pytest.approx(ub_min, abs=1e-6)
+    for bound in ("gram", "money"):
+        assert astar(P, node_limit=1, bound=bound)["root_ub"] == pytest.approx(expected[bound], abs=1e-6)
+
+
+@pytest.mark.parametrize("name, opt", [(B4, 295), (B10, 1089)])
+def test_astar_ban_mau_incumbent(name, opt):
+    _, P = _demo(name)
+    plain = astar(P)
+    res = astar(P, incumbent=opt)
+    assert res["status"] == "incumbent_optimal"
+    assert res["upper_bound"] == pytest.approx(opt, abs=1e-6)
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+    assert res["levels"] == []
+    assert res["open_max"] < plain["open_max"]
+    lower = astar(P, incumbent=opt - 5)
+    assert lower["status"] == "optimal"
+    assert lower["value"] == pytest.approx(opt, abs=1e-6)
+
+
+def test_astar_ban_mau_node_limit_1():
+    _, P = _demo(B4)
+    res = astar(P, node_limit=1)
+    assert res["status"] == "limit"
+    assert (res["nodes_generated"], res["nodes_expanded"]) == (1, 0)
+    assert res["upper_bound"] == pytest.approx(305, abs=1e-6)
+    assert res["value"] == 0.0
+
+
+@pytest.mark.parametrize("name, opt", [(B4, 295), (B10, 1089)])
+def test_astar_ban_mau_node_limit_nho(name, opt):
+    _, P = _demo(name)
+    res = astar(P, node_limit=1000)
+    assert res["status"] == "limit"
+    assert res["value"] == 0.0
+    assert 1000 <= res["nodes_generated"] <= 1000 + max(x.T for x in P.dishes) + 1
+    assert opt - 1e-6 <= res["upper_bound"] <= res["root_ub"] + 1e-6
+
+
+def test_astar_ban_mau_time_limit_0():
+    _, P = _demo(B4)
+    res = astar(P, time_limit=0)
+    assert res["status"] == "limit"
+    assert res["nodes_expanded"] == 0
+    assert res["upper_bound"] == pytest.approx(res["root_ub"], abs=1e-6)
+
+
+def test_astar_ban_mau_vo_nghiem():
+    _, P = _demo(B4, 100_000)
+    res = astar(P)
+    assert res["status"] == "infeasible"
+    assert res["value"] == 0.0
+    assert res["nodes_generated"] == 0
+    assert root_upper_bound(P) == 0.0
+
+
+def test_astar_ngan_sach_bang_tien_noi():
+    _, P = _demo(B4, 188_000)
+    res = astar(P)
+    assert res["status"] == "optimal"
+    assert res["value"] == 0.0
+    assert res["root_ub"] == 0.0
+    assert res["levels"] == [0] * 30
+
+
+@pytest.mark.parametrize("name, opt", [(B4, 295), (B10, 1089)])
+def test_astar_bound_gram(name, opt):
+    _, P = _demo(name)
+    res = astar(P, bound="gram")
+    assert res["status"] == "optimal"
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+
+
+@pytest.mark.parametrize("budget, opt", [(300_000, 70), (600_000, 200.2)])
+def test_astar_bound_money(budget, opt):
+    _, P = _demo(B4, budget)
+    for bound in ("money", "min"):
+        res = astar(P, bound=bound)
+        assert res["status"] == "optimal"
+        assert res["value"] == pytest.approx(opt, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    "name, budget, r, opt, root",
+    [(B4, None, 1.0, 405, 415), (B10, 3_600_000, None, 1091.4, 1092.3)],
+)
+def test_astar_mo_hinh_khac(name, budget, r, opt, root):
+    inst, P = _demo(name, budget, r)
+    res = astar(P)
+    assert res["status"] == "optimal"
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+    assert res["root_ub"] == pytest.approx(root, abs=1e-6)
+    assert check_feasible(inst, P, res["levels"])
+
+
+def test_can_admissible_tap_con_ban_mau():
+    _, P = _demo(B4)
+    res = astar(P)
+    _check_subsets_admissible(P, res["levels"], 295, random.Random(0), 50)
