@@ -2,8 +2,8 @@
 
 import pytest
 
-from hotpot.data import Dish
-from hotpot.model import cost_of, gram_of, qty, utility, value_of
+from hotpot.data import Dish, Instance
+from hotpot.model import DishLevels, Problem, check_feasible, cost_of, gram_of, qty, utility, value_of
 
 # Dish dựng tay, đúng dòng đầu của menu_demo.csv và món không có nửa phần
 BO1 = Dish("bo1", "Ba chỉ bò Mỹ", "Bò", 169000, 200.0, True, 93000)
@@ -40,3 +40,59 @@ def test_bo1_table_value():
     assert values == pytest.approx([0, 50, 100, 130, 160, 178, 196], abs=1e-9)
     # tổng phiếu 5 (bàn 4 người) thì V = 50 và điểm giảm đúng một nửa
     assert value_of(BO1, 6, 50, 0.6) == pytest.approx(98, abs=1e-9)
+
+
+def small_case(pins=None, bans=None, T=5, budget=700000, infeasible=False):
+    """Bài nhỏ dựng tay (2 món, 1 người 600 g, nồi 100.000 đ), không dùng build_problem."""
+    inst = Instance(
+        dishes=[BO1, RN6],
+        appetites_g=[600.0],
+        budget=budget,
+        pot_price=100000,
+        votes=[{"bo1": 2, "rn6": 1}],
+        pins=pins or {},
+        bans=bans or set(),
+    )
+    dishes = [
+        DishLevels(d, 10, inst.pins.get(d.id, 0), T, [], [], [], 0, 0.0)  # check_feasible không đọc c, g, v
+        for d in inst.dishes
+    ]
+    P = Problem(dishes, 0, 0.0, 0, 0.0, 0.0, budget, infeasible, 0.6)
+    return inst, P
+
+
+def test_check_feasible_ok():
+    inst, P = small_case()
+    assert check_feasible(inst, P, [2, 1]) is True  # 308.000 đ, 450 g
+    assert check_feasible(inst, P, [0, 0]) is True  # chỉ tiền nồi
+
+
+def test_check_feasible_boundary():
+    inst, P = small_case(T=6)
+    assert check_feasible(inst, P, [6, 0]) is True  # đúng 600 g bằng sức ăn, 607.000 đ
+
+
+def test_check_feasible_violations():
+    inst, P = small_case()
+    assert check_feasible(inst, P, [0, 3]) is False  # 750 g > 600 g, tiền vẫn vừa
+    assert check_feasible(inst, P, [5, 0]) is True
+    _, over_money = small_case(budget=300000)
+    assert check_feasible(inst, over_money, [2, 1]) is False  # 308.000 đ > 300.000 đ, gam vẫn vừa
+    assert check_feasible(inst, P, [6, 0]) is False  # t = 6 > T = 5
+    assert check_feasible(inst, P, [-1, 0]) is False
+    assert check_feasible(inst, P, [2]) is False  # thiếu một phần tử
+    assert check_feasible(inst, P, [2, 1, 0]) is False  # thừa một phần tử
+    assert check_feasible(inst, P, [1.0, 0]) is False  # chỉ nhận int thuần
+    _, bad = small_case(infeasible=True)
+    assert check_feasible(inst, bad, [0, 0]) is False
+
+
+def test_check_feasible_pins_and_bans():
+    inst, P = small_case(pins={"bo1": 2})
+    assert check_feasible(inst, P, [1, 0]) is True  # s = 2 + 1 = 3: 262.000 + 100.000 đ
+    assert check_feasible(inst, P, [0, 0]) is True  # chỉ phần ghim
+    inst.pins = {"bo1": 3}  # Problem dựng theo ghim 2 nên không còn khớp
+    assert check_feasible(inst, P, [0, 0]) is False
+    inst2, P2 = small_case()
+    inst2.bans = {"rn6"}
+    assert check_feasible(inst2, P2, [1, 0]) is False  # món bị bỏ vẫn nằm trong Problem
