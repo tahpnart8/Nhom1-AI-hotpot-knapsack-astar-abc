@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 from hotpot.abc_colony import abc
 from hotpot.astar import astar, root_upper_bound
 from hotpot.model import Problem
@@ -30,30 +32,20 @@ def _result(P: Problem, mode: str, levels: list[int], value: float, status: str,
             time_s: float, abc_res: dict | None, astar_res: dict | None) -> dict:
     # tỉ lệ hiển thị cộng cả phần ghim ở tử và mẫu (docs/04 mục 1)
     # astar_limit: chưa có đơn nên không có tỉ lệ (None)
-    ratio = None if status == "astar_limit" else _ratio(P, value, U)
+    ratio = None if status in ("astar_limit", "infeasible") else _ratio(P, value, U)
     return {"levels": levels, "value": value, "status": status, "time_s": time_s, "U": U,
             "ratio": ratio, "mode": mode, "forced_value": P.forced_value,
             "abc": abc_res, "astar": astar_res}
 
 
-def _infeasible(P: Problem, mode: str, abc_res: dict | None = None) -> dict:
-    # chốt 36
-    t = abc_res["time_s"] if abc_res else 0.0
-    return _result(P, mode, [], 0.0, "infeasible", 0.0, t, abc_res, None)
-
-
 def _solve_abc(P: Problem, quick: bool) -> dict:
     res = _run_abc(P, quick)
-    if P.infeasible:
-        return _infeasible(P, "abc", res)
     ub = root_upper_bound(P)
     status = "proved" if res["value"] >= ub - EPS_PROVED else "bound_root"
     return _result(P, "abc", res["levels"], res["value"], status, ub, res["time_s"], res, None)
 
 
 def _solve_astar(P: Problem, quick: bool) -> dict:
-    if P.infeasible:
-        return _infeasible(P, "astar")
     res = astar(P, **_limits("astar", quick))
     status = "proved" if res["status"] == "optimal" else "astar_limit"
     return _result(P, "astar", res["levels"], res["value"], status, res["upper_bound"],
@@ -62,8 +54,6 @@ def _solve_astar(P: Problem, quick: bool) -> dict:
 
 def _solve_auto(P: Problem, quick: bool) -> dict:
     ab = _run_abc(P, quick)
-    if P.infeasible:
-        return _infeasible(P, "auto", ab)
     L = ab["value"]
     st = astar(P, incumbent=L, **_limits("auto", quick))
     t = ab["time_s"] + st["time_s"]
@@ -77,10 +67,13 @@ def _solve_auto(P: Problem, quick: bool) -> dict:
 
 def solve(P: Problem, mode: str = "auto", quick: bool = False) -> dict:
     """status: proved | bound | bound_root | astar_limit | infeasible, kèm U (docs/04 mục 1)."""
+    if mode not in ("abc", "astar", "auto"):
+        raise ValueError(f"mode phải là abc | astar | auto, nhận {mode!r}")
+    t0 = time.perf_counter()
+    if P.infeasible:  # chốt 36: không chạy ABC hay A* trên bài vô nghiệm
+        return _result(P, mode, [], 0.0, "infeasible", 0.0, time.perf_counter() - t0, None, None)
     if mode == "abc":
         return _solve_abc(P, quick)
     if mode == "astar":
         return _solve_astar(P, quick)
-    if mode == "auto":
-        return _solve_auto(P, quick)
-    raise ValueError(f"mode phải là abc | astar | auto, nhận {mode!r}")
+    return _solve_auto(P, quick)
