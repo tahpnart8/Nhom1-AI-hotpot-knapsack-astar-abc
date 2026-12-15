@@ -143,15 +143,16 @@ def test_chips_html_escapes_name_and_opacity():
     assert "opacity:0.5" in html and "opacity:1" in html
 
 
-def test_app_vote_button_cycles_for_active_member():
+def test_app_vote_control_sets_level_for_active_member():
+    # Ô ba mức (leader góp ý UX trong PR #63): chọn thẳng Không / Thích / Rất thích, giá trị vẫn 0/1/2
     at = AppTest.from_file(APP).run(timeout=30)  # bàn 10 người, đang chấm cho An (bo1 = 2)
-    assert at.button(key="vote_bo1").label == "Rất thích"
-    at.button(key="vote_bo1").click().run()
-    assert "bo1" not in at.session_state["votes"]["An"] and at.button(key="vote_bo1").label == "Không"
-    at.button(key="vote_bo1").click().run()
-    assert at.session_state["votes"]["An"]["bo1"] == 1 and at.button(key="vote_bo1").label == "Thích"
+    assert at.button_group(key="vote_bo1").value == 2
+    at.button_group(key="vote_bo1").set_value(0).run()
+    assert "bo1" not in at.session_state["votes"]["An"] and at.button_group(key="vote_bo1").value == 0
+    at.button_group(key="vote_bo1").set_value(1).run()
+    assert at.session_state["votes"]["An"]["bo1"] == 1 and at.button_group(key="vote_bo1").value == 1
     at.radio(key="vote_active").set_value(2).run()  # Chi: chưa chấm bo1
-    assert at.button(key="vote_bo1").label == "Không"
+    assert at.button_group(key="vote_bo1").value == 0
     assert not at.exception
 
 

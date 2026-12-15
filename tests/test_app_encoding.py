@@ -176,14 +176,54 @@ def _run():
     return AppTest.from_function(_block_app, default_timeout=60).run()
 
 
+def _levels(at) -> dict[str, list[str]]:
+    """Đọc bảng mức HTML (giao diện #60) thành cột -> danh sách chữ trong ô, thay at.dataframe."""
+    from html.parser import HTMLParser
+
+    from app_ui.encoding import COLUMNS
+
+    html = next(m.value for m in at.markdown if 'class="hdl-levels"' in m.value)
+
+    class _Cells(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.rows, self.cell, self.skip = [], None, 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "tr":
+                self.rows.append([])
+            elif tag in ("td", "th"):
+                self.cell = ""
+            elif tag == "span" and ("class", "hdl-lv-tag") in attrs:
+                self.skip += 1  # nhãn "đang gọi" không thuộc chữ của ô
+
+        def handle_endtag(self, tag):
+            if tag in ("td", "th"):
+                self.rows[-1].append(self.cell.strip())
+                self.cell = None
+            elif tag == "span" and self.skip:
+                self.skip -= 1
+
+        def handle_data(self, data):
+            if self.cell is not None and not self.skip:
+                self.cell += data
+
+    parser = _Cells()
+    parser.feed(html)
+    head, *body = parser.rows
+    assert head == list(COLUMNS)
+    return {c: [row[i] for row in body] for i, c in enumerate(head)}
+
+
 def test_apptest_default_shows_bo1_table():
     at = _run()
     assert not at.exception
     assert at.selectbox[0].value == "bo1"
-    df = at.dataframe[0].value
-    assert list(df.columns) == ["s", "Lượng", "Cách gọi thật", "Tiền", "Gam", "Điểm", "Điểm thêm"]
-    assert len(df) == 9
-    assert df["Cách gọi thật"].tolist()[:3] == ["không gọi", "1 nửa phần", "1 phần"]
+    table = _levels(at)
+    assert list(table) == ["s", "Lượng", "Cách gọi thật", "Tiền", "Gam", "Điểm", "Điểm thêm"]
+    assert len(table["s"]) == 9
+    assert table["Cách gọi thật"][:3] == ["không gọi", "1 nửa phần", "1 phần"]
+    assert len(at.dataframe) == 0  # bảng HTML thay st.dataframe
     assert any(c.value.startswith("Bàn này cho phép tối đa s = 31 (15,5 phần)") for c in at.caption)
 
 
@@ -191,19 +231,19 @@ def test_apptest_pick_noodle_and_unliked_dish():
     at = _run()
     at.selectbox[0].set_value("tb2").run()
     assert not at.exception
-    assert at.dataframe[0].value["Lượng"].tolist()[:4] == ["0", "1", "2", "3"]
+    assert _levels(at)["Lượng"][:4] == ["0", "1", "2", "3"]
     at.selectbox[0].set_value("rn3").run()  # món ít người thích: bảng vẫn dựng được
     assert not at.exception
-    assert len(at.dataframe[0].value) >= 1
+    assert len(_levels(at)["s"]) >= 1
 
 
 def test_apptest_decay_changes_score_column():
     at = _run()
-    before = at.dataframe[0].value["Điểm"].tolist()
+    before = _levels(at)["Điểm"]
     at.session_state["decay"] = 0.8
     at.run()
     assert not at.exception
-    assert at.dataframe[0].value["Điểm"].tolist() != before
+    assert _levels(at)["Điểm"] != before
 
 
 def test_apptest_pins_bans_and_last_result_do_not_break():
@@ -215,7 +255,7 @@ def test_apptest_pins_bans_and_last_result_do_not_break():
     assert not at.exception
     at.selectbox[0].set_value("he1").run()  # món bị Bỏ món vẫn xem được, dùng V thật
     assert not at.exception
-    assert len(at.dataframe[0].value) == 9
+    assert len(_levels(at)["s"]) == 9
 
 
 def test_apptest_pending_when_broths_missing(monkeypatch):
@@ -225,4 +265,4 @@ def test_apptest_pending_when_broths_missing(monkeypatch):
     at = _run()
     assert not at.exception
     assert any("Đang chờ dữ liệu (#11)" in i.value for i in at.info)
-    assert len(at.dataframe) == 0
+    assert not any('class="hdl-levels"' in m.value for m in at.markdown)
