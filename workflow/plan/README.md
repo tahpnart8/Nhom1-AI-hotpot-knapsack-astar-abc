@@ -35,28 +35,28 @@ Mã `P<giai đoạn>-<module><số>`. Mỗi việc là một issue; cột Issue 
 | P0-E1 | Khởi tạo repo, quy trình, khung code, chốt quyết định | E | | #1, #3, #5, #7, #9 |
 | P1-A1 | `hotpot/data.py`: đọc menu, nồi, bàn mẫu, file instance | A | | #11 |
 | P1-A2 | `hotpot/model.py` + `tests/test_model.py` (bảng Ba chỉ bò, u(q), S = 31, 30/491 và 34/1.415 mức, ghim, ban, vô nghiệm) | A | P1-A1 | #12 |
-| P2-A1 | `hotpot/reference.py` + test (PuLP ra 295 và 1.089) | A | P1-A2 | |
+| P2-A1 | `hotpot/reference.py` + test (PuLP ra 295 và 1.089) | A | P1-A2 || #18 |
 | P3-B1 | `hotpot/astar.py` port từ bản JS + `tests/test_astar.py` (295 / 1.089, incumbent, giới hạn nút) | B | P1-A2 | #13 |
-| P3-B2 | Tối ưu cận bằng prefix theo tầng (**bắt buộc**, giá trị cận trùng hệt bản tuyến tính) | B | P3-B1 | |
+| P3-B2 | Tối ưu cận bằng prefix theo tầng (**bắt buộc**, giá trị cận trùng hệt bản tuyến tính) | B | P3-B1 || #19 |
 | P4-C1 | `hotpot/greedy.py`: `repair`, `greedy` + test | C | P1-A2 | #14 |
-| P4-C2 | `hotpot/abc_colony.py` + `tests/test_abc.py` (hợp lệ, tái lập seed, ≥ 95% tối ưu bàn mẫu) | C | P4-C1 | |
-| P5-B1 | `hotpot/solver.py` 3 chế độ + `tests/test_solver.py` | B | P3-B1, P4-C2 | |
-| P5-C1 | `hotpot/whatif.py`: `explain_unordered`, `budget_curve` + `tests/test_whatif.py` | C | P1-A2, (mềm) P5-B1 | |
+| P4-C2 | `hotpot/abc_colony.py` + `tests/test_abc.py` (hợp lệ, tái lập seed, ≥ 95% tối ưu bàn mẫu) | C | P4-C1 || #20 |
+| P5-B1 | `hotpot/solver.py` 3 chế độ + `tests/test_solver.py` | B | P3-B1, P4-C2 || #21 |
+| P5-C1 | `hotpot/whatif.py`: `explain_unordered`, `budget_curve` + `tests/test_whatif.py` | C | P1-A2, (mềm) P5-B1 || #22 |
 | P6-E1 | `experiments/generator.py`, `make_datasets.py` (D1–D3) | E | (mềm) P1-A1 | #15 |
-| P6-E1b | Sinh 30 bộ D3 kiểu `both` (cờ `--both`) | E | P6-E1, P1-A2, P4-C1 | |
-| P6-E2 | `experiments/compute_opt.py` → `data/opt.csv`; kiểm chéo A\* với PuLP | E | P2-A1, P6-E1, (mềm) P3-B1 | |
-| P6-E3 | `experiments/run.py` + `scenarios.yaml` (append, resume, `--pilot`) | E | P5-B1, P6-E2 | |
-| P6-E4 | Chạy pilot, chạy đủ KB1–KB7 (khoảng 11–12 giờ máy) | E | P6-E3 | |
-| P6-E5 | `experiments/analysis.ipynb`: bảng, hình, kiểm định | E | P6-E4 | |
+| P6-E1b | Sinh 30 bộ D3 kiểu `both` (cờ `--both`) | E | P6-E1, P1-A2, P4-C1 || #23 |
+| P6-E2 | `experiments/compute_opt.py` → `data/opt.csv`; kiểm chéo A\* với PuLP | E | P2-A1, P6-E1, (mềm) P3-B1 || #24 |
+| P6-E3 | `experiments/run.py` + `scenarios.yaml` (append, resume, `--pilot`) | E | P5-B1, P6-E2 || #25 |
+| P6-E4 | Chạy pilot, chạy đủ KB1–KB7 (khoảng 11–12 giờ máy) | E | P6-E3 || #26 |
+| P6-E5 | `experiments/analysis.ipynb`: bảng, hình, kiểm định | E | P6-E4 || #27 |
 | P7-D1 | Khung app: `app.py`, `app_ui/state.py`, `app_ui/format.py`, khối 1 Bàn ăn, khối 2 Ngân sách và nồi | D | (mềm) P1-A1 | #16 |
-| P7-D2 | Khối 3 Cách xếp món, khối 4 Menu và bình chọn, nút chọn menu minh hoạ / thực tế | D | P7-D1, (mềm) P7-A3 | |
-| P7-D3 | Khối 5 Đơn gọi đề xuất | D | P5-B1, P7-D2 | |
-| P7-A1 | Khối 6 Một món được mã hoá thế nào | A | P7-D1 | |
-| P7-B1 | Khối 7 Bên trong thuật toán, "So sánh 3 chế độ" | B | P5-B1, P7-D1 | |
-| P7-C1 | Khối 8 Nếu đổi ngân sách thì sao, "Được thích nhưng chưa gọi" | C | P5-C1, P7-D3 | |
-| P7-A2 | Khối 9 Mô hình đang chạy | A | P7-D1 | |
-| P7-A3 | Menu thật `data/menu.csv`, `data/broths.csv` + test dữ liệu (nút chọn menu do Tú làm ở P7-D2) | A | P1-A1 | |
-| P7-D4 | Rà toàn app theo kịch bản demo `docs/07` mục 7 | D | mọi P7 | |
+| P7-D2 | Khối 3 Cách xếp món, khối 4 Menu và bình chọn, nút chọn menu minh hoạ / thực tế | D | P7-D1, (mềm) P7-A3 || #28 |
+| P7-D3 | Khối 5 Đơn gọi đề xuất | D | P5-B1, P7-D2 || #29 |
+| P7-A1 | Khối 6 Một món được mã hoá thế nào | A | P7-D1 || #30 |
+| P7-B1 | Khối 7 Bên trong thuật toán, "So sánh 3 chế độ" | B | P5-B1, P7-D1 || #31 |
+| P7-C1 | Khối 8 Nếu đổi ngân sách thì sao, "Được thích nhưng chưa gọi" | C | P5-C1, P7-D3 || #32 |
+| P7-A2 | Khối 9 Mô hình đang chạy | A | P7-D1 || #33 |
+| P7-A3 | Menu thật `data/menu.csv`, `data/broths.csv` + test dữ liệu (nút chọn menu do Tú làm ở P7-D2) | A | P1-A1 || #34 |
+| P7-D4 | Rà toàn app theo kịch bản demo `docs/07` mục 7 | D | mọi P7 || #35 |
 
 ## 4. File của ai
 
