@@ -25,7 +25,8 @@ def _result(P: Problem, mode: str, levels: list[int], value: float, status: str,
             time_s: float, abc_res: dict | None, astar_res: dict | None) -> dict:
     # tỉ lệ hiển thị cộng cả phần ghim ở tử và mẫu (docs/04 mục 1)
     denom = U + P.forced_value
-    ratio = (value + P.forced_value) / denom if denom > 0 else 1.0
+    # astar_limit: chưa có đơn nên không có tỉ lệ
+    ratio = None if status == "astar_limit" else (value + P.forced_value) / denom if denom > 0 else 1.0
     return {"levels": levels, "value": value, "status": status, "time_s": time_s, "U": U,
             "ratio": ratio, "mode": mode, "forced_value": P.forced_value,
             "abc": abc_res, "astar": astar_res}
