@@ -101,9 +101,10 @@ Trong Python, dùng `heapq` (là min-heap), nên push `(-f, -k, counter, node_id
 - Không sinh con vượt tiền hoặc vượt gam.
 - Có incumbent L (từ ABC): bỏ mọi con có `f ≤ L`.
 - Giới hạn:
-  - App, chế độ Tự động: 150.000 nút và 1,5 giây.
-  - App, chế độ A\*: 250.000 nút và 3 giây.
-  - App, bản nhanh dùng khi vẽ đường cong: 20.000–30.000 nút và 150–200 ms.
+  - App, chế độ Tự động: 1.500.000 nút sinh ra và 1,5 giây.
+  - App, chế độ A\*: 2.500.000 nút sinh ra và 3 giây.
+  - App, bản nhanh dùng khi vẽ đường cong: 200.000–300.000 nút sinh ra và 150–200 ms.
+  - Số nút nhân khoảng 10 lần so với bản JS vì giờ đếm nút sinh ra; thời gian vẫn là giới hạn chặn chính (`12` chốt 33).
   - Thực nghiệm: 60 giây và 3.000.000 nút.
   - **`node_limit` đếm số nút sinh ra (`nodes_generated`)**, không phải số nút mở rộng (quyết định 2026-12-15). Số nút sinh ra quyết định bộ nhớ: đo bằng bản thử Python, dữ liệu `strong` n = 40, 10 người, OPEN đã lên 1,3 triệu nút sau 20 giây. 3.000.000 nút giữ bộ nhớ khoảng 1 GB.
 - Chạm giới hạn: status `'limit'`, trả cận trên U hiện có. Ở chế độ A\* thuần thì lúc này **chưa có đơn gọi**.
