@@ -8,7 +8,7 @@ from hotpot.model import Problem
 def astar(
     P: Problem,
     time_limit: float = 60,
-    node_limit: int = 2_000_000,
+    node_limit: int = 3_000_000,  # đếm nút sinh ra (docs/02 mục 4)
     incumbent: float | None = None,
     bound: str = "min",  # "min" | "gram" | "money"
 ) -> dict:

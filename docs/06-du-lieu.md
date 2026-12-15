@@ -37,6 +37,13 @@ Kết quả chuẩn của hai bàn này nằm ở `tests/fixtures/expected_demo.
 - Nhóm thu thập 40–80 món từ một quán và một chi nhánh cụ thể. Ghi ngày thu thập.
 - File `data/menu.csv`, cùng các cột với `menu_demo.csv`, thêm cột `nguon` (chi nhánh, ngày).
 - Khối lượng mỗi phần là ước lượng. Ghi cách ước lượng vào báo cáo.
+- **Quy tắc quy đổi đã chốt (2026-12-15)**, để menu thật vừa mô hình mà không đổi thuật toán:
+  - Giữ quy tắc giá nửa phần = round(0,55·giá/1000)·1000 (bất biến của mô hình). Cột `gia_nua_phan` tính theo quy tắc này; giá nửa phần thật của quán chỉ ghi chú trong cột `nguon`.
+  - Món chỉ bán nửa phần: coi một nửa phần là một phần, `co_nua_phan = 0`.
+  - Phí tính theo đầu người (ví dụ quầy gia vị) không phải món: người dùng nhập ngân sách **đã trừ** phí này; app ghi chú điều đó cạnh ô ngân sách.
+  - Giá vị nước lẩu lấy theo nồi 4 ngăn (`broths.csv` cùng cột với `broths_demo.csv`).
+  - Bỏ combo, đồ uống, tráng miệng, ưu đãi theo giờ.
+  - Đối chiếu giá tại một chi nhánh cụ thể trước khi đưa vào repo.
 - **Không đưa tên thương hiệu vào tên app.** Trong báo cáo có thể ghi "dữ liệu thu thập từ một chuỗi lẩu tại TP.HCM, ngày …".
 
 ## 3. Bộ sinh dữ liệu thực nghiệm `experiments/generator.py`
@@ -64,7 +71,7 @@ Mỗi bộ dữ liệu (instance) sinh từ một config và một seed, rồi l
   Giá làm tròn tới nghìn.
 - Khối lượng 100–300 g, làm tròn tới 10 g.
 - 80% món có nửa phần. Giá nửa phần = 55% giá phần, làm tròn tới nghìn.
-- Với n ≤ 34 có thể lấy mẫu từ `menu_demo.csv` thay vì sinh tổng hợp. Chọn **một** cách và dùng thống nhất cho mọi bộ.
+- **Đã chốt: sinh tổng hợp cho mọi n** (không lấy mẫu từ `menu_demo.csv`), để mọi bộ cùng một cách sinh.
 
 ### 3.2 Sinh người và bình chọn
 
@@ -81,9 +88,9 @@ Cơ sở: Pisinger (2005). Dữ liệu càng tương quan giữa giá trị và 
 |---|---|
 | `rand` | Bình chọn như 3.2, chọn món ngẫu nhiên đều. Dạng dễ nhất. |
 | `weak` | Món được chọn để thích với xác suất tỉ lệ `0.5 + price / max_price`, nên món đắt được thích nhiều hơn một chút. |
-| `strong` | Mọi món có ít nhất một phiếu thích được đặt `V_d = round(price_d / 10_000)`, tức điểm gần tỉ lệ với giá. Cận của A\* kém sắc vì mọi món "đáng giá" gần như nhau. |
+| `strong` | Mỗi lượt thích chọn món **đắt nhất trong 3 món ngẫu nhiên**; sau đó mọi món có ít nhất một phiếu được đặt `V_d = max(1, round(price_d / 40_000))` (thay cho tổng phiếu × 10), tức điểm gần tỉ lệ với giá. Cận của A\* kém sắc vì mọi món "đáng giá" gần như nhau. |
 
-**Ghi chú:** `weak` và công thức cụ thể của `strong` là **đề xuất**; nhóm chốt trước khi sinh dữ liệu. Pilot JS đã thử một bản `strong` khác (chọn món đắt nhất trong 3 món ngẫu nhiên, V = max(1, round(price / 40.000))). Bản đó làm A\* chậm rõ từ n ≈ 30–40, đúng như kỳ vọng.
+**Đã chốt (2026-12-15):** `strong` theo đúng bản pilot JS (`reference/quy_trinh_thuc_nghiem.html`, hàm `generate`); `weak` và `both` theo bảng trên và mục 3.4. Bản thử Python cho thấy `strong` làm A\* chạm giới hạn từ n = 40 với bàn 10–20 người, đúng mục đích của D3.
 
 ### 3.4 Ba kiểu độ chật (`tight`)
 
@@ -102,9 +109,9 @@ Mọi lần chạy ghi thêm `util_money = tiền dùng / capM` và `util_gram =
 | D1 – Nhỏ | Kiểm chứng tính đúng | n = 10–20, 3–5 người, `rand`, khoảng 300.000 đ/người | 30 |
 | D2 – Quy mô | Khả năng mở rộng | n ∈ {20, 40, 60, 80, 120} × người ∈ {4, 10, 20}, `rand`, khoảng 300.000 đ/người (ngân sách và sức ăn tăng theo số người) | 5 × 3 × 10 = 150 |
 | D3 – Độ khó | Ảnh hưởng cấu trúc dữ liệu | n = 40, 10 người, 3 kiểu điểm × 3 kiểu độ chật | 3 × 3 × 10 = 90 |
-| D4 – Kinh điển (tuỳ chọn) | Đối chiếu tài liệu | Trường hợp 0/1: mỗi món tối đa 1 phần, không nửa phần (S_d = 1); sinh theo Pisinger, n = 50–500 | 10 bộ mỗi cỡ |
+| D4 – Kinh điển (**không làm**, ghi vào hướng phát triển) | Đối chiếu tài liệu | Trường hợp 0/1: mỗi món tối đa 1 phần, không nửa phần (S_d = 1); sinh theo Pisinger, n = 50–500 | 10 bộ mỗi cỡ |
 
-D4 cần `build_problem` hỗ trợ cờ `max_portions=1` và `half=False`. Chỉ làm nếu còn thời gian.
+Đã chốt bỏ D4 (2026-12-15) để dồn thời gian cho D1–D3.
 
 ### 3.6 Schema file instance (JSON)
 

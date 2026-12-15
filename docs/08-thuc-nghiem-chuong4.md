@@ -73,12 +73,14 @@ Chi tiết bộ sinh và schema ở `06-du-lieu.md`. Tóm tắt:
 
 Phần nặng nhất là **KB6 và KB4**. KB1–KB3 khoảng 8.640 lần chạy. Nếu không kịp thời gian: KB6 chỉ dùng 3 bộ mỗi ô (thay vì 10) hoặc 20 seed, KB4 dùng 20 seed. **Ghi rõ trong báo cáo.**
 
-Tuỳ chọn thêm cho 4.4.1 hoặc 4.6: bảng nhỏ "A\* thuần vs ABC → A\*", đo `open_max`, thời gian và cận L/U khi có giới hạn thời gian.
+**KB7 (đã chốt làm):** bảng nhỏ "A\* thuần vs ABC → A\*" trên 30 bộ `strong` của D3, giới hạn như chế độ của app (1,5 s), đo `open_max`, thời gian, tỉ lệ có đơn và cận L/U. Chứng minh giá trị của chế độ Tự động.
+
+**Ước lượng thời gian máy (bản thử Python, 2026-12-15):** ABC 0,1–6 s mỗi lần (n = 120, 20 người khoảng 6 s); A\* với `strong` từ n = 40 thường chạm giới hạn; PuLP dưới 10 s mỗi bộ. Tổng KB1–KB7 khoảng **11–12 giờ máy chạy tuần tự**, phần nặng nhất là KB4 và KB6. Đã chốt chạy đủ, không cắt giảm; pilot sẽ xác nhận lại con số.
 
 ## 6. Điều kiện chạy
 
 - Một máy cố định. Ghi CPU, RAM, hệ điều hành, phiên bản Python và thư viện. Không chạy chương trình nặng khác cùng lúc.
-- A\*: giới hạn 60 giây và 2.000.000 nút mỗi bộ. Quá giới hạn thì status `timeout`/`limit`, ghi U.
+- A\*: giới hạn 60 giây và 3.000.000 **nút sinh ra** mỗi bộ (giữ bộ nhớ khoảng 1 GB). Quá giới hạn thì status `limit`, ghi U.
 - ABC: SN = 20, limit = 40, MCN = 150. Seed 1–30. **Chốt trước khi chạy KB1–KB3.**
 - A\* xác định: chạy 1 lần, hoặc 3 lần lấy trung vị thời gian.
 - ABC luôn dùng cùng ngân sách đánh giá khi so các cấu hình (trừ KB4 phần MCN).
@@ -160,10 +162,9 @@ Mỗi bảng, hình kèm 1–2 câu "thấy gì" và "vì sao". Nếu kết qu�
 - Bàn mẫu 10 người (34 món): A\* chỉ cần khoảng 5.000 nút. Vai trò của ABC chỉ lộ ra ở menu lớn (60–120 món), bàn đông, r cao (0,8) hoặc dữ liệu `strong`. Đây là điều cần nói thẳng trong 4.6.
 - Python chậm hơn JS nhiều lần, nên điểm gãy của A\* sẽ ở n nhỏ hơn pilot. Đó là bình thường; ghi đúng.
 
-## 12. Việc cần thống nhất với nhóm
+## 12. Đã thống nhất (2026-12-15)
 
-- Người làm Chương 3 giao code đúng giao diện ở `05-kien-truc-code.md`, mục 4, và chốt tham số mặc định.
-- Có làm D4 và bảng "A\* thuần vs ABC → A\*" không.
-- Tham lam đối chứng: khuyến nghị có, chi phí rất thấp.
-- Giới hạn A\* 60 giây, 30 seed cho ABC.
-- Máy chạy và lịch chạy (để kịp viết báo cáo).
+- Code giao đúng giao diện `05-kien-truc-code.md` mục 4; tham số mặc định giữ nguyên.
+- Không làm D4; có làm KB7 (bảng A\* thuần vs ABC → A\*); có tham lam đối chứng.
+- Giới hạn A\* 60 giây và 3.000.000 nút sinh ra; 30 seed cho ABC.
+- Chạy trên máy của Phát, một máy cố định, tuần tự.
