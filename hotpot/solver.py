@@ -56,7 +56,18 @@ def _solve_astar(P: Problem, quick: bool) -> dict:
 
 
 def _solve_auto(P: Problem, quick: bool) -> dict:
-    raise NotImplementedError
+    ab = _run_abc(P, quick)
+    if P.infeasible:
+        return _infeasible(P, "auto", ab)
+    L = ab["value"]
+    st = astar(P, incumbent=L, **_limits("auto", quick))
+    t = ab["time_s"] + st["time_s"]
+    if st["status"] == "optimal":  # A* tìm được đơn tốt hơn L: đơn đó tối ưu
+        return _result(P, "auto", st["levels"], st["value"], "proved", st["value"], t, ab, st)
+    # incumbent_optimal: chốt 12, A* trả levels = [] nên lấy đơn của ABC; limit: giữ đơn ABC kèm cận
+    proved = st["status"] == "incumbent_optimal"
+    U = L if proved else st["upper_bound"]
+    return _result(P, "auto", ab["levels"], L, "proved" if proved else "bound", U, t, ab, st)
 
 
 def solve(P: Problem, mode: str = "auto", quick: bool = False) -> dict:

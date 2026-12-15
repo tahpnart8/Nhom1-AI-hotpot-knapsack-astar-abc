@@ -123,3 +123,100 @@ def test_mode_la():
     _, P = _demo(B4)
     with pytest.raises(ValueError):
         solve(P, "xyz")
+
+
+# ---------- chế độ auto ----------
+
+def _abc_don_trong(P, **kw):
+    return {"levels": [0] * len(P.dishes), "value": 0.0, "status": "ok", "time_s": 0.0}
+
+
+@pytest.mark.parametrize("name", [B4, B10])
+def test_auto_ket_cuc_proved(name):
+    inst, P = _demo(name)
+    res = solve(P, "auto")
+    assert set(res) == KEYS
+    assert res["mode"] == "auto" and res["status"] == "proved"
+    assert res["value"] == pytest.approx(OPT[name], abs=1e-6)
+    assert res["U"] == pytest.approx(OPT[name], abs=1e-6)
+    assert res["ratio"] == pytest.approx(1.0, abs=1e-9)
+    assert check_feasible(inst, P, res["levels"])
+    assert res["abc"] is not None and res["astar"] is not None
+    assert res["time_s"] == pytest.approx(res["abc"]["time_s"] + res["astar"]["time_s"])
+
+
+def test_auto_incumbent_optimal_gia_lap(monkeypatch):
+    # chốt 12: A* hết OPEN không vượt được L thì levels = [], solve phải lấy đơn của ABC
+    inst, P = _demo(B4)
+    ab = solver.abc(P, MCN=150, seed=1)
+    fake = {"levels": [], "value": ab["value"], "status": "incumbent_optimal", "time_s": 0.0,
+            "upper_bound": ab["value"]}
+    monkeypatch.setattr(solver, "astar", lambda P, **kw: fake)
+    res = solve(P, "auto")
+    assert res["status"] == "proved" and res["levels"] == ab["levels"] and res["levels"]
+    assert res["value"] == ab["value"] and res["U"] == ab["value"]
+    assert check_feasible(inst, P, res["levels"])
+
+
+def test_auto_incumbent_optimal_that():
+    # đưa incumbent đúng bằng tối ưu: A* thật phải hết OPEN và trả levels = []
+    _, P = _demo(B4)
+    res = real_astar(P, incumbent=295)
+    assert res["status"] == "incumbent_optimal" and res["levels"] == []
+
+
+def test_auto_tim_duoc_don_tot_hon(monkeypatch):
+    _, P = _demo(B4)
+    best = real_astar(P)
+    monkeypatch.setattr(solver, "abc", _abc_don_trong)
+    res = solve(P, "auto")
+    assert res["status"] == "proved"
+    assert res["levels"] == best["levels"] and res["value"] == pytest.approx(295, abs=1e-6)
+    assert res["U"] == pytest.approx(res["value"])
+    assert res["astar"]["status"] == "optimal"
+
+
+def test_auto_cham_gioi_han_thanh_bound(monkeypatch):
+    inst, P = _demo(B10)
+    monkeypatch.setattr(solver, "astar", lambda P, **kw: real_astar(P, **{**kw, "node_limit": 50}))
+    res = solve(P, "auto")
+    assert res["status"] == "bound"
+    assert res["levels"] == res["abc"]["levels"] and res["value"] == res["abc"]["value"]
+    assert res["U"] >= res["value"] - 1e-6 and res["U"] >= OPT[B10] - 1e-6
+    assert 0 < res["ratio"] <= 1 + 1e-9
+    assert check_feasible(inst, P, res["levels"])
+
+
+def test_auto_ratio_cong_phan_ghim():
+    _, P = _demo(B4)
+    res = solve(P, "auto")
+    expected = (res["value"] + P.forced_value) / (res["U"] + P.forced_value)
+    assert res["ratio"] == pytest.approx(expected)
+
+
+def test_auto_vo_nghiem():
+    _, P = _infeasible_problem()
+    res = solve(P, "auto")
+    assert set(res) == KEYS
+    assert res["status"] == "infeasible" and res["levels"] == [] and res["value"] == 0
+
+
+@pytest.mark.parametrize("quick, tl, nl", [(False, 1.5, 1_500_000), (True, 0.15, 200_000)])
+def test_limits_passed_to_astar_mode_auto(monkeypatch, quick, tl, nl):
+    _, P = _demo(B4)
+    seen = {}
+
+    def spy(P, **kw):
+        seen.update(kw)
+        return real_astar(P, **kw)
+
+    monkeypatch.setattr(solver, "astar", spy)
+    solve(P, "auto", quick=quick)
+    assert (seen["time_limit"], seen["node_limit"]) == (tl, nl)
+    assert "incumbent" in seen
+
+
+def test_auto_cung_seed_cung_ket_qua():
+    _, P = _demo(B10)
+    a, b = solve(P, "auto"), solve(P, "auto")
+    assert a["levels"] == b["levels"] and a["value"] == b["value"] and a["status"] == b["status"]
