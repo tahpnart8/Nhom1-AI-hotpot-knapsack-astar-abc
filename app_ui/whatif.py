@@ -17,6 +17,12 @@ from hotpot.whatif import budget_curve, explain_unordered
 RED = "#C8243A"  # chấm ngân sách hiện tại, như demo
 INK = "#1F2328"  # màu chữ đậm cho đường cong
 COLS = [3.2, 1, 2]  # tỉ lệ cột của mục "Được thích nhưng chưa gọi"
+# Leader chốt trong issue #32 (từ review PR #39): đường cong giải nhanh, khối 5 giải đầy đủ
+QUICK_NOTE = (
+    "Đường cong dùng bản giải nhanh nên một số mức chỉ là đơn gần tốt nhất; "
+    "đơn gọi ở khối 5 được giải đầy đủ."
+)
+HOLLOW = ("bound", "bound_root", "astar_limit")  # mức chưa chứng minh tối ưu: vẽ chấm rỗng
 
 
 # ---- Hàm thuần (test được, không đụng st) ----
@@ -59,6 +65,23 @@ def _curve_message(curve: list[dict], budget: int, cur_score: float) -> str:
     )
 
 
+def _curve_at(curve: list[dict], budget: int) -> float | None:
+    """Giá trị đường cong tại một mức ngân sách (nội suy tuyến tính như nét vẽ); None khi nằm ngoài đường."""
+    for a, b in zip(curve, curve[1:], strict=False):  # từng cặp mức liền nhau
+        if a["budget"] <= budget <= b["budget"]:
+            t = (budget - a["budget"]) / (b["budget"] - a["budget"])
+            return a["value"] + t * (b["value"] - a["value"])
+    if curve and curve[0]["budget"] == budget:  # đường chỉ có một điểm
+        return curve[0]["value"]
+    return None
+
+
+def _needs_quick_note(curve: list[dict], budget: int, cur_score: float) -> bool:
+    """Chấm đỏ (khối 5, giải đầy đủ) cao hơn đường cong ở cùng mức ngân sách thì cần dòng QUICK_NOTE."""
+    at = _curve_at(curve, budget)
+    return at is not None and cur_score > at + 1e-6
+
+
 def _pin_buttons(half: bool) -> list[tuple[str, int]]:
     """Nút ghim theo mức tuyệt đối s.
 
@@ -82,13 +105,40 @@ def _unordered_rows(inst, P, levels: list[int]) -> list[dict]:
 
 
 def _figure(curve: list[dict], budget: int, cur_score: float) -> Figure:
-    """Đường tổng điểm theo ngân sách, chấm đỏ tại ngân sách hiện tại (demo JS dòng 459–470, 483)."""
+    """Đường tổng điểm theo ngân sách, chấm đỏ tại ngân sách hiện tại (demo JS dòng 459–470, 483).
+
+    Mức đã chứng minh tối ưu (hay vô nghiệm) là chấm đặc; mức bound, bound_root, astar_limit là chấm rỗng,
+    kèm chú giải, theo hướng dẫn của leader trong issue #32.
+    """
     xs = [c["budget"] for c in curve]
     ys = [c["value"] for c in curve]
     # tỉ lệ khoảng 3,2 : 1 như demo; Figure (không qua pyplot) không giữ hình qua các lần chạy lại
     fig = Figure(figsize=(8, 2.5))
     ax = fig.subplots()
-    ax.plot(xs, ys, color=INK, linewidth=2, marker="o", markersize=3)
+    ax.plot(xs, ys, color=INK, linewidth=2)
+    full = [c for c in curve if c["status"] not in HOLLOW]
+    quick = [c for c in curve if c["status"] in HOLLOW]
+    if full:
+        ax.plot(
+            [c["budget"] for c in full],
+            [c["value"] for c in full],
+            "o",
+            color=INK,
+            markersize=4,
+            label="đã chứng minh tối ưu",
+        )
+    if quick:
+        ax.plot(
+            [c["budget"] for c in quick],
+            [c["value"] for c in quick],
+            "o",
+            markersize=5,
+            markerfacecolor="white",
+            markeredgecolor=INK,
+            markeredgewidth=1.5,
+            label="đơn gần tốt nhất",
+        )
+        ax.legend(loc="lower right", fontsize=8, frameon=False)
     ax.plot([budget], [cur_score], "o", color=RED, markersize=9)
     x_ticks = [xs[0], budget, xs[-1]]
     ax.set_xticks(x_ticks, [format_score(t / 1000) + "k" for t in x_ticks])
@@ -131,6 +181,8 @@ def render() -> None:
     message = _curve_message(cr["points"], inst.budget, cur_score)
     if message:
         st.caption(message)
+    if _needs_quick_note(cr["points"], inst.budget, cur_score):
+        st.caption(QUICK_NOTE)
 
 
 def _draw(curve: list[dict], budget: int, cur_score: float) -> None:
@@ -149,7 +201,7 @@ def _unban(dish_id: str) -> None:
 def render_unordered() -> None:
     """Mục "Được thích nhưng chưa gọi" trong khối 5; app_ui/order.py in tiêu đề rồi gọi hàm này (chốt 47)."""
     lr = st.session_state.get("last_result")
-    if lr is None:
+    if lr is None or lr["res"] is None:  # chưa giải, hoặc vô nghiệm (khối 5 ghi res = None)
         return
     rows = _unordered_rows(lr["inst"], lr["P"], lr["res"]["levels"])
     if not rows:
