@@ -13,7 +13,13 @@ Chế độ sáng và tối: màu nền, chữ, màu nhấn đặt trong .stream
 
 from __future__ import annotations
 
+from html import escape
+from urllib.parse import quote
+
 import streamlit as st
+
+from app_ui import state
+from app_ui.format import format_score
 
 APP_NAME = "AnhHaiđilẫu"
 TAGLINE = "Chốt món lẩu cho cả bàn"
@@ -27,6 +33,19 @@ CARD_KEY = "hdl_card_"  # tiền tố key của khung bọc mỗi khối ở tra
 STEP_KEY = "hdl_step_"  # tiền tố key của khung bọc khối 1, 2, 3 ở sidebar (bước 1, 2, 3)
 SIDE_TITLE = "Thiết lập bàn ăn"
 SIDE_HINT = "Làm lần lượt bước 1, 2, 3. Đơn gọi ở trang chính tự cập nhật."
+
+# Trải nghiệm dùng (leader góp ý UX trong PR #63): thanh tóm tắt dính, dải ba bước, đánh dấu dòng vừa đổi.
+# Khoá session_state mới đều có tiền tố hdl_, không đụng khoá của docs/07 mục 5.
+SUMMARY_KEY = "hdl_summary"  # khung thanh tóm tắt dính đầu tab Chốt món
+SNAP_KEY = "hdl_snap"  # kết quả của lần giải gần nhất: {"key", "score", "levels"}
+DIFF_KEY = "hdl_diff"  # kết quả trước lần đổi gần nhất: {"score", "levels"}, để đánh dấu dòng vừa đổi
+FLOW_STEPS = ("Chọn bàn và ngân sách", "Từng người chấm món", "Xem phiếu gọi món")
+# Ký hiệu chữ (không emoji) của dòng vừa đổi trên phiếu: (chữ hiện, lời giải thích khi rê chuột)
+CHANGE_MARKS = {
+    "up": ("▲", "gọi thêm so với trước"),
+    "down": ("▼", "gọi bớt so với trước"),
+    "new": ("mới", "món mới vào đơn"),
+}
 
 # Nồi lẩu hai ngăn nhìn nghiêng: ngăn cay đỏ, ngăn nước dùng vàng, hơi nước bốc lên. Một dòng, mở đầu bằng
 # "<svg " để st.set_page_config nhận làm biểu tượng tab (Streamlit đổi chuỗi SVG thành data URI).
@@ -145,6 +164,14 @@ CSS = """
 
 /* ---- Sidebar: thiết lập theo ba bước, số bước vẽ bằng CSS ---- */
 [data-testid="stSidebar"][data-collapsed="false"] { width: 360px !important; min-width: 360px !important; }
+/* Cửa sổ nửa màn hình laptop: sidebar 300 px để trang chính còn chỗ; nội dung bước 1 vẫn không bị cắt chữ */
+@media (max-width: 1100px) {
+  [data-testid="stSidebar"][data-collapsed="false"] { width: 300px !important; min-width: 300px !important; }
+  /* sidebar 300 px: mỗi vị nồi một dòng để tên vị dài (Xương hầm) không bị cắt */
+  .st-key-hdl_step_2 [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 100% !important; min-width: 100% !important;
+  }
+}
 [data-testid="stSidebar"] { background: light-dark(#F6ECE7, #18141C); }
 [data-testid="stSidebarUserContent"] { padding-top: 0.25rem; }
 [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { gap: 0.8rem; }
@@ -181,7 +208,14 @@ CSS = """
   min-height: 2rem; padding: 0 0.15rem; font-size: 0.8rem; color: var(--hdl-muted);
 }
 .st-key-hdl_step_1 [class*="st-key-table_del_"] button:hover:not(:disabled) { color: var(--hdl-chili); }
-.st-key-hdl_step_1 [class*="st-key-table_preset_"] button { min-height: 2.1rem; font-size: 0.85rem; }
+.st-key-hdl_step_1 [class*="st-key-table_preset_"] button {
+  min-height: 2.1rem; padding: 0.2rem 0.5rem; white-space: nowrap;
+}
+.st-key-hdl_step_1 [class*="st-key-table_preset_"] button p { font-size: 0.84rem; }
+/* Hai nút bàn mẫu: cạnh nhau khi đủ chỗ, không thì mỗi nút một dòng (không cắt chữ) */
+.st-key-hdl_step_1 [data-testid="stHorizontalBlock"]:has([class*="st-key-table_preset_"]) { flex-wrap: wrap; }
+.st-key-hdl_step_1 [data-testid="stHorizontalBlock"]:has([class*="st-key-table_preset_"])
+  > [data-testid="stColumn"] { flex: 1 1 8.6rem; width: auto; min-width: 8.6rem; }
 /* Bước 2: vị các ngăn xếp hai cột để tên vị không bị cắt */
 .st-key-hdl_step_2 [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 0.45rem; }
 .st-key-hdl_step_2 [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
@@ -270,20 +304,40 @@ CSS = """
 .hdl-dish-banned .hdl-dish-name, .hdl-dish-banned .hdl-dish-price {
   opacity: 0.55; text-decoration: line-through;
 }
-.hdl-dish-who { margin-top: 0.3rem; line-height: 1; }
-/* Nút bình chọn: Không (viền nhạt), Thích (nền đỏ nhạt), Rất thích (đỏ đặc) */
-.st-key-hdl_card_menu [class*="st-key-vote_"] button {
-  min-height: 2.15rem; padding: 0.25rem 0.55rem; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+.hdl-dish-who { margin-left: auto; line-height: 1; white-space: nowrap; }
+/* Bình chọn ba mức hiện cùng lúc: Không (xám), Thích (đỏ nhạt), Rất thích (đỏ đặc) */
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] [role="radiogroup"] {
+  display: flex; width: 100%; gap: 0; padding: 0.15rem; border-radius: 999px; background: var(--hdl-card);
+  box-shadow: inset 0 0 0 1px var(--hdl-line-strong);
 }
-.st-key-hdl_card_menu [class*="st-key-vote_"] [data-testid="stBaseButton-tertiary"] {
-  border: 1px solid var(--hdl-line-strong); background: var(--hdl-card); color: var(--hdl-muted);
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] button {
+  flex: 1 1 0; min-width: 0; min-height: 2rem; padding: 0.1rem 0.45rem; border: 0; border-radius: 999px;
+  background: transparent; color: var(--hdl-muted); box-shadow: none;
 }
-.st-key-hdl_card_menu [class*="st-key-vote_"] [data-testid="stBaseButton-tertiary"]:hover {
-  border-color: var(--hdl-chili); color: var(--hdl-chili);
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] button p {
+  font-size: 0.82rem; font-weight: 700; white-space: nowrap;
 }
-.st-key-hdl_card_menu [class*="st-key-vote_"] [data-testid="stBaseButton-secondary"] {
-  background: var(--hdl-chili-soft); border-color: var(--hdl-chili); color: var(--hdl-chili-ink);
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] button:hover { color: var(--hdl-chili); }
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] button[aria-checked="true"]:nth-child(1) {
+  background: var(--hdl-line); color: inherit;
 }
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] button[aria-checked="true"]:nth-child(2) {
+  background: var(--hdl-chili-soft); color: var(--hdl-chili-ink);
+  box-shadow: inset 0 0 0 1.5px var(--hdl-chili);
+}
+.st-key-hdl_card_menu [data-testid="stButtonGroup"] button[aria-checked="true"]:nth-child(3) {
+  background: var(--hdl-chili); color: #FFFFFF;
+}
+/* Thẻ thực đơn hẹp (cửa sổ nửa màn hình, điện thoại): ô bình chọn xuống dòng dưới tên món */
+@container (max-width: 560px) {
+  .st-key-hdl_card_menu [data-testid="stHorizontalBlock"]:has([data-testid="stButtonGroup"]) {
+    flex-wrap: wrap; row-gap: 0.4rem;
+  }
+  .st-key-hdl_card_menu [data-testid="stHorizontalBlock"]:has([data-testid="stButtonGroup"])
+    > [data-testid="stColumn"] { flex: 1 1 100%; min-width: 100%; width: 100%; }
+}
+/* Người đang chấm: tên xám là chưa chấm món nào; khi được chọn thì chữ trắng như các tên khác */
+.st-key-vote_active [data-testid="stRadioOption"][data-selected="true"] p span { color: #FFFFFF; }
 
 /* ---- Khối 5: ba số dạng thẻ, đơn gọi như tờ phiếu gọi món ---- */
 [data-testid="stMetric"] {
@@ -329,6 +383,24 @@ CSS = """
 }
 .st-key-order_receipt [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(5) {
   flex: 0 0 2.1rem; align-items: flex-end;
+}
+/* Streamlit dưới 640 px ép mỗi cột rộng gần hết hàng; phiếu giữ các cột trên một hàng */
+.st-key-order_receipt { container-type: inline-size; }
+.st-key-order_receipt [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
+.st-key-order_receipt [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+  min-width: 0; width: auto;
+}
+/* Phiếu hẹp (điện thoại): tên món một dòng, lượng, tiền, điểm và nút ... xuống dòng dưới, canh phải */
+@container (max-width: 340px) {
+  .st-key-order_receipt [data-testid="stHorizontalBlock"] { flex-wrap: wrap; row-gap: 0.1rem; }
+  .st-key-order_receipt [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) {
+    flex: 1 1 100%;
+  }
+  .st-key-order_receipt [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) {
+    margin-left: auto;
+  }
+  .st-key-order_receipt .hdl-receipt-title { font-size: 1rem; letter-spacing: 0.04em; }
+  .st-key-order_receipt .hdl-stamp { padding: 0.1rem 0.4rem; font-size: 0.62rem; }
 }
 .st-key-order_receipt [data-testid="stPopoverButton"] {
   min-height: 1.85rem; height: 1.85rem; width: 2rem; padding: 0; border-color: var(--hdl-line-strong);
@@ -406,11 +478,194 @@ CSS = """
 [data-testid="stExpander"] details { border-radius: 14px; border-color: var(--hdl-line-strong); }
 [data-testid="stExpander"] summary p { font-weight: 700; }
 
+/* ---- Đầu tab Chốt món: dải ba bước và thanh tóm tắt dính khi cuộn ---- */
+.hdl-flow-box { container-type: inline-size; }
+.hdl-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.45rem; }
+.hdl-flow-step {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.28rem 0.85rem 0.28rem 0.32rem;
+  border: 1px solid var(--hdl-line); border-radius: 999px; background: var(--hdl-card);
+}
+.hdl-flow-step b {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%; font-size: 0.8rem; background: var(--hdl-line); color: var(--hdl-muted);
+}
+.hdl-flow-step span { display: flex; flex-direction: column; font-size: 0.86rem; font-weight: 600;
+  line-height: 1.2; }
+.hdl-flow-step small { font-size: 0.72rem; font-weight: 500; color: var(--hdl-muted); }
+.hdl-flow-done b { background: var(--hdl-good); color: #FFFFFF; }
+.hdl-flow-now { border-color: var(--hdl-chili); background: var(--hdl-chili-soft); }
+.hdl-flow-now b { background: var(--hdl-chili); color: #FFFFFF; }
+.hdl-flow-now span { font-weight: 800; color: var(--hdl-chili-ink); }
+.hdl-flow-next { opacity: 0.72; }
+.hdl-flow-arrow { font-weight: 700; color: var(--hdl-muted); }
+/* Dính ngay dưới thanh đầu trang của Streamlit (cao 3,75rem); nền cùng màu trang che phần cuộn bên dưới */
+[data-testid="stLayoutWrapper"]:has(> .st-key-hdl_summary) {
+  position: sticky; top: 3.75rem; z-index: 50; margin: -0.3rem 0 -0.2rem; padding: 0.3rem 0 0.2rem;
+  background: light-dark(#FAF5F2, #141118);
+}
+.hdl-sum {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.4rem; padding: 0.5rem 0.95rem;
+  border: 1px solid var(--hdl-line); border-radius: 16px; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--hdl-card) 90%, transparent); backdrop-filter: blur(10px);
+  box-shadow: 0 12px 26px -18px var(--hdl-shadow);
+}
+.hdl-sum-item { display: flex; flex-direction: column; line-height: 1.15; }
+.hdl-sum-item small {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--hdl-muted);
+}
+.hdl-sum-item b { font-size: 1.2rem; font-weight: 800; }
+.hdl-sum-item:first-child b { color: var(--hdl-chili); }
+.hdl-sum-cert {
+  margin-left: auto; padding: 0.18rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+  border: 1.5px solid currentColor; white-space: nowrap;
+}
+/* Trang chính hẹp (nửa màn hình, điện thoại): ba bước thành ba ô ngang, thanh tóm tắt gọn lại */
+@container (max-width: 640px) {
+  .hdl-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; }
+  .hdl-flow-arrow, .hdl-flow-step small { display: none; }
+  .hdl-flow-step { gap: 0.35rem; padding: 0.25rem 0.45rem 0.25rem 0.25rem; border-radius: 14px; }
+  .hdl-flow-step b { width: 1.35rem; height: 1.35rem; font-size: 0.72rem; }
+  .hdl-flow-step span { font-size: 0.74rem; }
+}
+.st-key-hdl_summary { container-type: inline-size; }
+@container (max-width: 480px) {
+  .hdl-sum { gap: 0.3rem 0.85rem; padding: 0.4rem 0.7rem; border-radius: 14px; }
+  .hdl-sum-item small { font-size: 0.6rem; }
+  .hdl-sum-item b { font-size: 1rem; }
+  .hdl-sum-cert { padding: 0.1rem 0.5rem; font-size: 0.7rem; }
+}
+.hdl-sum-ok { color: var(--hdl-good); background: color-mix(in srgb, var(--hdl-good) 12%, transparent); }
+.hdl-sum-bound { color: var(--hdl-broth-ink); background: var(--hdl-broth-soft); }
+.hdl-sum-bad { color: var(--hdl-chili); background: var(--hdl-chili-soft); }
+
+/* Dòng vừa đổi trên phiếu: ▲ gọi thêm, ▼ gọi bớt, "mới" (chữ, không emoji), nền dòng tô nhẹ */
+.hdl-chg {
+  margin-left: 0.35rem; padding: 0 0.38rem; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+  vertical-align: 0.08em; white-space: nowrap;
+}
+.hdl-chg-up, .hdl-chg-down { font-size: 0.8rem; }
+.hdl-chg-up { color: var(--hdl-good); background: color-mix(in srgb, var(--hdl-good) 15%, transparent); }
+.hdl-chg-down { color: var(--hdl-broth-ink); background: var(--hdl-broth-soft); }
+.hdl-chg-new { color: #FFFFFF; background: var(--hdl-good); }
+.st-key-order_receipt [data-testid="stHorizontalBlock"]:has(.hdl-chg-up),
+.st-key-order_receipt [data-testid="stHorizontalBlock"]:has(.hdl-chg-new) {
+  background: color-mix(in srgb, var(--hdl-good) 9%, transparent);
+}
+.st-key-order_receipt [data-testid="stHorizontalBlock"]:has(.hdl-chg-down) {
+  background: color-mix(in srgb, var(--hdl-broth) 13%, transparent);
+}
+.hdl-chg-note { margin-top: 0.45rem; font-size: 0.76rem; line-height: 1.35; color: var(--hdl-muted); }
+
+/* ---- Sidebar bước 1: chip tóm tắt người, danh sách gập trong expander ---- */
+.hdl-people { display: flex; flex-wrap: wrap; gap: 0.28rem; }
+.hdl-person {
+  display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0.08rem 0.55rem; border-radius: 999px;
+  border: 1px solid var(--hdl-line-strong); background: var(--hdl-paper); font-size: 0.8rem; font-weight: 600;
+}
+.hdl-person small { font-size: 0.7rem; font-weight: 500; color: var(--hdl-muted); }
+.hdl-person-nhieu { border-color: color-mix(in srgb, var(--hdl-chili) 50%, transparent); }
+.st-key-hdl_people [data-testid="stExpanderDetails"] { padding: 0.35rem 0.55rem 0.6rem; }
+.st-key-hdl_people [data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] { gap: 0.35rem; }
+.st-key-hdl_people [data-testid="stHorizontalBlock"]:has([class*="st-key-table_del_"])
+  > [data-testid="stColumn"]:nth-child(1) { flex: 1 1 0; width: auto; min-width: 0; }
+.st-key-hdl_people [data-testid="stHorizontalBlock"]:has([class*="st-key-table_del_"])
+  > [data-testid="stColumn"]:nth-child(2) { flex: 0 0 6.7rem; width: 6.7rem; min-width: 0; }
+.st-key-hdl_people [data-testid="stHorizontalBlock"]:has([class*="st-key-table_del_"])
+  > [data-testid="stColumn"]:nth-child(3) { flex: 0 0 1.9rem; width: 1.9rem; min-width: 0; }
+.st-key-hdl_people [data-testid="stHorizontalBlock"]:has(.st-key-table_add)
+  > [data-testid="stColumn"]:nth-child(1) { flex: 1 1 0; width: auto; min-width: 0; }
+.st-key-hdl_people [data-testid="stHorizontalBlock"]:has(.st-key-table_add)
+  > [data-testid="stColumn"]:nth-child(2) { flex: 0 0 auto; width: auto; min-width: 0; }
+.st-key-hdl_people .st-key-table_add button { padding: 0 0.75rem; white-space: nowrap; }
+/* Nút xoá người: biểu tượng thùng rác nhóm tự vẽ (SVG làm mặt nạ, theo màu chữ); chữ "Xoá" vẫn là tên nút */
+.st-key-hdl_step_1 [class*="st-key-table_del_"] button {
+  width: 1.9rem; min-height: 2rem; padding: 0; justify-content: center;
+}
+.st-key-hdl_step_1 [class*="st-key-table_del_"] button > div {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.st-key-hdl_step_1 [class*="st-key-table_del_"] button::before {
+  content: ""; flex: none; width: 1.05rem; height: 1.05rem; background: currentColor;
+  -webkit-mask: url("__TRASH__") center / contain no-repeat;
+  mask: url("__TRASH__") center / contain no-repeat;
+}
+
+/* ---- Khối 8: trạng thái trống có hình minh hoạ, nút chính màu đỏ ---- */
+.hdl-empty {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin: 0.2rem 0 0.4rem;
+  padding: 1rem 1.15rem; border: 1.5px dashed var(--hdl-line-strong); border-radius: 18px;
+  background: var(--hdl-paper);
+}
+.hdl-empty-art { flex: 0 1 300px; width: 300px; max-width: 100%; height: auto; color: var(--hdl-muted); }
+.hdl-empty-text { flex: 1 1 15rem; }
+.hdl-empty-title {
+  margin-bottom: 0.35rem; font-family: var(--hdl-serif); font-size: 1.2rem; font-weight: 700;
+}
+[data-testid="stMarkdownContainer"] .hdl-empty ul { margin: 0; padding-left: 1.1rem; }
+[data-testid="stMarkdownContainer"] .hdl-empty li { margin: 0.18rem 0; font-size: 0.9rem; }
+.st-key-whatif_draw button { min-height: 2.6rem; padding: 0.3rem 1.4rem; }
+
+/* ---- Khối 6: bảng mức như tờ phiếu, dòng đang gọi tô màu, Điểm thêm là thanh xanh giảm dần ---- */
+.hdl-levels-wrap {
+  overflow-x: auto; margin: 0.3rem 0 0.5rem; border-radius: 6px; background: var(--hdl-paper);
+  box-shadow: 0 0 0 1px var(--hdl-line), 0 14px 24px -22px var(--hdl-shadow);
+}
+[data-testid="stMarkdownContainer"] table.hdl-levels {
+  width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-testid="stMarkdownContainer"] .hdl-levels th {
+  padding: 0.55rem 0.6rem 0.45rem; border: 0; border-bottom: 2px solid var(--hdl-line-strong);
+  background: transparent; text-align: right; white-space: nowrap; font-size: 0.68rem; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--hdl-muted);
+}
+[data-testid="stMarkdownContainer"] .hdl-levels td {
+  padding: 0.36rem 0.6rem; border: 0; border-bottom: 1px dashed var(--hdl-line-strong); text-align: right;
+  white-space: nowrap;
+}
+[data-testid="stMarkdownContainer"] .hdl-levels tr:last-child td { border-bottom: 0; }
+[data-testid="stMarkdownContainer"] .hdl-levels th:first-child,
+[data-testid="stMarkdownContainer"] .hdl-levels td:first-child { text-align: center;
+  color: var(--hdl-muted); }
+[data-testid="stMarkdownContainer"] .hdl-levels th:nth-child(3),
+[data-testid="stMarkdownContainer"] .hdl-levels td.hdl-lv-text { text-align: left; }
+[data-testid="stMarkdownContainer"] .hdl-levels tr.hdl-lv-cur td {
+  background: var(--hdl-chili-soft); font-weight: 700;
+}
+[data-testid="stMarkdownContainer"] .hdl-levels tr.hdl-lv-cur td:first-child {
+  box-shadow: inset 4px 0 0 var(--hdl-chili); color: var(--hdl-chili-ink);
+}
+.hdl-lv-score { font-weight: 800; color: var(--hdl-chili); }
+.hdl-lv-tag {
+  margin-left: 0.35rem; padding: 0.02rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+  background: var(--hdl-chili); color: #FFFFFF;
+}
+.hdl-gain { position: relative; display: inline-flex; justify-content: flex-end; width: 5.6rem; }
+.hdl-gain i {
+  position: absolute; left: 0; top: 50%; height: 1.1rem; transform: translateY(-50%); border-radius: 4px;
+  background: color-mix(in srgb, var(--hdl-good) 24%, transparent);
+}
+.hdl-gain em { position: relative; padding: 0 0.3rem; font-style: normal; font-weight: 800;
+  color: var(--hdl-good); }
+
 /* Cửa sổ hẹp: hai cột của tab Chốt món xếp chồng */
 @media (max-width: 1180px) {
   .st-key-hdl_tabs [data-testid="stHorizontalBlock"]:has(.st-key-hdl_card_menu) { flex-wrap: wrap; }
   .st-key-hdl_tabs [data-testid="stHorizontalBlock"]:has(.st-key-hdl_card_menu) > [data-testid="stColumn"] {
     flex: 1 1 100%; min-width: 100%;
+  }
+}
+/* Ô xám lúc mở app là chỗ chờ của Streamlit khi trình duyệt tải mã từng loại widget (không do app chạy chậm:
+   cả script chỉ mất 0,3 đến 0,8 giây); tô cùng tông giấy của app để đỡ chói */
+[data-testid="stSkeleton"] { background: var(--hdl-line); border-radius: 12px; opacity: 0.6; }
+/* Điện thoại: nút chấm món và nút ... của phiếu to hơn cho dễ bấm bằng ngón tay */
+@media (max-width: 640px) {
+  [class*="st-key-vote_"] button[data-variant="segmented_control"] { min-height: 2.5rem; }
+  .st-key-order_receipt [data-testid="stPopoverButton"] { width: 2.4rem; height: 2.3rem; min-height: 2.3rem; }
+  .st-key-order_receipt [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(5) {
+    flex-basis: 2.5rem;
   }
 }
 @media (max-width: 900px) {
@@ -424,6 +679,14 @@ CSS = """
   }
 }
 """
+
+# Thùng rác nhóm tự vẽ, làm mặt nạ CSS cho nút xoá người nên lấy màu theo chữ (không emoji, không ảnh ngoài)
+TRASH_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' "
+    "stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>"
+    "<path d='M2.5 4h11M6.2 4V2.6h3.6V4M4 4l.8 9.4h6.4L12 4M6.8 6.6v4.6M9.2 6.6v4.6'/></svg>"
+)
+CSS = CSS.replace("__TRASH__", "data:image/svg+xml," + quote(TRASH_SVG))
 
 
 def header_html() -> str:
@@ -470,3 +733,135 @@ def sidebar_title_html() -> str:
 
 def render_sidebar_title() -> None:
     st.markdown(sidebar_title_html(), unsafe_allow_html=True)
+
+
+# ---- dải ba bước ở đầu tab Chốt món ----
+
+
+def flow_step(members: list[dict], votes: dict[str, dict[str, int]], money_ok: bool) -> tuple[int, int]:
+    """(bước đang ở, số người chưa chấm món nào).
+
+    Bước 1 khi ngân sách chưa đủ tiền nồi; bước 2 khi còn người chưa chấm món nào; còn lại là bước 3.
+    """
+    waiting = sum(1 for m in members if not any(v > 0 for v in votes.get(m["name"], {}).values()))
+    if not money_ok:
+        return 1, waiting
+    return (2, waiting) if waiting else (3, 0)
+
+
+def flow_html(step: int, waiting: int) -> str:
+    """Dải "1 Chọn bàn và ngân sách → 2 Từng người chấm món → 3 Xem phiếu gọi món", bước đang ở tô đậm."""
+    notes = (
+        "ở thanh bên",
+        f"còn {waiting} người chưa chấm" if waiting else "cả bàn đã chấm",
+        "phiếu tự cập nhật sau mỗi lần chấm",
+    )
+    parts = []
+    for i, (title, note) in enumerate(zip(FLOW_STEPS, notes, strict=True), start=1):
+        kind = "hdl-flow-done" if i < step else ("hdl-flow-now" if i == step else "hdl-flow-next")
+        if i > 1:
+            parts.append('<span class="hdl-flow-arrow" aria-hidden="true">→</span>')
+        current = ' aria-current="step"' if i == step else ""
+        parts.append(
+            f'<div class="hdl-flow-step {kind}"{current}><b>{i}</b>'
+            f"<span>{title}<small>{escape(note)}</small></span></div>"
+        )
+    return (
+        '<nav class="hdl-flow-box" aria-label="Các bước dùng app">'
+        f'<div class="hdl-flow">{"".join(parts)}</div></nav>'
+    )
+
+
+def render_flow() -> None:
+    """Vẽ dải ba bước theo trạng thái bàn hiện tại (chỉ đọc session_state, không tính lời giải)."""
+    ss = st.session_state
+    broths = state.get_broths()
+    money_ok = True
+    if broths is not None:
+        prices = {b: v["price"] for b, v in broths.items()}
+        money_ok = int(ss["budget"]) >= state.pot_price(ss["pot_size"], ss["broths"], prices)
+    step, waiting = flow_step(ss["members"], ss["votes"], money_ok)
+    st.markdown(flow_html(step, waiting), unsafe_allow_html=True)
+
+
+# ---- thanh tóm tắt dính và đánh dấu thay đổi ----
+
+
+def summary_html(texts: dict[str, str] | None, label: str, kind: str) -> str:
+    """Thanh tóm tắt: Tổng điểm · Mỗi người trả · Tổng số phần · nhãn chứng nhận.
+
+    texts là None khi vô nghiệm (hiện dấu gạch); kind là "ok" (đã chứng minh), "bound" (mới có cận)
+    hoặc "bad" (chưa chứng nhận, vô nghiệm).
+    """
+    texts = texts or dict.fromkeys(("score", "per_head", "portions"), "–")
+    items = (("Tổng điểm", texts["score"]), ("Mỗi người trả", texts["per_head"]),
+             ("Tổng số phần", texts["portions"]))  # fmt: skip
+    cells = "".join(
+        f'<div class="hdl-sum-item"><small>{name}</small><b>{escape(value)}</b></div>'
+        for name, value in items
+    )
+    return f'<div class="hdl-sum">{cells}<div class="hdl-sum-cert hdl-sum-{kind}">{escape(label)}</div></div>'
+
+
+def score_toast(old: float, new: float) -> str:
+    """Câu báo sau mỗi lần đổi: "Tổng điểm 1.089 → 1.050,8 (−38,2)"."""
+    diff = new - old
+    if abs(diff) < 0.05:  # dưới 0,05 thì cả hai số in ra như nhau
+        return f"Tổng điểm vẫn là {format_score(new)}"
+    sign = "+" if diff > 0 else "−"
+    return f"Tổng điểm {format_score(old)} → {format_score(new)} ({sign}{format_score(abs(diff))})"
+
+
+def note_result(ss, key: str, score: float | None, levels: dict[str, int] | None, fresh: bool) -> str | None:
+    """Ghi kết quả của lần chạy này vào ss; trả câu báo (toast) khi đầu vào vừa đổi, không thì None.
+
+    ss[DIFF_KEY] giữ kết quả trước lần đổi gần nhất, nên dấu ▲ ▼ còn nguyên khi app chạy lại mà đầu vào
+    không đổi (đổi người đang chấm, mở tab). fresh là lần giải đầu sau khi mở app, nạp bàn mẫu hay đổi menu:
+    không so với bàn cũ. Vô nghiệm (score None) thì xoá dấu, không báo.
+    """
+    snap = ss.get(SNAP_KEY)
+    ss[SNAP_KEY] = {"key": key, "score": score, "levels": levels}
+    if fresh or snap is None or score is None or snap["score"] is None:
+        if fresh or snap is None or snap["key"] != key:
+            ss[DIFF_KEY] = None
+        return None
+    if snap["key"] == key:
+        return None
+    ss[DIFF_KEY] = {"score": snap["score"], "levels": dict(snap["levels"])}
+    return score_toast(snap["score"], score)
+
+
+def level_marks(before: dict[str, int], now: dict[str, int]) -> dict[str, str]:
+    """{id món: "up" | "down" | "new" | "gone"} so mức s trước và sau lần đổi; món không đổi thì không có."""
+    marks = {}
+    for dish_id in sorted(set(before) | set(now)):
+        a, b = before.get(dish_id, 0), now.get(dish_id, 0)
+        if a == b:
+            continue
+        if b == 0:
+            marks[dish_id] = "gone"
+        elif a == 0:
+            marks[dish_id] = "new"
+        else:
+            marks[dish_id] = "up" if b > a else "down"
+    return marks
+
+
+def change_mark_html(kind: str | None) -> str:
+    """Dấu ▲ / ▼ / mới cạnh tên món vừa đổi trên phiếu; kind None hay "gone" thì chuỗi rỗng."""
+    if kind not in CHANGE_MARKS:
+        return ""
+    text, tip = CHANGE_MARKS[kind]
+    return f'<span class="hdl-chg hdl-chg-{kind}" title="{tip}">{text}</span>'
+
+
+def changes_note_html(marks: dict[str, str], names: dict[str, str]) -> str:
+    """Chú thích dưới các món của phiếu: ý nghĩa dấu, món vừa bớt hẳn khỏi đơn. Không đổi gì thì rỗng."""
+    if not marks:
+        return ""
+    gone = [names.get(d, d) for d, k in marks.items() if k == "gone"]
+    tail = f" Vừa bớt khỏi đơn: {escape(', '.join(gone))}." if gone else ""
+    return (
+        '<div class="hdl-chg-note">So với trước lần đổi vừa rồi: <b>▲</b> gọi thêm, <b>▼</b> gọi bớt, '
+        f"<b>mới</b> là món mới vào đơn.{tail}</div>"
+    )

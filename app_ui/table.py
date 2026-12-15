@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from html import escape
+
 import streamlit as st
 
 from app_ui import state
 
 APPETITE_LABELS = {"it": "Ăn ít", "vua": "Ăn vừa", "nhieu": "Ăn nhiều"}
 MENU_LABELS = {"demo": "Menu minh hoạ", "that": "Menu thực tế"}
+# Chip tóm tắt người trong bàn khi danh sách gập lại (giao diện #60, leader góp ý UX trong PR #63)
+APPETITE_SHORT = {"it": "ít", "vua": "vừa", "nhieu": "nhiều"}
+PEOPLE_KEY = "hdl_people"  # key expander danh sách người: đổi nhãn (số người) mà không tự gập; không dùng
+# tiền tố table_ vì state.clear_widget_keys xoá khoá table_ mỗi lần thêm, xoá người
 
 
 # ---- phần thuần (không đụng st) để test ----
@@ -50,6 +56,20 @@ def add_member(members: list[dict], votes: dict, name: str) -> str:
     members.append({"name": name, "appetite": "vua"})
     votes[name] = {}
     return name
+
+
+def people_chips_html(members: list[dict]) -> str:
+    """Hàng chip "An · vừa" tóm tắt bàn ăn khi danh sách người gập lại; tên đã escape."""
+    chips = "".join(
+        f'<span class="hdl-person hdl-person-{m["appetite"]}">{escape(m["name"])}'
+        f"<small>{APPETITE_SHORT.get(m['appetite'], '')}</small></span>"
+        for m in members
+    )
+    return f'<div class="hdl-people">{chips}</div>'
+
+
+def people_label(n: int) -> str:
+    return f"{n} người · sửa danh sách"
 
 
 def menu_reset_values(members: list[dict]) -> dict:
@@ -142,28 +162,31 @@ def render() -> None:
         on_change=_on_menu_source,
     )  # fmt: skip
 
-    for i, m in enumerate(members):
-        # Gán sẵn rồi tạo widget không có value= (tránh cảnh báo của Streamlit)
-        ss.setdefault(f"table_name_{i}", m["name"])
-        ss.setdefault(f"table_app_{i}", m["appetite"])
-        # Gọn cho sidebar (giao diện #60): tên, sức ăn, nút xoá nhỏ trên một dòng
-        c_name, c_app, c_del = st.columns([3, 2.2, 0.85], vertical_alignment="center", gap="small")
-        c_name.text_input(
-            f"Tên người {i + 1}", key=f"table_name_{i}", label_visibility="collapsed",
-            on_change=_on_rename, args=(i,),
-        )  # fmt: skip
-        c_app.selectbox(
-            f"Sức ăn của {m['name']}", list(APPETITE_LABELS), format_func=APPETITE_LABELS.get,
-            key=f"table_app_{i}", label_visibility="collapsed", on_change=_on_appetite, args=(i,),
-        )  # fmt: skip
-        c_del.button(
-            "Xoá", key=f"table_del_{i}", type="tertiary", disabled=len(members) <= 1, on_click=_on_delete,
-            args=(i,), help=f"Xoá {m['name']} khỏi bàn",
-        )  # fmt: skip
+    st.markdown(people_chips_html(members), unsafe_allow_html=True)
+    # Danh sách người gập lại cho sidebar ngắn; key giữ trạng thái mở khi nhãn đổi theo số người
+    with st.expander(people_label(len(members)), key=PEOPLE_KEY):
+        for i, m in enumerate(members):
+            # Gán sẵn rồi tạo widget không có value= (tránh cảnh báo của Streamlit)
+            ss.setdefault(f"table_name_{i}", m["name"])
+            ss.setdefault(f"table_app_{i}", m["appetite"])
+            # Tên, sức ăn, nút xoá (biểu tượng vẽ bằng CSS ở theme.py) trên một dòng
+            c_name, c_app, c_del = st.columns([3, 2.4, 0.6], vertical_alignment="center", gap="small")
+            c_name.text_input(
+                f"Tên người {i + 1}", key=f"table_name_{i}", label_visibility="collapsed",
+                on_change=_on_rename, args=(i,),
+            )  # fmt: skip
+            c_app.selectbox(
+                f"Sức ăn của {m['name']}", list(APPETITE_LABELS), format_func=APPETITE_LABELS.get,
+                key=f"table_app_{i}", label_visibility="collapsed", on_change=_on_appetite, args=(i,),
+            )  # fmt: skip
+            c_del.button(
+                "Xoá", key=f"table_del_{i}", type="tertiary", disabled=len(members) <= 1,
+                on_click=_on_delete, args=(i,), help=f"Xoá {m['name']} khỏi bàn",
+            )  # fmt: skip
 
-    c_new, c_add = st.columns([3, 1.6], vertical_alignment="bottom", gap="small")
-    c_new.text_input(
-        "Tên người mới", key="table_new_name", placeholder="Tên người mới", label_visibility="collapsed"
-    )
-    c_add.button("Thêm người", key="table_add", on_click=_on_add, width="stretch")
+        c_new, c_add = st.columns([3, 1.6], vertical_alignment="bottom", gap="small")
+        c_new.text_input(
+            "Tên người mới", key="table_new_name", placeholder="Tên người mới", label_visibility="collapsed"
+        )
+        c_add.button("Thêm người", key="table_add", on_click=_on_add, width="stretch")
     st.caption("Sức ăn đồ nhúng mỗi người (giả định của nhóm): ăn ít 300 g, vừa 450 g, nhiều 600 g.")

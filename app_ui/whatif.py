@@ -24,6 +24,26 @@ QUICK_NOTE = (
     "đơn gọi ở khối 5 được giải đầy đủ."
 )
 HOLLOW = ("bound", "bound_root", "astar_limit")  # mức chưa chứng minh tối ưu: vẽ chấm rỗng
+# Trạng thái trống trước khi bấm nút (leader góp ý UX trong PR #63): hình đường cong mờ do nhóm tự vẽ bằng SVG
+EMPTY_TITLE = "Thêm tiền thì cả bàn vui thêm bao nhiêu?"
+EMPTY_POINTS = (
+    "Bấm nút để giải lại đơn gọi ở khoảng 15 mức ngân sách, từ khoảng 40% tới 180% ngân sách hiện tại.",
+    "Mất khoảng 3 đến 5 giây; bình chọn, sức ăn, ghim và bỏ món giữ nguyên.",
+    "Chấm đỏ là ngân sách đang chọn; đường phẳng dần là chỗ thêm tiền không còn đáng.",
+)
+EMPTY_SVG = (
+    '<svg class="hdl-empty-art" viewBox="0 0 320 130" aria-hidden="true" focusable="false">'
+    '<path d="M18 112H306M18 76H306M18 40H306" stroke="currentColor" stroke-opacity=".14"'
+    ' stroke-width="1.5"/>'
+    '<path d="M20 112C70 84 98 56 142 44S238 26 304 22" fill="none" stroke="currentColor"'
+    ' stroke-opacity=".38" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 9"/>'
+    '<g fill="currentColor" fill-opacity=".3"><circle cx="20" cy="112" r="4"/><circle cx="62" cy="88" r="4"/>'
+    '<circle cx="100" cy="62" r="4"/><circle cx="190" cy="34" r="4"/><circle cx="246" cy="27" r="4"/>'
+    '<circle cx="304" cy="22" r="4"/></g>'
+    '<circle cx="142" cy="44" r="8" fill="#C8243A"/><circle cx="142" cy="44" r="14" fill="#C8243A"'
+    ' fill-opacity=".18"/>'
+    "</svg>"
+)
 
 
 # ---- Hàm thuần (test được, không đụng st) ----
@@ -153,6 +173,15 @@ def _figure(curve: list[dict], budget: int, cur_score: float) -> Figure:
     return fig
 
 
+def empty_html() -> str:
+    """Trạng thái trống của tab "Nếu đổi ngân sách": hình đường cong mờ và ba gạch đầu dòng."""
+    items = "".join(f"<li>{escape(t)}</li>" for t in EMPTY_POINTS)
+    return (
+        f'<div class="hdl-empty">{EMPTY_SVG}<div class="hdl-empty-text">'
+        f'<div class="hdl-empty-title">{escape(EMPTY_TITLE)}</div><ul>{items}</ul></div></div>'
+    )
+
+
 # ---- Giao diện ----
 
 
@@ -165,18 +194,24 @@ def render() -> None:
     )
     lr = ss.get("last_result")
     if lr is None:  # chưa có lời giải của khối 5
-        st.button("Vẽ đường cong", key="whatif_draw", disabled=True)
+        st.markdown(empty_html(), unsafe_allow_html=True)
+        st.button("Vẽ đường cong", key="whatif_draw", type="primary", disabled=True)
         return
     inst, P, res = lr["inst"], lr["P"], lr["res"]
     key = _curve_key(inst)
+    # Chỗ cho trạng thái trống, đặt trước nút; chỉ điền khi chưa có đường cong để hiện
+    empty = st.container()
     # Chỉ tính khi bấm nút (docs/07 mục 6); giữ kết quả trong curve_result để còn hiện ở các lần
     # chạy lại (chốt 64)
-    if st.button("Vẽ đường cong", key="whatif_draw"):
+    if st.button("Vẽ đường cong", key="whatif_draw", type="primary"):
         with st.spinner("Đang tính…"):
             ss["curve_result"] = {"key": key, "points": budget_curve(inst)}
     cr = ss.get("curve_result")
     if cr is None or cr["key"] != key or not cr["points"]:
-        return  # chưa bấm, hoặc đầu vào đã đổi nên đường cũ tự ẩn cho tới khi bấm lại
+        # chưa bấm, hoặc đầu vào đã đổi nên đường cũ tự ẩn cho tới khi bấm lại
+        with empty:
+            st.markdown(empty_html(), unsafe_allow_html=True)
+        return
     cur_score = _current_score(P, res)
     _draw(cr["points"], inst.budget, cur_score)
     message = _curve_message(cr["points"], inst.budget, cur_score)

@@ -11,7 +11,7 @@ from html import escape
 
 import streamlit as st
 
-from app_ui import state
+from app_ui import state, theme
 from app_ui.format import (
     format_grams,
     format_money,
@@ -270,11 +270,12 @@ def receipt_head_html(n_people: int, stamp: str | None, proved: bool = True) -> 
     )
 
 
-def item_html(name: str, sub: str, label: str | None = None) -> str:
-    """Ô tên của một dòng trên phiếu: tên (kèm nhãn ghim nếu có), dòng phụ nhỏ bên dưới."""
+def item_html(name: str, sub: str, label: str | None = None, change: str | None = None) -> str:
+    """Ô tên của một dòng trên phiếu: tên (kèm dấu vừa đổi, nhãn ghim nếu có), dòng phụ nhỏ bên dưới."""
     pin = f'<span class="hdl-pin">{escape(label)}</span>' if label else ""
     return (
-        f'<div class="hdl-item"><div class="hdl-item-name">{escape(name)}{pin}</div>'
+        f'<div class="hdl-item"><div class="hdl-item-name">{escape(name)}{theme.change_mark_html(change)}'
+        f"{pin}</div>"
         f'<div class="hdl-item-sub">{escape(sub)}</div></div>'
     )
 
@@ -342,6 +343,18 @@ def _render_pins(menu: list[Dish]) -> None:
 TABLE_COLS = [3.4, 0.75, 1.25, 0.75, 0.55]
 HELP_KEEP = "Chắc chắn gọi ít nhất từng này"  # docs/07 mục 2
 HELP_BAN = "Không gọi món này"
+HELP_ADD = "Ghim món ở mức cao hơn một bậc, dùng đúng cơ chế ghim"
+BAN_NOTE = "Món này sẽ không được gọi."
+
+
+def keep_label(d: Dish, s: int) -> str:
+    """Chữ nút ghim mức hiện tại (leader đổi trong PR #63, thay "Giữ lượng này")."""
+    return f"Ghim: luôn gọi ít nhất {format_qty(qty(d, s))}"
+
+
+def add_label(d: Dish) -> str:
+    """Chữ nút ghim thêm một bậc s + 1: nửa phần nếu món có nửa phần, không thì 1 phần."""
+    return "Gọi thêm nửa phần" if d.half else "Gọi thêm 1 phần"
 
 
 def _row(cells: list[str]):
@@ -353,14 +366,16 @@ def _row(cells: list[str]):
 
 
 def _render_table(
-    inst: Instance, P: Problem, res: dict, totals: dict, levels_abs: dict[str, int], broths: dict[str, dict]
+    inst: Instance, P: Problem, res: dict, totals: dict, levels_abs: dict[str, int], broths: dict[str, dict],
+    marks: dict[str, str] | None = None,
 ) -> None:
     """Đơn gọi như một tờ phiếu gọi món: đầu phiếu có con dấu, mỗi món một dòng gọn, chân phiếu có tổng.
 
-    Nút "Giữ lượng này" / "Bỏ ghim" / "Bỏ món" gộp vào một popover ở cuối dòng (leader chốt trong PR #63);
-    khoá nút giữ nguyên như trước.
+    Nút ghim / "Bỏ ghim" / "Gọi thêm" / "Bỏ món" gộp vào một popover ở cuối dòng (leader chốt trong PR #63);
+    khoá nút giữ nguyên như trước. marks: dấu dòng vừa đổi (theme.level_marks), rỗng khi không có gì đổi.
     """
     ss = st.session_state
+    marks = marks or {}
     with st.container(key="order_receipt"):
         head = receipt_head_html(len(ss["members"]), stamp_text(res), res["status"] == "proved")
         st.markdown(head, unsafe_allow_html=True)
@@ -372,8 +387,8 @@ def _render_table(
             dish_id = x.dish.id
             t = row_texts(x, s, inst.r)
             act = _row([
-                item_html(t["name"], t["sub"], pin_label(x)), cell_html(t["qty"]), cell_html(t["cost"]),
-                cell_html(t["score"], "hdl-score"),
+                item_html(t["name"], t["sub"], pin_label(x), marks.get(dish_id)), cell_html(t["qty"]),
+                cell_html(t["cost"]), cell_html(t["score"], "hdl-score"),
             ])  # fmt: skip
             with act.popover("", icon=":material/more_horiz:", key=f"order_more_{dish_id}"):
                 st.markdown(f"**{t['name']}** · {t['qty']} phần")
@@ -381,10 +396,17 @@ def _render_table(
                     st.button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,),
                               width="stretch")  # fmt: skip
                 else:
-                    st.button("Giữ lượng này", key=f"order_keep_{dish_id}", on_click=_on_keep,
+                    st.button(keep_label(x.dish, s), key=f"order_keep_{dish_id}", on_click=_on_keep,
                               args=(dish_id, s), help=HELP_KEEP, width="stretch")  # fmt: skip
+                st.button(add_label(x.dish), key=f"order_add_{dish_id}", on_click=_on_keep,
+                          args=(dish_id, s + 1), help=HELP_ADD, width="stretch")  # fmt: skip
                 st.button("Bỏ món", key=f"order_ban_{dish_id}", on_click=_on_ban, args=(dish_id,),
                           help=HELP_BAN, width="stretch")  # fmt: skip
+                st.caption(BAN_NOTE)
+        names = {d.id: d.name for d in inst.dishes}
+        note = theme.changes_note_html(marks, names)
+        if note:
+            st.markdown(note, unsafe_allow_html=True)
         st.markdown(receipt_total_html(totals), unsafe_allow_html=True)
 
 
@@ -422,10 +444,13 @@ def render() -> None:
         st.info(state.PENDING_MSG)
         return
     inst = build_instance(ss, menu, broths)
-    P, res = solve_cached(freeze_inputs(ss), ss["mode"], inst)
+    key = freeze_inputs(ss)
+    fresh = ss.get("last_result") is None  # vừa mở app, nạp bàn mẫu hay đổi menu: không so với bàn cũ
+    P, res = solve_cached(key, ss["mode"], inst)
     if res is None:
         # chốt 65: vẫn giữ inst để khối 8 vẽ được đường cong
         ss["last_result"] = {"inst": inst, "P": P, "res": None, "levels_abs": {}}
+        theme.note_result(ss, key, None, None, fresh)
         _render_metrics(None)
         st.error(infeasible_message(P))
         _render_pins(menu)
@@ -433,10 +458,36 @@ def render() -> None:
     levels_abs = {x.dish.id: x.m + t for x, t in zip(P.dishes, res["levels"], strict=True)}
     ss["last_result"] = {"inst": inst, "P": P, "res": res, "levels_abs": levels_abs}
     totals = order_totals(inst, P, res, levels_abs)
+    # Giao diện #60 (UX): báo tổng điểm đổi ra sao và đánh dấu dòng vừa đổi; chỉ so số đã có, không giải lại
+    toast = theme.note_result(ss, key, totals["score"], levels_abs, fresh)
+    if toast:
+        st.toast(toast)
+    diff = ss.get(theme.DIFF_KEY)
+    marks = theme.level_marks(diff["levels"], levels_abs) if diff else {}
     _render_metrics(totals_texts(totals))
     _render_cert(res)
     st.markdown(bars_html(inst, totals), unsafe_allow_html=True)
-    _render_table(inst, P, res, totals, levels_abs, broths)
+    _render_table(inst, P, res, totals, levels_abs, broths, marks)
     st.markdown("**Ai được ăn món mình thích**")
     st.markdown(chips_html(ss["members"], ss["votes"], levels_abs), unsafe_allow_html=True)
     _render_unordered()
+
+
+def summary_parts(last_result: dict | None) -> tuple[dict[str, str] | None, str, str] | None:
+    """(chữ ba số, nhãn chứng nhận, loại) của thanh tóm tắt dính; None khi khối 5 chưa chạy."""
+    if last_result is None:
+        return None
+    res = last_result["res"]
+    if res is None:
+        return None, "Chưa có đơn hợp lệ", "bad"
+    totals = order_totals(last_result["inst"], last_result["P"], res, last_result["levels_abs"])
+    status = res["status"]
+    kind = "ok" if status == "proved" else ("bound" if status in ("bound", "bound_root") else "bad")
+    return totals_texts(totals), stamp_text(res) or "Chưa chứng nhận", kind
+
+
+def render_summary() -> None:
+    """Thanh tóm tắt dính đầu tab Chốt món (giao diện #60); app.py gọi sau render() nên số là của lần này."""
+    parts = summary_parts(st.session_state.get("last_result"))
+    if parts is not None:
+        st.markdown(theme.summary_html(*parts), unsafe_allow_html=True)
