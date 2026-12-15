@@ -221,3 +221,15 @@ def test_auto_cung_seed_cung_ket_qua():
     _, P = _demo(B10)
     a, b = solve(P, "auto"), solve(P, "auto")
     assert a["levels"] == b["levels"] and a["value"] == b["value"] and a["status"] == b["status"]
+
+
+def test_ratio_co_ghim_va_chan_tren_1():
+    # JS dòng 419: min(1, (value + forced) / (U + forced)) khi U > 0
+    import dataclasses
+
+    _, P = _demo(B4)
+    P = dataclasses.replace(P, forced_value=40.0)
+    res = solve(P, "abc")
+    assert res["forced_value"] == 40.0
+    assert res["ratio"] == pytest.approx(min(1.0, (res["value"] + 40.0) / (res["U"] + 40.0)))
+    assert res["ratio"] > res["value"] / res["U"]  # ghim kéo tỉ lệ lên
