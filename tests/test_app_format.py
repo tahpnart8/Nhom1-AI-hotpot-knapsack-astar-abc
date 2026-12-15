@@ -49,3 +49,62 @@ def test_format_order_text():
     assert format_order_text(1, True) == "1 nửa phần"
     assert format_order_text(6, True) == "3 phần"
     assert format_order_text(3, False) == "3 phần"
+
+
+# ---- trạng thái chung và tiền nồi (app_ui/state.py) ----
+
+PRICES = {"mala": 99000, "cachua": 89000, "nam": 89000, "xuong": 79000}
+
+
+def test_pot_price_and_gram_capacity_ban_4():
+    from app_ui.state import gram_capacity, pot_price
+
+    members = [{"appetite": a} for a in ("vua", "nhieu", "it", "vua")]
+    assert pot_price(2, ["mala", "cachua"], PRICES) == 188000
+    assert gram_capacity(members) == 1800
+
+
+def test_pot_price_ban_10_and_first_cells():
+    from app_ui.state import gram_capacity, pot_price
+
+    members = [{"appetite": a} for a in ["vua"] * 5 + ["nhieu"] * 3 + ["it"] * 2]
+    assert pot_price(4, ["mala", "cachua", "nam", "xuong"], PRICES) == 356000
+    assert gram_capacity(members) == 4650
+    # chỉ tính các ngăn đầu
+    assert pot_price(2, ["mala", "cachua", "nam", "xuong"], PRICES) == 188000
+
+
+def test_extend_broths_adds_unused_in_file_order():
+    from app_ui.state import extend_broths
+
+    all_ids = list(PRICES)
+    assert extend_broths(["mala", "cachua"], 4, all_ids) == ["mala", "cachua", "nam", "xuong"]
+    assert extend_broths(["xuong", "mala"], 4, all_ids) == ["xuong", "mala", "cachua", "nam"]
+    assert extend_broths(["mala", "cachua", "nam", "xuong"], 1, all_ids) == ["mala", "cachua", "nam", "xuong"]
+
+
+def test_preset_state_converts_instance(monkeypatch):
+    from app_ui import state
+    from hotpot.data import Instance
+
+    inst = Instance(
+        dishes=[], appetites_g=[450, 600], budget=1_200_000, pot_price=188000,
+        votes=[{"bo1": 2, "bo2": 0}, {"hs1": 1}],
+        meta={"names": ["An", "Bình"], "pot_size": 2, "broths": ["mala", "cachua"]},
+    )  # fmt: skip
+    monkeypatch.setattr(state, "load_menu", lambda path: [])
+    monkeypatch.setattr(state, "load_preset", lambda path, name, dishes: inst)
+    got = state.preset_state("ban_4_nguoi")
+    assert got["members"] == [{"name": "An", "appetite": "vua"}, {"name": "Bình", "appetite": "nhieu"}]
+    assert got["votes"] == {"An": {"bo1": 2}, "Bình": {"hs1": 1}}
+    assert (got["budget"], got["pot_size"], got["broths"]) == (1_200_000, 2, ["mala", "cachua"])
+
+
+def test_preset_state_none_when_data_pending(monkeypatch):
+    from app_ui import state
+
+    def pending(*args):
+        raise NotImplementedError
+
+    monkeypatch.setattr(state, "load_menu", pending)
+    assert state.preset_state("ban_10_nguoi") is None
