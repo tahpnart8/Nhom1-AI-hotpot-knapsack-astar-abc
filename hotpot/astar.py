@@ -6,7 +6,10 @@ import heapq
 import itertools
 import math
 import time
+from array import array
 from collections.abc import Callable
+
+import numpy as np
 
 from hotpot.model import EPS, Problem
 
@@ -35,6 +38,33 @@ def _frac_linear(ks: list[int], vs: list[float], ws: list[float], k: int, cap: f
             s += vs[i] * cap / w
             break
     return s
+
+
+# bảng cộng dồn một tầng: (cw, cv, ix), len(cw) == len(cv) == len(ix) + 1
+_Table = tuple[array, array, array]
+
+
+def _build_prefix(ks: list[int], vs: list[float], ws: list[float], n_tiers: int) -> list[_Table]:
+    """Bảng cộng dồn cho các tầng k = 0..n_tiers-1 (docs/02 mục 5).
+
+    Tầng k giữ các bước có ks[i] >= k, LỌC chứ không sắp lại để thứ tự (kể cả các bước hoà tỉ lệ)
+    giống danh sách đã sắp. np.cumsum cộng tuần tự từ trái sang nên trùng từng bit với vòng tuyến tính.
+    """
+    K = np.asarray(ks, dtype=np.int64)
+    V = np.asarray(vs, dtype=np.float64)
+    W = np.asarray(ws, dtype=np.float64)
+    tables: list[_Table] = []
+    for k in range(n_tiers):
+        ix = np.nonzero(K >= k)[0]
+        cw = np.concatenate(([0.0], np.cumsum(W[ix])))
+        cv = np.concatenate(([0.0], np.cumsum(V[ix])))
+        # đổi sang array.array: chỉ số vào mảng numpy trả np.float64, chậm trong vòng nóng
+        tables.append((
+            array("d", cw.tobytes()),
+            array("d", cv.tobytes()),
+            array("q", ix.astype(np.int64).tobytes()),
+        ))
+    return tables
 
 
 _Steps = tuple[list[int], list[float], list[float]]  # (tầng, điểm tăng, trọng số) đã sắp theo tỉ lệ

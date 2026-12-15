@@ -4,10 +4,11 @@ import dataclasses
 import itertools
 import math
 import random
+from array import array
 
 import pytest
 
-from hotpot.astar import _frac_linear, astar, root_upper_bound
+from hotpot.astar import _build_prefix, _frac_linear, _step_lists, astar, root_upper_bound
 from hotpot.data import Dish, load_menu, load_preset
 from hotpot.model import DishLevels, Problem, build_problem, check_feasible
 
@@ -462,3 +463,33 @@ def test_can_admissible_tap_con_ban_mau():
     _, P = _demo(B4)
     res = astar(P)
     _check_subsets_admissible(P, res["levels"], 295, random.Random(0), 50)
+
+
+# ---------- cận prefix theo tầng (P3-B2) ----------
+
+def _tables_python(ks, vs, ws, n_tiers):
+    """Bảng chuẩn bằng vòng Python tuần tự, như spec P3-B2 mục 1."""
+    out = []
+    for k in range(n_tiers):
+        ix = [i for i in range(len(ks)) if ks[i] >= k]
+        cw, cv = [0.0], [0.0]
+        for i in ix:
+            cw.append(cw[-1] + ws[i])
+            cv.append(cv[-1] + vs[i])
+        out.append((cw, cv, ix))
+    return out
+
+
+def test_prefix_bang_numpy_trung_bit():
+    _, P = _demo(B10)
+    D = len(P.dishes)
+    _, g_steps, c_steps = _step_lists(P)
+    for ks, vs, ws in (g_steps, c_steps):
+        got = _build_prefix(ks, vs, ws, D + 1)
+        want = _tables_python(ks, vs, ws, D + 1)
+        assert len(got) == D + 1
+        for (cw, cv, ix), (wcw, wcv, wix) in zip(got, want, strict=True):
+            assert len(cw) == len(cv) == len(ix) + 1
+            assert cw.tobytes() == array("d", wcw).tobytes()
+            assert cv.tobytes() == array("d", wcv).tobytes()
+            assert list(ix) == wix
