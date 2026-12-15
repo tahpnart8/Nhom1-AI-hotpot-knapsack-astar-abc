@@ -34,12 +34,45 @@ def _pick_levels(P: Problem, y: dict[tuple[int, int], pulp.LpVariable]) -> list[
     return levels
 
 
+def _status_of(sol_status: int, lp_status: int) -> tuple[str, bool]:
+    """Đổi mã của CBC thành (status, proven) theo docs/12 chốt 68, 69.
+
+    LpStatus báo "Optimal" cả khi chạm timeLimit mà chưa chứng minh, nên chỉ tin sol_status:
+    proven khi sol_status == 1. Vô nghiệm đặt tường minh là "Infeasible".
+    """
+    if sol_status == pulp.LpSolutionOptimal:
+        return "Optimal", True
+    if lp_status == pulp.LpStatusInfeasible:
+        return "Infeasible", False
+    return pulp.LpSolution.get(sol_status, "Unknown"), False
+
+
+def _result(levels: list[int], value: float, status: str, proven: bool, t0: float) -> dict:
+    return {
+        "levels": levels,
+        "value": value,
+        "status": status,
+        "proven": proven,
+        "time_s": time.perf_counter() - t0,
+    }
+
+
 def solve_reference(P: Problem, time_limit: float = 120) -> dict:
-    """Trả dict: levels, value, status ("Optimal" hoặc khác)."""
+    """Trả dict: levels, value, status ("Optimal" hoặc khác), proven, time_s (docs/12 chốt 68, 69).
+
+    levels là mức tương đối theo thứ tự P.dishes, [] nếu không có nghiệm; value không gồm P.forced_value.
+    """
     t0 = time.perf_counter()
+    if P.infeasible:  # trả sớm: CBC cũng báo Infeasible và mọi y bằng 0
+        return _result([], 0.0, "Infeasible", False, t0)
+    if not P.dishes:  # không ai bình chọn: CBC báo Optimal nhưng objective là None
+        return _result([], 0.0, "Optimal", True, t0)
     prob, y = _build_model(P)
     prob.solve(pulp.PULP_CBC_CMD(msg=False, timeLimit=time_limit))
+    status, proven = _status_of(prob.sol_status, prob.status)
+    if prob.sol_status not in (pulp.LpSolutionOptimal, pulp.LpSolutionIntegerFeasible):
+        return _result([], 0.0, status, False, t0)  # chạm giờ mà chưa có nghiệm nào
     levels = _pick_levels(P, y)
     # value tính lại từ x.v để khớp cách A* cộng điểm; không cộng P.forced_value
     value = float(sum(x.v[t] for x, t in zip(P.dishes, levels, strict=True)))
-    return {"levels": levels, "value": value, "status": "Optimal", "time_s": time.perf_counter() - t0}
+    return _result(levels, value, status, proven, t0)
