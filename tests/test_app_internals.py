@@ -70,7 +70,7 @@ def test_metrics_che_do_abc_ghi_khong_chay():
     _, P = _problem("ban_4_nguoi")
     rows = dict(I._metrics(P, {"time_s": 0.1, "astar": None, "abc": {"evals": 6000}}))
     assert rows["A*: nút mở rộng"] == "không chạy"
-    assert rows["A*: OPEN lớn nhất"] == "–"
+    assert rows["A*: OPEN lớn nhất"] == "không chạy"  # cùng cách với ô nút mở rộng và ô ABC
 
 
 def test_metrics_chua_giai_hoac_vo_nghiem():

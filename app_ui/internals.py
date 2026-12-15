@@ -44,7 +44,7 @@ def _metrics(P, res: dict | None) -> list[tuple[str, str]]:
     a = res["astar"] if res is not None else None
     b = res["abc"] if res is not None else None
     rows.append(("A*: nút mở rộng", format_score(a["nodes_expanded"]) if a else (NOT_RUN if res else DASH)))
-    rows.append(("A*: OPEN lớn nhất", format_score(a["open_max"]) if a else DASH))
+    rows.append(("A*: OPEN lớn nhất", format_score(a["open_max"]) if a else (NOT_RUN if res else DASH)))
     rows.append(("ABC: số lần đánh giá", format_score(b["evals"]) if b else (NOT_RUN if res else DASH)))
     return rows
 
