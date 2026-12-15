@@ -1,4 +1,4 @@
-"""Giao diện chung của app Haidilẫu: CSS, khối thương hiệu, logo. Chủ: module C (P7-C2, issue #60).
+"""Giao diện chung của app AnhHaiđilẫu: CSS, khối thương hiệu, logo. Chủ: module C (P7-C2, issue #60).
 
 Chỉ trang trí, không tính toán, không đổi chữ hay thông điệp của các khối (docs/07). CSS chỉ bám
 `data-testid`, lớp `st-key-<key>` mà Streamlit gắn cho phần tử có key, và lớp `hdl-*` tự đặt; không dùng lớp
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-APP_NAME = "Haidilẫu"
+APP_NAME = "AnhHaiđilẫu"
 TAGLINE = "Chốt món lẩu cho cả bàn"
 INTRO = "Gọi món nào, mỗi món mấy phần, để vừa tiền, vừa no, và cả bàn được ăn món mình thích nhất."
 CSS_ID = "hdl-theme"  # id của thẻ <style>, để ẩn ô chứa nó và để test đếm
