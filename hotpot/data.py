@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass, field
+
+MENU_COLUMNS = ("id", "ten", "nhom", "gia_phan", "gam_phan", "co_nua_phan", "gia_nua_phan")
 
 
 @dataclass(frozen=True)
@@ -34,7 +37,37 @@ class Instance:
 
 def load_menu(path: str) -> list[Dish]:
     """Đọc data/menu_demo.csv (hoặc data/menu.csv) thành danh sách Dish."""
-    raise NotImplementedError
+    # utf-8-sig bỏ BOM của file lưu từ Excel; newline="" theo khuyến cáo của module csv
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        missing = set(MENU_COLUMNS) - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"File menu thiếu cột: {', '.join(sorted(missing))}")
+        dishes: list[Dish] = []
+        seen: set[str] = set()
+        for row in reader:
+            dish = _parse_menu_row({k: (v or "").strip() for k, v in row.items() if k is not None})
+            if dish.id in seen:
+                raise ValueError(f"Trùng id món: {dish.id}")
+            seen.add(dish.id)
+            dishes.append(dish)
+    return dishes
+
+
+def _parse_menu_row(row: dict[str, str]) -> Dish:
+    """Đổi một dòng CSV đã strip thành Dish; hp đọc đúng cột gia_nua_phan, không tự tính lại."""
+    did = row["id"]
+    if row["co_nua_phan"] not in ("0", "1"):  # bool("0") là True nên phải so chuỗi
+        raise ValueError(f"Món {did}: co_nua_phan phải là 0 hoặc 1")
+    half = row["co_nua_phan"] == "1"
+    try:
+        price, g = int(row["gia_phan"]), float(row["gam_phan"])
+        hp = int(row["gia_nua_phan"]) if half else 0
+    except ValueError:
+        raise ValueError(f"Món {did}: giá và gam phải là số") from None
+    if price <= 0 or g <= 0:  # để vòng tính trần S_d ở model.py luôn dừng
+        raise ValueError(f"Món {did}: giá và gam phải dương")
+    return Dish(id=did, name=row["ten"], cat=row["nhom"], price=price, g=g, half=half, hp=hp)
 
 
 def load_broths(path: str) -> dict[str, dict]:
