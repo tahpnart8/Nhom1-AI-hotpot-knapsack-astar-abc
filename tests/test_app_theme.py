@@ -1,4 +1,4 @@
-"""Test giao diện Haidilẫu (P7-C2, issue #60): app chạy được, mang tên mới, CSS không bị chèn lặp."""
+"""Test giao diện AnhHaiđilẫu (P7-C2, issue #60): app chạy được, mang tên mới, CSS không bị chèn lặp."""
 
 import re
 from pathlib import Path
@@ -29,7 +29,7 @@ def test_css_chi_bam_selector_on_dinh():
     assert "light-dark(" in T.CSS  # màu tự đổi theo chế độ sáng, tối
 
 
-def test_app_mang_ten_haidilau_va_css_chi_mot_lan(monkeypatch):
+def test_app_mang_ten_anhhaidilau_va_css_chi_mot_lan(monkeypatch):
     seen = {}
     original = st.set_page_config
 
@@ -40,7 +40,7 @@ def test_app_mang_ten_haidilau_va_css_chi_mot_lan(monkeypatch):
     monkeypatch.setattr(st, "set_page_config", spy)
     at = AppTest.from_file(str(ROOT / "app.py")).run(timeout=60)
     assert not at.exception
-    assert "Haidilẫu" in seen["page_title"]
+    assert "AnhHaiđilẫu" in seen["page_title"]
     assert seen["page_icon"] == T.LOGO_SVG
     brand = [m.value for m in at.markdown if 'class="hdl-brand"' in m.value]
     assert len(brand) == 1 and T.APP_NAME in brand[0] and T.INTRO in brand[0]
