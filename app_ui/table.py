@@ -128,9 +128,11 @@ def render() -> None:
     st.subheader(f"Bàn ăn ({len(members)} người)")
 
     # Nút bàn mẫu đặt trước danh sách (demo dòng 118)
-    b10, b4 = st.columns(2)
-    b10.button("Bàn mẫu 10 người", key="table_preset_10", on_click=_on_preset, args=("ban_10_nguoi",))
-    b4.button("Bàn mẫu 4 người", key="table_preset_4", on_click=_on_preset, args=("ban_4_nguoi",))
+    b10, b4 = st.columns(2, gap="small")
+    b10.button("Bàn mẫu 10 người", key="table_preset_10", on_click=_on_preset, args=("ban_10_nguoi",),
+               width="stretch")  # fmt: skip
+    b4.button("Bàn mẫu 4 người", key="table_preset_4", on_click=_on_preset, args=("ban_4_nguoi",),
+              width="stretch")  # fmt: skip
     if ss.pop("table_pending", False):
         st.info(state.PENDING_MSG)
 
@@ -144,7 +146,8 @@ def render() -> None:
         # Gán sẵn rồi tạo widget không có value= (tránh cảnh báo của Streamlit)
         ss.setdefault(f"table_name_{i}", m["name"])
         ss.setdefault(f"table_app_{i}", m["appetite"])
-        c_name, c_app, c_del = st.columns([3, 2, 1])
+        # Gọn cho sidebar (giao diện #60): tên, sức ăn, nút xoá nhỏ trên một dòng
+        c_name, c_app, c_del = st.columns([3, 2.2, 0.85], vertical_alignment="center", gap="small")
         c_name.text_input(
             f"Tên người {i + 1}", key=f"table_name_{i}", label_visibility="collapsed",
             on_change=_on_rename, args=(i,),
@@ -153,8 +156,14 @@ def render() -> None:
             f"Sức ăn của {m['name']}", list(APPETITE_LABELS), format_func=APPETITE_LABELS.get,
             key=f"table_app_{i}", label_visibility="collapsed", on_change=_on_appetite, args=(i,),
         )  # fmt: skip
-        c_del.button("Xoá", key=f"table_del_{i}", disabled=len(members) <= 1, on_click=_on_delete, args=(i,))
+        c_del.button(
+            "Xoá", key=f"table_del_{i}", type="tertiary", disabled=len(members) <= 1, on_click=_on_delete,
+            args=(i,), help=f"Xoá {m['name']} khỏi bàn",
+        )  # fmt: skip
 
-    st.text_input("Tên người mới", key="table_new_name", placeholder="Tên người mới")
-    st.button("Thêm người", key="table_add", on_click=_on_add)
+    c_new, c_add = st.columns([3, 1.6], vertical_alignment="bottom", gap="small")
+    c_new.text_input(
+        "Tên người mới", key="table_new_name", placeholder="Tên người mới", label_visibility="collapsed"
+    )
+    c_add.button("Thêm người", key="table_add", on_click=_on_add, width="stretch")
     st.caption("Sức ăn đồ nhúng mỗi người (giả định của nhóm): ăn ít 300 g, vừa 450 g, nhiều 600 g.")

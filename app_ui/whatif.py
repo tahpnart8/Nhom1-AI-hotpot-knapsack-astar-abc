@@ -7,6 +7,7 @@ Cùng file có mục "Được thích nhưng chưa gọi" của khối 5 (render
 from __future__ import annotations
 
 import json
+from html import escape
 
 import streamlit as st
 from matplotlib.figure import Figure
@@ -16,7 +17,7 @@ from hotpot.whatif import budget_curve, explain_unordered
 
 RED = "#C8243A"  # chấm ngân sách hiện tại, như demo
 INK = "#1F2328"  # màu chữ đậm cho đường cong
-COLS = [3.2, 1, 2]  # tỉ lệ cột của mục "Được thích nhưng chưa gọi"
+COLS = [3.0, 0.6, 2.7]  # tỉ lệ cột của mục "Được thích nhưng chưa gọi"
 # Leader chốt trong issue #32 (từ review PR #39): đường cong giải nhanh, khối 5 giải đầy đủ
 QUICK_NOTE = (
     "Đường cong dùng bản giải nhanh nên một số mức chỉ là đơn gần tốt nhất; "
@@ -207,16 +208,24 @@ def render_unordered() -> None:
     if not rows:
         st.caption("Mọi món được thích đều đã có trong đơn.")
         return
-    head = st.columns(COLS)
-    head[0].markdown("**Món**")
-    head[1].markdown("**Điểm 1 phần**")
-    for row in rows:
-        c = st.columns(COLS)
-        c[0].markdown(f"**{row['name']}**")
-        c[0].caption(row["text"])
-        c[1].write(format_score(row["V"]))
-        for label, s in row["buttons"]:
-            if s is None:
-                c[2].button(label, key=f"whatif_unban_{row['id']}", on_click=_unban, args=(row["id"],))
-            else:
-                c[2].button(label, key=f"whatif_pin_{row['id']}_{s}", on_click=_pin, args=(row["id"], s))
+    # Giao diện #60: mỗi món một dòng gọn, nút ghim nằm ngang; lớp hdl-* do app_ui/theme.py tô
+    with st.container(key="whatif_unordered"):
+        head = st.columns(COLS, vertical_alignment="bottom", gap="small")
+        head[0].markdown('<div class="hdl-th hdl-cell hdl-left">Món</div>', unsafe_allow_html=True)
+        head[1].markdown('<div class="hdl-th hdl-cell">Điểm 1 phần</div>', unsafe_allow_html=True)
+        for row in rows:
+            c = st.columns(COLS, vertical_alignment="center", gap="small")
+            c[0].markdown(
+                f'<div class="hdl-item"><div class="hdl-item-name">{escape(row["name"])}</div>'
+                f'<div class="hdl-item-sub">{escape(row["text"])}</div></div>',
+                unsafe_allow_html=True,
+            )
+            score = format_score(row["V"])
+            c[1].markdown(f'<div class="hdl-cell hdl-score">{score}</div>', unsafe_allow_html=True)
+            with c[2].container(horizontal=True, horizontal_alignment="right", gap="small"):
+                for label, s in row["buttons"]:
+                    if s is None:
+                        st.button(label, key=f"whatif_unban_{row['id']}", on_click=_unban, args=(row["id"],))
+                    else:
+                        key = f"whatif_pin_{row['id']}_{s}"
+                        st.button(label, key=key, on_click=_pin, args=(row["id"], s))
