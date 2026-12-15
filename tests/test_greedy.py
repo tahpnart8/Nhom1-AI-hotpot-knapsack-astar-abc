@@ -31,6 +31,7 @@ def _problem(dishes: list[DishLevels], cap_money: int, cap_gram: float) -> Probl
         forced_value=0.0,
         budget=cap_money,
         infeasible=cap_money < -EPS or cap_gram < -EPS,
+        r=0.6,
     )
 
 
