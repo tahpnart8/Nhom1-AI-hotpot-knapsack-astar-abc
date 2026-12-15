@@ -23,16 +23,16 @@
 | 17 | (2026-12-15) Mỗi việc một issue, một PR, chỉ rebase merge | Giữ từng commit đứng tên người viết, làm bằng chứng chia việc |
 | 18 | (2026-12-15) Giai đoạn 0 tạo sẵn mọi hàm đúng chữ ký `docs/05`, thân `NotImplementedError` | Năm người code song song mà không lệch giao diện |
 | 19 | (2026-12-15) Quy trình tối giản: 1 trang hướng dẫn, 4 skill, 1 workflow CI | Đồ án thiên về thuật toán và thực nghiệm; quy trình chỉ để phục vụ việc đó |
+| 20 | (2026-12-15) PuLP làm solver chuẩn | Đo được: giải bài lớn nhất dưới 10 s |
+| 21 | (2026-12-15) `strong` theo bản pilot JS; `weak`, `both` theo `06`; sinh món tổng hợp mọi n; bỏ D4 | Một cách sinh thống nhất; dồn thời gian cho D1–D3 |
+| 22 | (2026-12-15) `node_limit` của A\* đếm nút sinh ra; thực nghiệm 60 s và 3.000.000 nút; tối ưu cận bắt buộc | OPEN tăng nhanh hơn số nút mở rộng khoảng 10 lần; giữ bộ nhớ khoảng 1 GB |
+| 23 | (2026-12-15) Thêm KB7: A\* thuần vs ABC → A\* | Chứng minh giá trị chế độ Tự động |
+| 24 | (2026-12-15) Menu thật: giữ quy tắc 55%, phí theo đầu người trừ vào ngân sách, giá lẩu theo nồi 4 ngăn | Không đổi mô hình |
+| 25 | (2026-12-15) Phân công: A Ngân, B Long, C Phúc, D Tú, E Phát (`workflow/plan/README.md`) | Mỗi người một module, đều nhau |
 
-Việc còn treo (cần nhóm chốt):
+Việc còn treo:
 
-- Quán và chi nhánh lấy menu thật, ngày thu thập.
-- Giữ 300 / 450 / 600 g hay chỉnh.
-- r mặc định; tỉ lệ giá nửa phần.
-- PuLP hay OR-Tools.
-- Công thức `weak` / `strong` / `both`.
-- Có làm D4 không.
-- Phân công (dữ liệu, A\*, ABC, thực nghiệm, Streamlit, báo cáo).
+- Quán, chi nhánh lấy menu thật và ngày thu thập (bản nháp đã có, chờ đối chiếu tại quán).
 - Kiểm tra xem đã có nghiên cứu nào ghép A\* với ABC cho Knapsack chưa.
 
 ## 2. Câu hỏi dễ bị hỏi khi bảo vệ

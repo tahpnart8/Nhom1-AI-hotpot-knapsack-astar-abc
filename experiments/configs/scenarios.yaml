@@ -1,7 +1,7 @@
-# KB1–KB6 và tham số mặc định. Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5 và 6.
+# KB1–KB7 và tham số mặc định. Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5 và 6.
 # Không đổi tham số mặc định sau khi đã bắt đầu chạy KB1–KB3 (AGENTS.md, quy tắc P8).
 defaults:
   r: 0.6
   abc: {SN: 20, limit: 40, MCN: 150, seeds: [1, 30]}
-  astar: {time_limit: 60, node_limit: 2000000, bound: min}
+  astar: {time_limit: 60, node_limit: 3000000, bound: min}  # node_limit đếm nút sinh ra
 scenarios: {}

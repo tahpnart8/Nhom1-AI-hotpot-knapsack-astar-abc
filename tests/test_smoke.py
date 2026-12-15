@@ -5,7 +5,7 @@ import importlib
 
 
 def test_hotpot_modules_import():
-    for name in ["data", "model", "astar", "abc_colony", "greedy", "solver", "reference"]:
+    for name in ["data", "model", "astar", "abc_colony", "greedy", "solver", "reference", "whatif"]:
         importlib.import_module(f"hotpot.{name}")
 
 
