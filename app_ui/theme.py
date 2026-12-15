@@ -350,8 +350,29 @@ CSS = """
 }
 [data-testid="stMetricValue"] { font-weight: 800; }
 [data-testid="stMetricValue"] > div { font-size: clamp(1.1rem, 1.6vw, 1.85rem); }
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"])
+/* Chỉ ô Tổng điểm của khối 5 màu ớt; các ô số khác (khối 7) giữ màu chữ thường */
+.st-key-hdl_card_order [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"])
   > [data-testid="stColumn"]:first-child [data-testid="stMetricValue"] { color: var(--hdl-chili); }
+
+/* ---- Khối 7: sáu ô số là thông số kỹ thuật nên nền giấy, nhẹ hơn ba số của khối 5 ---- */
+.st-key-hdl_card_internals [data-testid="stMetric"] {
+  background: var(--hdl-paper); border-color: var(--hdl-line-strong);
+}
+.st-key-hdl_card_internals [data-testid="stMetricValue"] > div { font-size: clamp(1.05rem, 1.35vw, 1.45rem); }
+/* Hai biểu đồ matplotlib (khối 7, khối 8) là ảnh nền trắng: bo góc để nằm gọn trong thẻ, kể cả nền tối,
+   và không phóng quá 880 px khi đóng sidebar (img có max-width 100% viết sẵn nên chặn ở khung ngoài) */
+[class*="st-key-hdl_card_"] [data-testid="stImageContainer"] { max-width: 880px; }
+[class*="st-key-hdl_card_"] [data-testid="stImage"] img { border-radius: 12px; }
+@container (max-width: 520px) {
+  /* Điện thoại: sáu ô số thành sáu dòng gọn, nhãn bên trái, số bên phải */
+  .st-key-hdl_card_internals [data-testid="stMetric"] { padding: 0.4rem 0.7rem; border-radius: 12px; }
+  .st-key-hdl_card_internals [data-testid="stMetric"] > div {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+  }
+  .st-key-hdl_card_internals [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+    row-gap: 0.45rem;
+  }
+}
 
 [data-testid="stVerticalBlock"].st-key-order_receipt {
   position: relative; gap: 0; margin: 0.35rem 0 0.9rem; padding: 0.95rem 1rem 1.05rem;
