@@ -290,7 +290,7 @@ def test_app_ban10_end_to_end():
     lr = at.session_state["last_result"]
     assert set(lr) == {"inst", "P", "res", "levels_abs"}
     assert lr["res"]["status"] == "proved" and lr["res"]["value"] + lr["res"]["forced_value"] == 1089
-    assert any("Được thích nhưng chưa gọi" in m.value for m in at.markdown)
+    assert any(e.label == "Được thích nhưng chưa gọi" for e in at.expander)  # expander đóng sẵn (#60)
 
 
 def test_app_keep_pin_then_unpin():

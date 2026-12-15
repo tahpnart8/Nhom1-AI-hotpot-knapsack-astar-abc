@@ -28,10 +28,11 @@ def test_model_info_renders():
     assert len(at.latex) >= 6
 
 
-def test_model_info_in_closed_expander():
+def test_model_info_in_open_expander():
+    # Khối 9 có tab "Mô hình" riêng từ #60 nên expander mở sẵn (leader chốt trong review PR #63)
     at = _run()
     assert len(at.expander) == 1
-    assert at.expander[0].proto.expanded is False
+    assert at.expander[0].proto.expanded is True
     assert at.subheader[0].value == "Mô hình đang chạy"
 
 

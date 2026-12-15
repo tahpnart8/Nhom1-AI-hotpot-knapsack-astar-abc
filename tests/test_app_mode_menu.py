@@ -40,6 +40,13 @@ def test_changing_mode_and_decay_updates_state_and_caption():
 CATS = ["Bò", "Heo", "Hải sản", "Viên & đậu hũ", "Rau & nấm", "Tinh bột", "Món lạ"]
 
 
+def _cat_tabs(at) -> list[str]:
+    """Tab nhóm món của khối 4, bỏ bốn tab chính của trang (bố cục #60)."""
+    from app_ui.theme import MAIN_TABS
+
+    return [t.label for t in at.tabs if t.label not in MAIN_TABS]
+
+
 def test_dish_meta():
     from app_ui.menu_vote import dish_meta
     from app_ui.state import MENU_PATHS
@@ -73,7 +80,7 @@ def test_group_by_cat_keeps_first_seen_order():
 
 def test_app_menu_has_seven_tabs_and_active_member_switch():
     at = AppTest.from_file(APP).run(timeout=30)
-    assert [t.label for t in at.tabs] == CATS
+    assert _cat_tabs(at) == CATS
     assert at.session_state["active_member"] == 0
     at.radio(key="vote_active").set_value(3).run()
     assert at.session_state["active_member"] == 3
@@ -189,5 +196,5 @@ def test_switching_menu_clears_votes_pins_bans(monkeypatch, tmp_path):
     assert ss["menu_source"] == "that"
     assert all(v == {} for v in ss["votes"].values())
     assert ss["pins"] == {} and ss["bans"] == set() and ss["active_member"] == 0
-    assert [t.label for t in at.tabs] == ["Bò"]  # menu mới có 1 nhóm
+    assert _cat_tabs(at) == ["Bò"]  # menu mới có 1 nhóm
     assert not at.exception
