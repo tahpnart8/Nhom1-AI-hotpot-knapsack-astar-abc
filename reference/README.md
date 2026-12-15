@@ -12,7 +12,7 @@ Bản demo hoàn chỉnh viết bằng JavaScript. Đây là **nguồn logic chu
 | `astar(P, {incumbent, nodeLimit, timeLimit, boundOnly})` | `hotpot/astar.py` |
 | `abc(P, {SN, limit, MCN, seed})` (gồm `repair`) | `hotpot/abc_colony.py`, `hotpot/greedy.py` |
 | `solve(P, mode, quick)` | `hotpot/solver.py` |
-| `renderResult`, `renderLevels`, `renderAlgo`, nút `whatif`, `compare` | `app.py` (giao diện) |
+| `renderResult`, `renderLevels`, `renderAlgo`, nút `whatif`, `compare` | `app.py` và các khối trong `app_ui/` (giao diện) |
 | `DISHES`, `BROTHS`, `PRESETS`, `APP` | đã xuất ra `data/*.csv`, `data/presets_demo.json` |
 
 Kết quả đã kiểm chứng (r = 0,6): bàn 4 người tối ưu **295**, bàn 10 người tối ưu **1.089**. Chi tiết ở `tests/fixtures/expected_demo.json`.

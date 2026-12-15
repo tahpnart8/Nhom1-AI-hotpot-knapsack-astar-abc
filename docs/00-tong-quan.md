@@ -9,7 +9,7 @@
   - Thực nghiệm và so sánh hai thuật toán.
   - Làm phần mềm demo trực quan bằng **Streamlit** cho một bài toán thực tế.
 - Tên sản phẩm: **"Chốt món lẩu nhóm"**.
-- Tên repo đề xuất: `hotpot-knapsack-astar-abc`.
+- Repo: `tahpnart8/Nhom1-AI-hotpot-knapsack-astar-abc`.
 
 ## 2. Vì sao chọn bài gọi món lẩu
 
@@ -48,32 +48,13 @@ Chi tiết toán học nằm ở `01-mo-hinh-toan.md`.
 
 ## 6. Mục lục báo cáo của nhóm
 
-Mục lục chi tiết của Chương 4 đã chốt. Các chương khác ghi theo nội dung; **cần điền lại đúng tên mục theo doc chung của nhóm**.
+Mục lục đầy đủ của cả nhóm, kèm người viết từng mục: `workflow/plan/muc-luc-bao-cao.md`. Chương thực nghiệm (Phát phụ trách) theo `08-thuc-nghiem-chuong4.md`; chương ứng dụng là app Streamlit.
 
-- Chương 1. Tổng quan: bối cảnh, mục tiêu, phạm vi.
-- Chương 2. Cơ sở lý thuyết: bài toán cái túi và các biến thể, A\*, ABC.
-- Chương 3. Mô hình hoá bài toán và thiết kế thuật toán: mô hình lẩu, A\*, ABC, chế độ kết hợp.
-- **Chương 4. Thực nghiệm, phân tích và đánh giá** (Phát phụ trách):
-  - 4.1.1 Xây dựng các bộ dữ liệu thực nghiệm
-  - 4.1.2 Xác định các kịch bản và điều kiện thực nghiệm
-  - 4.1.3 Xác định tiêu chí và phương pháp đánh giá
-  - 4.2 Kết quả thực nghiệm của thuật toán A\*
-  - 4.3 Kết quả thực nghiệm của thuật toán ABC
-  - 4.4 So sánh kết quả thực nghiệm giữa A\* và ABC
-    - 4.4.1 So sánh chất lượng lời giải
-    - 4.4.2 So sánh thời gian thực thi
-    - 4.4.3 So sánh tài nguyên và chi phí tìm kiếm
-    - 4.4.4 So sánh khả năng mở rộng khi kích thước dữ liệu tăng
-  - 4.5 Phân tích ảnh hưởng của các tham số thuật toán
-  - 4.6 Đánh giá ưu điểm, hạn chế và khả năng ứng dụng
-- Chương 5. Ứng dụng thực tế: app Streamlit "Chốt món lẩu nhóm".
-- Chương 6. Kết luận và hướng phát triển.
+**Nguyên tắc nối các chương:** Chương thực nghiệm chạy đúng code A\* và ABC mà chương thiết kế mô tả và app ở chương ứng dụng dùng.
 
-**Nguyên tắc nối các chương:** Chương 4 chạy đúng code A\* và ABC mà Chương 3 mô tả và app ở Chương 5 dùng.
+**Chương thực nghiệm khác chương ứng dụng ở đâu:**
 
-**Chương 4 khác Chương 5 ở đâu:**
-
-| | Chương 4 | Chương 5 |
+| | Thực nghiệm | Ứng dụng |
 |---|---|---|
 | Dữ liệu | Hàng trăm bộ dữ liệu sinh tự động có seed | Vài bàn ăn cụ thể với menu thật |
 | Mục đích | Đánh giá thuật toán có kiểm soát | Cho thấy app giải bài gọi món thật |

@@ -4,9 +4,9 @@
 
 ## Giai đoạn 0 – Khởi tạo repo
 
-- [ ] Tạo repo `hotpot-knapsack-astar-abc`, chép bộ tài liệu này vào.
-- [ ] `requirements.txt`, `.gitignore`, `pyproject.toml` (cấu hình pytest).
-- [ ] Tạo khung thư mục như `05-kien-truc-code.md` mục 1, với các file rỗng có docstring.
+- [x] Tạo repo `Nhom1-AI-hotpot-knapsack-astar-abc`, chép bộ tài liệu này vào.
+- [x] `requirements.txt`, `.gitignore`, `pyproject.toml` (cấu hình pytest, ruff).
+- [x] Tạo khung thư mục như `05-kien-truc-code.md` mục 1: mọi hàm công khai đúng chữ ký mục 4, thân `NotImplementedError`.
 - **Xong khi:** `pytest -q` chạy được (chưa có test cũng được), `streamlit run app.py` mở trang trắng có tiêu đề.
 
 ## Giai đoạn 1 – Mô hình (`hotpot/data.py`, `hotpot/model.py`)
@@ -30,7 +30,7 @@
 ## Giai đoạn 4 – ABC và tham lam (`hotpot/abc_colony.py`, `hotpot/greedy.py`)
 
 - [ ] Port đúng bản JS. `repair` dùng chung.
-- **Xong khi:** nghiệm luôn hợp lệ; tái lập theo seed; ≥ 98% tối ưu trung bình trên các bài nhỏ ở giai đoạn 3.
+- **Xong khi:** nghiệm luôn hợp lệ; tái lập theo seed; ≥ 98% tối ưu trung bình trên các bài nhỏ ở giai đoạn 3 (đây là ngưỡng trên bài ngẫu nhiên nhỏ; ngưỡng của test bàn mẫu là ≥ 95%, xem `05` mục 5).
 
 ## Giai đoạn 5 – Chế độ giải (`hotpot/solver.py`)
 
@@ -60,8 +60,6 @@
 - [ ] Chương 5: kịch bản demo ở `07` mục 7, ảnh chụp app.
 - [ ] Phụ lục tái lập: lệnh chạy, phiên bản thư viện, cấu hình máy.
 
-## Gợi ý câu lệnh mở đầu cho Claude Code
+## Cách bắt đầu một việc
 
-- "Đọc CLAUDE.md và docs/01, 05. Làm Giai đoạn 0 và 1, viết test trước."
-- "Port A\* từ reference/demo_chot_mon_lau.html sang hotpot/astar.py theo docs/02. Test phải ra 295 và 1089."
-- "Viết experiments/run.py theo docs/08 mục 9, có --pilot và resume."
+Mỗi việc ở trên được leader tách thành issue theo mã trong `workflow/plan/README.md` và giao cho chủ module. Người nhận làm theo `HUONG-DAN.md` (skill `hotpot-lam-issue`), không làm gộp nhiều giai đoạn trong một phiên.

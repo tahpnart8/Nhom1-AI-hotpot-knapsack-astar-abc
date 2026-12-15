@@ -6,7 +6,7 @@ Claude Code, Antigravity, Codex... đều đọc file này (`CLAUDE.md` import n
 
 Đồ án môn **Trí tuệ nhân tạo** (UEH, Nhóm 1, 5 người): *A\* và Artificial Bee Colony (ABC) cho bài toán cái túi*, bài thực tế **"Chốt món lẩu nhóm"**, app demo Streamlit.
 
-Một bàn ăn bình chọn món (0 / Thích 1 / Rất thích 2). Chọn **mỗi món gọi mấy phần** (0; 0,5; 1; 1,5...) để tổng điểm thích lớn nhất, với tổng tiền (gồm nồi) ≤ ngân sách và tổng gam ≤ sức ăn cả bàn. Đây là bounded knapsack 2 ràng buộc, lợi ích giảm dần; mỗi món là một biến nguyên s = số nửa phần.
+Một bàn 4 đến 10 người (thực nghiệm tới 20) bình chọn món (0 / Thích 1 / Rất thích 2). Chọn **mỗi món gọi mấy phần** (0; 0,5; 1; 1,5...) để tổng điểm thích lớn nhất, với tổng tiền (gồm nồi) ≤ ngân sách và tổng gam ≤ sức ăn cả bàn. Đây là bounded knapsack 2 ràng buộc, lợi ích giảm dần; mỗi món là một biến nguyên s = số nửa phần.
 
 **Đồ án thiên về thuật toán.** Thứ được chấm (`workflow/plan/barem.md`): thuật toán **tự cài đặt từ đầu**, thực nghiệm chứng minh và so sánh, app giải bài thực tế, báo cáo, và **chia việc đều** trong nhóm. Việc không phục vụ những thứ này thì không làm.
 
