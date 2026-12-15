@@ -5,8 +5,19 @@ from collections import Counter
 
 import pytest
 
-from experiments.generator import CATS, PRICE_RANGE, generate, half_price, instance_id, round_half_up
+from experiments.generator import (
+    CATS,
+    NO_MONEY_LIMIT,
+    PRICE_RANGE,
+    generate,
+    half_price,
+    instance_id,
+    round_half_up,
+)
 from experiments.make_datasets import dataset_configs, main
+from hotpot.data import save_instance_json
+from hotpot.greedy import greedy
+from hotpot.model import build_problem
 
 STRONG = {"dataset": "D3", "n": 40, "people": 10, "score": "strong", "tight": "money"}
 
@@ -101,9 +112,38 @@ def test_strong_prefers_expensive_dishes():
     assert mean_liked_price("strong") > mean_liked_price("rand")
 
 
-def test_both_waits_for_p6_e1b():
-    with pytest.raises(NotImplementedError):
-        generate(_cfg("D3", tight="both"), 1)
+BOTH = dataset_configs(both=True)
+
+
+def _used(P, levels):
+    money = sum(x.c[t] for x, t in zip(P.dishes, levels, strict=True))
+    gram = sum(x.g[t] for x, t in zip(P.dishes, levels, strict=True))
+    return money, gram
+
+
+def test_both_reproducible(tmp_path):
+    cfg = _cfg("D3", score="strong", tight="both")
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    save_instance_json(generate(cfg, 2), str(a))
+    save_instance_json(generate(cfg, 2), str(b))
+    assert a.read_bytes() == b.read_bytes()
+    assert generate(cfg, 2).meta["tight"] == "both"
+    # both có tight_code riêng là 3 nên khác dữ liệu với money cùng seed (chốt 20)
+    assert generate(cfg, 2).votes != generate(_cfg("D3", score="strong", tight="money"), 2).votes
+
+
+@pytest.mark.parametrize(("config", "seed"), BOTH, ids=[instance_id(c, s) for c, s in BOTH])
+def test_both_budget_tight(config, seed):
+    inst = generate(config, seed)
+    assert type(inst.budget) is int and inst.budget % 1000 == 0
+    P = build_problem(inst)
+    money, gram = _used(P, greedy(P)["levels"])
+    # Hai giới hạn cùng có tác dụng: sức ăn gần đầy, và nghiệm khi bỏ ràng buộc tiền thì vượt tiền
+    assert gram / P.cap_gram >= 0.9
+    assert money / P.cap_money >= 0.7  # đo 30 bộ: nhỏ nhất 0,702 (rand), ghi ở PR #23
+    P_free = build_problem(inst, budget=inst.pot_price + NO_MONEY_LIMIT)
+    money_free, _ = _used(P_free, greedy(P_free)["levels"])
+    assert money_free > P.cap_money
 
 
 def test_invalid_config():
@@ -115,6 +155,7 @@ def test_dataset_configs_counts():
     counts = Counter(c["dataset"] for c, _ in dataset_configs())
     assert counts == {"D1": 30, "D2": 150, "D3": 60}
     assert len(dataset_configs(both=True)) == 30
+    assert all(c["tight"] == "both" and c["dataset"] == "D3" for c, _ in dataset_configs(both=True))
     names = [instance_id(c, s) for c, s in dataset_configs()]
     assert len(names) == len(set(names))
 
