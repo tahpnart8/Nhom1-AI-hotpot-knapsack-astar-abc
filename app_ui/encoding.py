@@ -6,6 +6,7 @@ và được bao nhiêu điểm. Mọi số lấy từ hotpot.model; ở đây k
 
 import dataclasses
 from collections.abc import Mapping
+from html import escape
 
 import pandas as pd
 import streamlit as st
@@ -138,6 +139,44 @@ def _highlight(df: pd.DataFrame, cur: int):
     return df.style.apply(lambda row: [CUR_STYLE if row["s"] == cur else ""] * len(row), axis=1)
 
 
+CUR_TAG = "đang gọi"  # nhãn nhỏ ở dòng mức đang chọn của bảng HTML
+
+
+def _levels_html(rows: list[dict], cur: int) -> str:
+    """Bảng mức cùng phong cách phiếu gọi món (giao diện #60, leader góp ý trong PR #63).
+
+    Chữ trong ô lấy từ _format_table (không định dạng lại số). Dòng có s == cur tô màu như _highlight; cột
+    "Điểm thêm" có thanh xanh dài theo điểm thêm so với dòng lớn nhất, để thấy lợi ích biên giảm dần.
+    Một mạch không dòng trống, vì st.markdown cắt khối HTML ở dòng trống đầu tiên.
+    """
+    df = _format_table(rows)
+    gains = [r["gain"] for r in rows if r["gain"] is not None]
+    top = max(gains, default=0)
+    head = "".join(f"<th>{escape(c)}</th>" for c in COLUMNS)
+    body = []
+    for r, cells in zip(rows, df.itertuples(index=False), strict=True):
+        s, amount, text, money, grams, score, gain = (str(c) for c in cells)
+        is_cur = r["s"] == cur
+        tag = f' <span class="hdl-lv-tag">{CUR_TAG}</span>' if is_cur else ""
+        width = r["gain"] / top * 100 if top > 0 and r["gain"] else 0
+        bar = (
+            f'<span class="hdl-gain"><i style="width:{width:.0f}%"></i><em>{escape(gain)}</em></span>'
+            if gain
+            else ""
+        )
+        row_cls = ' class="hdl-lv-cur"' if is_cur else ""
+        body.append(
+            f"<tr{row_cls}><td>{escape(s)}</td><td>{escape(amount)}</td>"
+            f'<td class="hdl-lv-text">{escape(text)}{tag}</td>'
+            f"<td>{escape(money)}</td><td>{escape(grams)}</td>"
+            f'<td class="hdl-lv-score">{escape(score)}</td><td class="hdl-lv-gain">{bar}</td></tr>'
+        )
+    return (
+        f'<div class="hdl-levels-wrap"><table class="hdl-levels"><thead><tr>{head}</tr></thead>'
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
 def _note(d: Dish, S: int, show: int, V: int, r: float, cap_gram0: float) -> str:
     """Ghi chú dưới bảng, chép đúng demo dòng 454: trần S, số mức đang hiện và ý nghĩa của V."""
     text = (
@@ -171,5 +210,7 @@ def render() -> None:
     V = _dish_votes(P_all, d.id)
     cur = _current_level(st.session_state.get("last_result"), d.id)
     rows, S, show = _level_table(d, V, inst.r, P.cap_money0, P.cap_gram0, cur)
-    st.dataframe(_highlight(_format_table(rows), cur), hide_index=True, width="stretch")
+    # Bảng HTML cùng phong cách phiếu gọi món thay st.dataframe (giao diện #60); _format_table, _highlight giữ
+    # nguyên làm phần thuần đã có test
+    st.markdown(_levels_html(rows, cur), unsafe_allow_html=True)
     st.caption(_note(d, S, show, V, inst.r, P.cap_gram0))

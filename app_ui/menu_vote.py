@@ -11,7 +11,7 @@ from app_ui.format import format_grams, format_money
 from hotpot.data import Dish
 
 HINT = (
-    "Bấm nút bên phải mỗi món: **Không** → **Thích** (1) → **Rất thích** (2). Bình chọn chỉ tạo "
+    "Mỗi món chọn thẳng một mức: **Không**, **Thích** (1) hoặc **Rất thích** (2). Bình chọn chỉ tạo "
     "**điểm ưu tiên**, không bắt buộc phải gọi; muốn chắc chắn gọi thì bấm **Ghim** ở phần kết quả."
 )
 # Màu vòng tròn của từng người (demo dòng 223)
@@ -20,8 +20,6 @@ COLORS = [
     "#9C3D6E", "#5B6B2E", "#C2410C", "#4338CA", "#0F766E", "#A21CAF",
 ]  # fmt: skip
 VOTE_LABELS = ["Không", "Thích", "Rất thích"]
-# Kiểu nút theo mức đang chấm, để ba trạng thái khác màu (CSS ở app_ui/theme.py tô màu theo kiểu nút)
-VOTE_TYPES = ["tertiary", "secondary", "primary"]
 
 
 # ---- phần thuần (không đụng st) để test ----
@@ -57,10 +55,30 @@ def cast_vote(votes: dict[str, dict[str, int]], name: str, dish_id: str) -> int:
     return v
 
 
+def set_vote(votes: dict[str, dict[str, int]], name: str, dish_id: str, v: int) -> None:
+    """Đặt thẳng phiếu của `name` cho món (0, 1, 2); về 0 thì xoá khoá như cast_vote (docs/07 mục 5)."""
+    mine = votes.setdefault(name, {})
+    if v:
+        mine[dish_id] = v
+    else:
+        mine.pop(dish_id, None)
+
+
+def vote_count(votes: dict[str, dict[str, int]], name: str) -> int:
+    """Số món người này đã chấm (Thích hoặc Rất thích)."""
+    return sum(1 for v in votes.get(name, {}).values() if v > 0)
+
+
+def member_label(name: str, count: int) -> str:
+    """Nhãn người trong hàng "Đang chấm cho": "An · 7"; chưa chấm món nào thì chữ xám (Markdown của radio)."""
+    text = f"{name} · {count}"
+    return text if count else f":gray[{text}]"
+
+
 def dish_card_html(d: Dish, banned: bool, chips: str = "") -> str:
     """Món trình bày như một dòng trong cuốn thực đơn (giao diện #60): tên, đường chấm, giá.
 
-    Dòng dưới là gam và nhãn nửa phần; dưới cùng là vòng tên người đã thích (chips, đã escape sẵn).
+    Dòng dưới là gam, nhãn nửa phần và vòng tên người đã thích (chips, đã escape sẵn) ở cuối dòng.
     Cùng thông tin với dish_meta.
     """
     half = (
@@ -69,14 +87,14 @@ def dish_card_html(d: Dish, banned: bool, chips: str = "") -> str:
         else '<span class="hdl-pill hdl-pill-off">không có nửa phần</span>'
     )
     ban = '<span class="hdl-pill hdl-pill-ban">đã bỏ khỏi đơn</span>' if banned else ""
-    who = f'<div class="hdl-dish-who">{chips}</div>' if chips else ""
+    # Vòng tên người thích nằm cuối dòng phụ (đẩy sang phải) để mỗi món thấp hơn, chừa chỗ cho ô bình chọn
+    who = f'<span class="hdl-dish-who">{chips}</span>' if chips else ""
     return (
         f'<div class="hdl-dish{" hdl-dish-banned" if banned else ""}">'
         '<div class="hdl-dish-line">'
         f'<span class="hdl-dish-name">{escape(d.name)}</span><span class="hdl-dots"></span>'
         f'<span class="hdl-dish-price">{format_money(d.price)}</span></div>'
-        f'<div class="hdl-dish-sub"><span>{format_grams(d.g)}</span>{half}{ban}</div>'
-        f"{who}</div>"
+        f'<div class="hdl-dish-sub"><span>{format_grams(d.g)}</span>{half}{ban}{who}</div></div>'
     )
 
 
@@ -121,7 +139,8 @@ def voter_chips_html(members: list[dict], votes: dict[str, dict[str, int]], dish
 def _on_vote(dish_id: str) -> None:
     ss = st.session_state
     # Lấy tên ngay lúc bấm, không giữ tên cũ trong biến (votes khoá theo tên)
-    cast_vote(ss["votes"], ss["members"][ss["active_member"]]["name"], dish_id)
+    v = ss[f"vote_{dish_id}"]
+    set_vote(ss["votes"], ss["members"][ss["active_member"]]["name"], dish_id, 0 if v is None else int(v))
 
 
 def _on_active() -> None:
@@ -134,9 +153,11 @@ def _render_active_member() -> None:
     # Vừa xoá người thì active_member có thể vượt cuối danh sách; vote_active bị xoá thì gán lại từ đây
     ss["active_member"] = min(ss["active_member"], len(members) - 1)
     ss.setdefault("vote_active", ss["active_member"])
-    st.caption("Đang chấm cho:")
+    st.caption("Đang chấm cho (số món mỗi người đã chấm; tên xám là chưa chấm món nào):")
+    votes = ss["votes"]
     st.radio(
-        "Đang chấm cho", list(range(len(members))), format_func=lambda i: members[i]["name"],
+        "Đang chấm cho", list(range(len(members))),
+        format_func=lambda i: member_label(members[i]["name"], vote_count(votes, members[i]["name"])),
         key="vote_active", horizontal=True, label_visibility="collapsed", on_change=_on_active,
     )  # fmt: skip
 
@@ -145,13 +166,16 @@ def _render_dish(d: Dish) -> None:
     ss = st.session_state
     me = ss["members"][ss["active_member"]]["name"]
     mine = ss["votes"].get(me, {}).get(d.id, 0)
-    c_name, c_btn = st.columns([4, 1.25], vertical_alignment="center", gap="small")
+    c_name, c_vote = st.columns([4, 3], vertical_alignment="center", gap="small")
     banned = d.id in ss["bans"]  # chỉ tô mờ, vẫn chấm được
     chips = voter_chips_html(ss["members"], ss["votes"], d.id)
     c_name.markdown(dish_card_html(d, banned, chips), unsafe_allow_html=True)
-    c_btn.button(
-        VOTE_LABELS[mine], key=f"vote_{d.id}", type=VOTE_TYPES[mine], on_click=_on_vote, args=(d.id,),
-        width="stretch",
+    # Ba mức hiện cùng lúc, bấm thẳng vào mức muốn (leader góp ý UX trong PR #63). Gán giá trị trước khi
+    # tạo widget để đổi người đang chấm thì nút theo phiếu của người đó; required nên luôn có một mức.
+    ss[f"vote_{d.id}"] = mine
+    c_vote.segmented_control(
+        f"Bình chọn {d.name}", [0, 1, 2], format_func=VOTE_LABELS.__getitem__, key=f"vote_{d.id}",
+        required=True, on_change=_on_vote, args=(d.id,), label_visibility="collapsed", width="stretch",
     )  # fmt: skip
 
 
