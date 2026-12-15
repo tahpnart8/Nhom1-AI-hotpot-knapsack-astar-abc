@@ -1,0 +1,145 @@
+{
+ "meta": {
+  "id": "D1_n10_p3_rand_base_s3",
+  "dataset": "D1",
+  "n": 10,
+  "people": 3,
+  "score": "rand",
+  "tight": "base",
+  "seed": 3,
+  "generator_version": "1.0+numpy2.4.4"
+ },
+ "r": 0.6,
+ "budget": 900000,
+ "pot_price": 188000,
+ "dishes": [
+  {
+   "id": "d01",
+   "name": "Món 1",
+   "cat": "Bò",
+   "price": 143000,
+   "g": 190,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d02",
+   "name": "Món 2",
+   "cat": "Heo",
+   "price": 129000,
+   "g": 290,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d03",
+   "name": "Món 3",
+   "cat": "Hải sản",
+   "price": 111000,
+   "g": 190,
+   "half": true,
+   "hp": 61000
+  },
+  {
+   "id": "d04",
+   "name": "Món 4",
+   "cat": "Viên & đậu hũ",
+   "price": 67000,
+   "g": 290,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d05",
+   "name": "Món 5",
+   "cat": "Rau & nấm",
+   "price": 50000,
+   "g": 280,
+   "half": true,
+   "hp": 28000
+  },
+  {
+   "id": "d06",
+   "name": "Món 6",
+   "cat": "Tinh bột",
+   "price": 42000,
+   "g": 250,
+   "half": true,
+   "hp": 23000
+  },
+  {
+   "id": "d07",
+   "name": "Món 7",
+   "cat": "Món lạ",
+   "price": 80000,
+   "g": 220,
+   "half": true,
+   "hp": 44000
+  },
+  {
+   "id": "d08",
+   "name": "Món 8",
+   "cat": "Bò",
+   "price": 156000,
+   "g": 270,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d09",
+   "name": "Món 9",
+   "cat": "Heo",
+   "price": 85000,
+   "g": 120,
+   "half": true,
+   "hp": 47000
+  },
+  {
+   "id": "d10",
+   "name": "Món 10",
+   "cat": "Hải sản",
+   "price": 177000,
+   "g": 300,
+   "half": true,
+   "hp": 97000
+  }
+ ],
+ "appetites_g": [
+  300,
+  300,
+  450
+ ],
+ "votes": [
+  {
+   "d02": 2,
+   "d09": 2,
+   "d08": 1,
+   "d07": 1,
+   "d05": 1,
+   "d01": 2,
+   "d04": 1,
+   "d03": 1,
+   "d06": 1
+  },
+  {
+   "d07": 1,
+   "d10": 1,
+   "d02": 1,
+   "d08": 1,
+   "d04": 1,
+   "d05": 1,
+   "d01": 2,
+   "d03": 1
+  },
+  {
+   "d04": 1,
+   "d01": 2,
+   "d08": 1,
+   "d03": 2,
+   "d10": 1,
+   "d05": 1,
+   "d06": 1
+  }
+ ],
+ "V_override": null
+}
