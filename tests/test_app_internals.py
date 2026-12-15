@@ -1,6 +1,7 @@
 """Test hàm thuần của khối 7 "Bên trong thuật toán" (module B, issue #31, docs/12 chốt 43)."""
 
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -77,3 +78,40 @@ def test_metrics_chua_giai_hoac_vo_nghiem():
     assert rows["Món được xét (biến nguyên)"] == "30"
     assert rows["Thời gian"] == "–"
     assert rows["A*: nút mở rộng"] == "–"
+
+
+# ---- Đường hội tụ ----
+
+
+def test_curve_data_auto_ban_4(ban4):
+    _, _, res = ban4
+    hist, U = I._curve_data(res)
+    assert len(hist) == 151  # MCN + 1
+    assert U == pytest.approx(295, abs=1e-6)  # auto đã chứng minh: U = OPT
+
+
+def test_curve_data_khong_co_abc():
+    assert I._curve_data(None) is None
+    assert I._curve_data({"abc": None, "U": 295.0}) is None
+    assert I._curve_data({"abc": {"history": [0.0]}, "U": 0.0}) is None
+
+
+def test_curve_data_bo_U_khong_huu_han():
+    hist, U = I._curve_data({"abc": {"history": [1.0, 2.0]}, "U": math.inf})
+    assert hist == [1.0, 2.0] and U is None
+
+
+def test_convergence_figure_co_net_dut_U():
+    fig = I._convergence_figure([200.0, 280.0, 290.0, 292.0], 295.0)
+    ax = fig.axes[0]
+    dashed = [ln for ln in ax.get_lines() if ln.get_linestyle() == "--"]
+    assert len(dashed) == 1 and dashed[0].get_ydata()[0] == pytest.approx(295)
+    lo, hi = ax.get_ylim()
+    assert lo == pytest.approx(200 * 0.97) and hi == pytest.approx(295 * 1.01)
+    assert [t.get_text() for t in ax.texts] == ["cận trên U"]
+    assert list(ax.get_xticks()) == [0, 2, 3]
+
+
+def test_convergence_figure_khong_U():
+    ax = I._convergence_figure([0.0, 0.0], None).axes[0]
+    assert not [ln for ln in ax.get_lines() if ln.get_linestyle() == "--"]
