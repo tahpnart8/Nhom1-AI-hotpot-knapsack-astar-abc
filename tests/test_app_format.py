@@ -210,3 +210,53 @@ def test_pot_line_ban_10_and_budget_below_pot():
     line = pot_line(356000, 3000000, 4650)
     assert "356.000 đ" in line and "2.644.000 đ" in line and "4.650 g" in line
     assert "còn 0 đ" in pot_line(188000, 100000, 1800)
+
+
+def _app(monkeypatch):
+    """AppTest với dữ liệu vị nồi giả, để test không phụ thuộc việc #11."""
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    from app_ui import state
+
+    broths = {k: {"name": k, "price": p} for k, p in PRICES.items()}
+    monkeypatch.setattr(state, "get_broths", lambda: broths)
+    return AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"))
+
+
+def test_app_pot_line_follows_pot_size(monkeypatch):
+    at = _app(monkeypatch).run(timeout=30)
+    ss = at.session_state
+    appetites = ["vua"] * 5 + ["nhieu"] * 3 + ["it"] * 2
+    ss["members"] = [{"name": f"P{i}", "appetite": a} for i, a in enumerate(appetites)]
+    ss["votes"] = {m["name"]: {} for m in ss["members"]}
+    ss["budget"], ss["pot_size"], ss["broths"] = 3_000_000, 4, ["mala", "cachua", "nam", "xuong"]
+    ss["pot_budget"], ss["pot_size_select"] = 3_000_000, 4  # như apply_preset: widget lấy lại từ trạng thái
+    at.run()
+    captions = [c.value for c in at.caption]
+    assert any(c.startswith("Tiền nồi 356.000 đ") and "2.644.000 đ" in c and "4.650 g" in c for c in captions)
+    at.selectbox(key="pot_size_select").select(2).run()
+    assert any(c.startswith("Tiền nồi 188.000 đ") for c in [c.value for c in at.caption])
+    assert at.session_state["broths"] == ["mala", "cachua", "nam", "xuong"]  # giảm ngăn thì giữ phần dư
+    assert not at.exception
+
+
+def test_app_raising_pot_size_extends_broths(monkeypatch):
+    at = _app(monkeypatch).run(timeout=30)  # mặc định: 2 ngăn, mala + cachua
+    at.selectbox(key="pot_size_select").select(4).run()
+    assert at.session_state["broths"] == ["mala", "cachua", "nam", "xuong"]
+    assert any(c.startswith("Tiền nồi 356.000 đ") for c in [c.value for c in at.caption])
+
+
+def test_app_preset_button_shows_pending_message(monkeypatch):
+    from app_ui import state
+
+    def pending(*args):
+        raise NotImplementedError
+
+    monkeypatch.setattr(state, "load_menu", pending)
+    at = _app(monkeypatch).run(timeout=30)
+    at.button(key="table_preset_4").click().run()
+    assert any(i.value == "Đang chờ dữ liệu (#11)" for i in at.info)
+    assert len(at.session_state["members"]) == 1  # không đổi gì
