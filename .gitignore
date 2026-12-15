@@ -1,0 +1,41 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Secrets. Never commit these.
+.env
+.env.*
+*.pem
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and scratch
+*.log
+tmp/
+.tmp/
+
+# Experiment outputs that can be regenerated from a seed (docs/05-kien-truc-code.md section 6).
+# Keep the final results/results.csv for the report: uncomment only if the file grows too large.
+# results/*.csv
+# data/instances/
+
+# Per person AI tool state. The shared rules, skills and agents ARE tracked.
+.claude/settings.local.json
+.claude/worktrees/
+.gemini/
+.antigravity/
+.agents/tmp/
+.serena/
+
+# Personal scratch folder of each member: drafts, notes, experiments, anything.
+# Everything inside local/ stays on your machine and is never committed or pushed.
+/local/

@@ -1,0 +1,372 @@
+{
+ "note": "Kết quả do bản demo JavaScript (reference/demo_chot_mon_lau.html) tính, r = 0,6. Dùng để kiểm tra bản port Python: so optimal_value (sai số 1e-6) và tính hợp lệ; danh sách món tối ưu có thể khác nếu có nghiệm hoà điểm. Số nút A* phụ thuộc cách cài đặt, chỉ để tham khảo.",
+ "ban_4_nguoi": {
+  "budget": 1200000,
+  "pot_price": 188000,
+  "cap_money": 1012000,
+  "cap_grams": 1800,
+  "n_dishes_in_problem": 30,
+  "total_levels": 491,
+  "optimal_value": 295,
+  "astar_status": "optimal",
+  "astar_expanded": 3424,
+  "astar_open_max": 9143,
+  "root_ub": 305,
+  "total_cost_incl_pot": 1193000,
+  "total_grams": 1800,
+  "total_portions": 11,
+  "items": [
+   {
+    "id": "bo1",
+    "name": "Ba chỉ bò Mỹ",
+    "s": 2,
+    "qty": 1,
+    "cost": 169000,
+    "grams": 200,
+    "value": 50
+   },
+   {
+    "id": "bo2",
+    "name": "Bò cuộn cao cấp",
+    "s": 1,
+    "qty": 0.5,
+    "cost": 120000,
+    "grams": 90,
+    "value": 15
+   },
+   {
+    "id": "he1",
+    "name": "Ba chỉ heo",
+    "s": 2,
+    "qty": 1,
+    "cost": 119000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "hs2",
+    "name": "Tôm thẻ băm",
+    "s": 2,
+    "qty": 1,
+    "cost": 159000,
+    "grams": 180,
+    "value": 30
+   },
+   {
+    "id": "vd1",
+    "name": "Đậu hũ phô mai",
+    "s": 4,
+    "qty": 2,
+    "cost": 158000,
+    "grams": 300,
+    "value": 48
+   },
+   {
+    "id": "vd3",
+    "name": "Há cảo",
+    "s": 1,
+    "qty": 0.5,
+    "cost": 43000,
+    "grams": 80,
+    "value": 10
+   },
+   {
+    "id": "rn4",
+    "name": "Nấm kim châm",
+    "s": 2,
+    "qty": 1,
+    "cost": 49000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "tb1",
+    "name": "Mì kéo tay",
+    "s": 1,
+    "qty": 1,
+    "cost": 39000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "tb2",
+    "name": "Mì gói",
+    "s": 2,
+    "qty": 2,
+    "cost": 50000,
+    "grams": 200,
+    "value": 32
+   },
+   {
+    "id": "ml1",
+    "name": "Lòng vịt",
+    "s": 2,
+    "qty": 1,
+    "cost": 99000,
+    "grams": 150,
+    "value": 20
+   }
+  ],
+  "abc_seed7_value": 292,
+  "S_max": {
+   "bo1": 11,
+   "bo2": 9,
+   "bo3": 18,
+   "bo4": 20,
+   "he1": 16,
+   "he2": 18,
+   "he3": 14,
+   "hs1": 10,
+   "hs2": 12,
+   "hs3": 14,
+   "hs4": 14,
+   "hs5": 12,
+   "hs6": 13,
+   "vd1": 24,
+   "vd2": 20,
+   "vd3": 22,
+   "vd4": 14,
+   "vd5": 24,
+   "rn1": 12,
+   "rn2": 12,
+   "rn4": 18,
+   "rn5": 18,
+   "rn6": 7,
+   "rn8": 14,
+   "tb1": 9,
+   "tb2": 18,
+   "tb4": 18,
+   "ml1": 20,
+   "ml3": 14,
+   "ml4": 16
+  }
+ },
+ "ban_10_nguoi": {
+  "budget": 3000000,
+  "pot_price": 356000,
+  "cap_money": 2644000,
+  "cap_grams": 4650,
+  "n_dishes_in_problem": 34,
+  "total_levels": 1415,
+  "optimal_value": 1089,
+  "astar_status": "optimal",
+  "astar_expanded": 5007,
+  "astar_open_max": 25064,
+  "root_ub": 1092.3,
+  "total_cost_incl_pot": 2988000,
+  "total_grams": 4650,
+  "total_portions": 26.5,
+  "items": [
+   {
+    "id": "bo1",
+    "name": "Ba chỉ bò Mỹ",
+    "s": 6,
+    "qty": 3,
+    "cost": 507000,
+    "grams": 600,
+    "value": 196
+   },
+   {
+    "id": "bo2",
+    "name": "Bò cuộn cao cấp",
+    "s": 1,
+    "qty": 0.5,
+    "cost": 120000,
+    "grams": 90,
+    "value": 15
+   },
+   {
+    "id": "bo3",
+    "name": "Bò viên",
+    "s": 2,
+    "qty": 1,
+    "cost": 89000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "he1",
+    "name": "Ba chỉ heo",
+    "s": 4,
+    "qty": 2,
+    "cost": 238000,
+    "grams": 400,
+    "value": 80
+   },
+   {
+    "id": "hs2",
+    "name": "Tôm thẻ băm",
+    "s": 6,
+    "qty": 3,
+    "cost": 477000,
+    "grams": 540,
+    "value": 137.2
+   },
+   {
+    "id": "hs3",
+    "name": "Mực ống",
+    "s": 2,
+    "qty": 1,
+    "cost": 139000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "hs6",
+    "name": "Bạch tuộc mini",
+    "s": 2,
+    "qty": 1,
+    "cost": 149000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "vd1",
+    "name": "Đậu hũ phô mai",
+    "s": 6,
+    "qty": 3,
+    "cost": 237000,
+    "grams": 450,
+    "value": 156.8
+   },
+   {
+    "id": "vd2",
+    "name": "Cá viên",
+    "s": 2,
+    "qty": 1,
+    "cost": 69000,
+    "grams": 180,
+    "value": 30
+   },
+   {
+    "id": "vd3",
+    "name": "Há cảo",
+    "s": 2,
+    "qty": 1,
+    "cost": 79000,
+    "grams": 160,
+    "value": 30
+   },
+   {
+    "id": "rn4",
+    "name": "Nấm kim châm",
+    "s": 4,
+    "qty": 2,
+    "cost": 98000,
+    "grams": 400,
+    "value": 96
+   },
+   {
+    "id": "rn5",
+    "name": "Nấm đùi gà",
+    "s": 2,
+    "qty": 1,
+    "cost": 59000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "tb1",
+    "name": "Mì kéo tay",
+    "s": 1,
+    "qty": 1,
+    "cost": 39000,
+    "grams": 200,
+    "value": 40
+   },
+   {
+    "id": "tb2",
+    "name": "Mì gói",
+    "s": 3,
+    "qty": 3,
+    "cost": 75000,
+    "grams": 300,
+    "value": 98
+   },
+   {
+    "id": "tb3",
+    "name": "Miến khoai lang",
+    "s": 2,
+    "qty": 1,
+    "cost": 39000,
+    "grams": 200,
+    "value": 30
+   },
+   {
+    "id": "ml1",
+    "name": "Lòng vịt",
+    "s": 2,
+    "qty": 1,
+    "cost": 99000,
+    "grams": 150,
+    "value": 30
+   },
+   {
+    "id": "ml4",
+    "name": "Sách bò",
+    "s": 2,
+    "qty": 1,
+    "cost": 119000,
+    "grams": 180,
+    "value": 30
+   }
+  ],
+  "abc_seed7_value": 1074.6,
+  "S_max": {
+   "bo1": 31,
+   "bo2": 24,
+   "bo3": 46,
+   "bo4": 51,
+   "he1": 44,
+   "he2": 46,
+   "he3": 37,
+   "hs1": 27,
+   "hs2": 33,
+   "hs3": 38,
+   "hs4": 37,
+   "hs5": 31,
+   "hs6": 35,
+   "vd1": 62,
+   "vd2": 51,
+   "vd3": 58,
+   "vd4": 37,
+   "vd5": 62,
+   "rn1": 31,
+   "rn2": 31,
+   "rn3": 37,
+   "rn4": 46,
+   "rn5": 46,
+   "rn6": 18,
+   "rn7": 31,
+   "rn8": 37,
+   "tb1": 23,
+   "tb2": 46,
+   "tb3": 46,
+   "tb4": 46,
+   "ml1": 53,
+   "ml2": 59,
+   "ml3": 37,
+   "ml4": 44
+  }
+ },
+ "ban_4_nguoi_r_bang_1": {
+  "decay_r": 1.0,
+  "optimal_value": 405,
+  "items": [
+   [
+    "bo1",
+    9
+   ],
+   [
+    "tb2",
+    9
+   ]
+  ],
+  "y_nghia": "Không giảm dần thì dồn hết vào 2 món (4,5 phần ba chỉ bò + 9 gói mì)"
+ },
+ "ban_10_nguoi_ngan_sach_3600000": {
+  "budget": 3600000,
+  "optimal_value": 1091.4,
+  "y_nghia": "Thêm 600.000 đ chỉ tăng 1.089 → 1.091,4 vì sức ăn đã đầy"
+ }
+}

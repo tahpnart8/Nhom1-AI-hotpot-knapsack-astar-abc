@@ -1,0 +1,18 @@
+# One line ending for everyone. A hook or shell script with CRLF fails on Linux and on the CI runner,
+# so text files are LF in every working copy.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=lf
+*.sh  text eol=lf
+.githooks/* text eol=lf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.npy  binary
+*.docx binary
+*.xlsx binary

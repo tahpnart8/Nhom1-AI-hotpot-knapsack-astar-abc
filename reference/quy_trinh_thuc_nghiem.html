@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy trình thực nghiệm Chương 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Mực xanh than + xanh mòng két, nhấn hổ phách cho bước đang xem. Bố cục: một cột tài liệu; dải 9 bước có thể bấm; phòng chạy thử pilot ở giữa; bảng thiết kế và nguồn ở cuối. */
+  --bg:#F4F5F7; --card:#FFFFFF; --ink:#18212E; --muted:#5C6676; --line:#DCE0E6; --soft:#EBEEF2;
+  --teal:#0E7C7B; --teal-soft:#DDF0EF; --amber:#E0A126; --bad:#B4372B; --good:#2E7D4F;
+  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151C; --card:#18202A; --ink:#E6EAF0; --muted:#9AA4B3; --line:#2C3644; --soft:#202A36;
+  --teal:#3CC1BE; --teal-soft:#16343A; --amber:#F2B84B; --bad:#F07A6C; --good:#5CC48A; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#10151C; --card:#18202A; --ink:#E6EAF0; --muted:#9AA4B3; --line:#2C3644; --soft:#202A36;
+  --teal:#3CC1BE; --teal-soft:#16343A; --amber:#F2B84B; --bad:#F07A6C; --good:#5CC48A; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15.5px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:30px 0 10px}
+h1{font-size:30px;font-weight:800;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;max-width:74ch;color:var(--muted)}
+h2{font-size:22px;font-weight:800;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;font-weight:700;margin:16px 0 6px}
+section{padding:30px 0 6px}
+p{max-width:76ch}
+.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.basis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.basis .card b{display:block;margin-bottom:2px}
+.basis .card span{font-size:13.5px;color:var(--muted)}
+@media (max-width:820px){.basis{grid-template-columns:1fr}}
+/* dải các bước */
+.steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.step{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 8px 9px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:92px;display:flex;flex-direction:column;gap:3px}
+.step .no{font-size:12px;font-weight:700;color:var(--teal)}
+.step .t{font-size:13px;font-weight:700;line-height:1.3}
+.step .topic{font-size:11px;color:var(--muted);line-height:1.3;margin-top:auto}
+.step[aria-selected="true"]{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.step:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (max-width:920px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:820px){.detail{grid-template-columns:1fr}}
+.detail h3:first-child{margin-top:0}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0}
+ul.tight{margin:6px 0 0;padding-left:18px}
+ul.tight li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal);margin:0 4px 4px 0}
+.file{font-family:var(--mono);font-size:12.5px;background:var(--soft);padding:1px 6px;border-radius:5px}
+.src{font-size:12.5px;color:var(--muted);margin-top:10px}
+/* pilot */
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+select,input[type=number]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.pipe span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-weight:600}
+.pipe span.run{background:var(--amber);color:#2a1a00}
+.pipe span.done{background:var(--teal-soft);color:var(--teal)}
+.log{font-family:var(--mono);font-size:12px;background:var(--soft);border-radius:8px;padding:8px 10px;max-height:120px;overflow:auto;color:var(--muted);margin-top:8px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media (max-width:820px){.out{grid-template-columns:1fr}}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 7px;border-bottom:1px solid var(--soft);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right}
+.csv{font-family:var(--mono);font-size:11.5px}
+.csv td{padding:3px 6px}
+canvas{width:100%;display:block}
+.cap{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.note{border-left:3px solid var(--amber);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;max-width:80ch;font-size:14px}
+.verdict{font-size:14px;margin-top:8px}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px}
+a{color:var(--teal)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Quy trình thực nghiệm Chương 4</h1>
+  <p>Đồ án A* và ABC cho bài toán cái túi – “Chốt món lẩu nhóm”. Trang này cho thấy Chương 4 được làm theo trình tự nào, mỗi bước tạo ra file gì, đổ vào mục nào của mục lục, và cho chạy thử một vòng thực nghiệm thu nhỏ ngay trên trình duyệt.</p>
+  <div class="basis">
+    <div class="card"><b>Khung quy trình</b><span>8 chủ đề cốt lõi của benchmarking trong tối ưu: mục tiêu rõ ràng, bài toán xác định rõ, thuật toán phù hợp, chỉ số phù hợp, phân tích cẩn thận, thiết kế hiệu quả, trình bày dễ hiểu, bảo đảm tái lập (Bartz-Beielstein và cộng sự, 2020).</span></div>
+    <div class="card"><b>So sánh thống kê</b><span>Thuật toán bầy đàn có tính ngẫu nhiên nên so bằng kiểm định phi tham số (Wilcoxon, Mann–Whitney, Friedman) theo hướng dẫn của Derrac và cộng sự (2011).</span></div>
+    <div class="card"><b>Tinh thần thực nghiệm</b><span>Thực nghiệm để hiểu điểm mạnh, yếu của thuật toán chứ không chỉ để “đua” xem ai thắng (Johnson, 2002). Vì vậy Chương 4 trả lời câu hỏi “khi nào dùng thuật toán nào”.</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="quy-trinh">
+  <h2>9 bước, từ câu hỏi đến bảng kết quả</h2>
+  <p class="lead">Bấm vào từng bước để xem làm gì, đầu vào, đầu ra và mục lục tương ứng. Dòng nhỏ dưới mỗi ô là chủ đề tương ứng trong khung của Bartz-Beielstein và cộng sự.</p>
+  <div class="steps" id="steps" role="tablist" aria-label="Các bước thực nghiệm"></div>
+  <div class="card detail" id="detail" role="tabpanel"></div>
+</section>
+
+<section id="chay-thu">
+  <h2>Chạy thử một vòng thực nghiệm thu nhỏ (pilot)</h2>
+  <p class="lead">Bước 6 của quy trình yêu cầu chạy pilot trước khi chạy thật. Phần dưới làm đúng việc đó với quy mô nhỏ: sinh dữ liệu có seed, tính nghiệm tối ưu, chạy A*, ABC (nhiều seed) và thuật toán tham lam làm đối chứng, ghi mỗi lần chạy thành một dòng như <span class="file">results.csv</span>, rồi tổng hợp thành bảng, hình và kiểm định như sẽ đưa vào mục 4.2–4.4.</p>
+  <div class="card">
+    <div class="ctrl">
+      <label for="sizes">Số món n<select id="sizes"><option value="10,20,30">10, 20, 30</option><option value="10,20,30,40" selected>10, 20, 30, 40</option><option value="20,40,60">20, 40, 60</option></select></label>
+      <label for="ninst">Số bộ dữ liệu mỗi n<select id="ninst"><option>2</option><option selected>3</option><option>5</option></select></label>
+      <label for="nseed">Số seed ABC<select id="nseed"><option>3</option><option selected>5</option><option>10</option></select></label>
+      <label for="stype">Kiểu điểm<select id="stype"><option value="rand" selected>Ngẫu nhiên (dễ)</option><option value="strong">Tương quan mạnh với giá (khó)</option></select></label>
+      <label for="people">Số người<select id="people"><option>4</option><option selected>6</option><option>10</option></select></label>
+      <label for="tl">Giới hạn A* (giây)<select id="tl"><option value="1">1</option><option value="2" selected>2</option><option value="5">5</option></select></label>
+      <button class="pri" id="runBtn">Chạy pilot</button>
+      <button id="copyBtn" disabled>Copy results.csv</button>
+    </div>
+    <div class="pipe" id="pipe"><span data-k="gen">1. Sinh dữ liệu</span><span data-k="opt">2. Tính OPT</span><span data-k="run">3. Chạy A*, ABC, tham lam</span><span data-k="csv">4. Ghi results.csv</span><span data-k="agg">5. Tổng hợp bảng</span><span data-k="plot">6. Vẽ hình</span><span data-k="test">7. Kiểm định</span></div>
+    <div class="log" id="log" aria-live="polite">Chưa chạy. Bấm “Chạy pilot”.</div>
+    <div class="note">Đây là bản chạy thử bằng JavaScript trên trình duyệt để hiểu quy trình. Thực nghiệm thật chạy bằng Python trên một máy cố định, nghiệm tối ưu OPT lấy từ solver quy hoạch nguyên (PuLP); ở đây OPT tạm lấy từ A* chạy với giới hạn dài. Con số dưới đây không dùng để báo cáo.</div>
+
+    <h3>results.csv: mỗi lần chạy là một dòng</h3>
+    <div class="tbl" style="max-height:260px;overflow:auto"><table class="csv" id="csvTbl"><tr><td class="cap">Chưa có dữ liệu.</td></tr></table></div>
+    <p class="cap" id="csvInfo"></p>
+
+    <div class="out">
+      <div><h3>Bảng kiểu 4.2: A* theo số món</h3><div class="tbl"><table id="tA"></table></div></div>
+      <div><h3>Bảng kiểu 4.3: ABC theo số món</h3><div class="tbl"><table id="tB"></table></div></div>
+    </div>
+    <div class="out">
+      <div><h3>Hình kiểu 4.4.2: thời gian theo số món</h3><canvas id="cTime" style="aspect-ratio:1.7/1" aria-label="Thời gian theo số món"></canvas><p class="cap">Trục dọc thang log (mili giây), trung vị qua các bộ. Chỗ hai đường giao nhau là “điểm giao” cần tìm ở 4.4.2.</p></div>
+      <div><h3>Hình kiểu 4.3: gap của ABC theo số món</h3><canvas id="cGap" style="aspect-ratio:1.7/1" aria-label="Gap của ABC"></canvas><p class="cap">Mỗi cột là khoảng tốt nhất – tệ nhất qua mọi bộ và mọi seed, chấm là trung bình. Gap = 0 nghĩa là đạt tối ưu.</p></div>
+    </div>
+    <h3>Kiểm định kiểu 4.3: ABC có hơn thuật toán tham lam không?</h3>
+    <div class="verdict" id="verdict">Chưa chạy.</div>
+  </div>
+</section>
+
+<section id="thiet-ke">
+  <h2>Thiết kế thực nghiệm đầy đủ (bước 5)</h2>
+  <p class="lead">Mỗi kịch bản thay đổi một nhóm yếu tố, giữ các yếu tố khác cố định. Tổng số lần chạy được tính sẵn để ước lượng thời gian.</p>
+  <div class="card tbl"><table id="design"></table></div>
+  <p class="cap" id="designInfo"></p>
+</section>
+
+<section id="muc-luc">
+  <h2>Kết quả đổ vào đâu trong mục lục</h2>
+  <div class="card tbl"><table>
+    <tr><th>Mục</th><th>Lấy từ</th><th>Bảng / hình cần có</th></tr>
+    <tr><td>4.1.1</td><td>Bước 2</td><td>Bảng mô tả bộ dữ liệu D1–D4</td></tr>
+    <tr><td>4.1.2</td><td>Bước 3, 5</td><td>Bảng kịch bản KB1–KB6; bảng cấu hình máy và tham số</td></tr>
+    <tr><td>4.1.3</td><td>Bước 4, 7</td><td>Bảng định nghĩa chỉ số và phương pháp thống kê</td></tr>
+    <tr><td>4.2</td><td>Bước 7, 8 trên KB1–KB3</td><td>Bảng A* theo n và theo độ khó; hình thời gian, số nút (thang log)</td></tr>
+    <tr><td>4.3</td><td>Bước 7, 8 trên KB1–KB3</td><td>Bảng gap ABC; hình hộp gap; đường hội tụ; kiểm định với đối chứng</td></tr>
+    <tr><td>4.4.1–4.4.4</td><td>Ghép kết quả 4.2 và 4.3</td><td>Bảng chất lượng; hình thời gian có điểm giao; bảng bộ nhớ; bảng n lớn nhất A* giải xong</td></tr>
+    <tr><td>4.5</td><td>KB4–KB6</td><td>Bản đồ nhiệt SN × limit; bảng heuristic A*; hình theo hệ số r</td></tr>
+    <tr><td>4.6</td><td>Tổng hợp</td><td>Bảng ưu, nhược có dẫn chứng; khuyến nghị chế độ cho app Chương 5</td></tr>
+  </table></div>
+</section>
+
+<section id="nguon">
+  <h2>Nguồn</h2>
+  <ul class="tight">
+    <li>Bartz-Beielstein, T., Doerr, C., và cộng sự (2020). <a href="https://arxiv.org/abs/2007.03488">Benchmarking in Optimization: Best Practice and Open Issues</a>. arXiv:2007.03488.</li>
+    <li>Derrac, J., García, S., Molina, D., Herrera, F. (2011). <a href="https://sci2s.ugr.es/sites/default/files/files/TematicWebSites/sicidm/2011-Derrac-SWEVO.pdf">A practical tutorial on the use of nonparametric statistical tests as a methodology for comparing evolutionary and swarm intelligence algorithms</a>. Swarm and Evolutionary Computation 1(1), 3–18.</li>
+    <li>Johnson, D. S. (2002). <a href="https://paperswelove.org/papers/a-theoreticians-guide-to-the-experimental-analysis-2e6d91c5/">A Theoretician’s Guide to the Experimental Analysis of Algorithms</a>. DIMACS Implementation Challenges, AMS.</li>
+    <li>Pisinger, D. (2005). Where are the hard knapsack problems? Computers &amp; Operations Research 32 – cơ sở cho các kiểu dữ liệu dễ / khó.</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap">Trang hỗ trợ nhóm đồ án môn Trí tuệ nhân tạo. Thuật toán trong phần chạy thử dùng cùng mô hình với bản demo “Chốt món lẩu nhóm”.</footer>
+
+<script>
+// ===================== NỘI DUNG 9 BƯỚC =====================
+const STEPS = [
+ {t:'Đặt câu hỏi', topic:'Mục tiêu rõ ràng', toc:['4.1'],
+  what:'Viết ra các câu hỏi mà Chương 4 phải trả lời, trước khi chạy bất cứ thứ gì. Mỗi bảng, hình về sau phải trả lời một trong các câu này.',
+  input:'Mục lục chương 4, mô hình ở Chương 3', output:'Danh sách 4 câu hỏi (ghi vào đầu 4.1)',
+  bullets:['Q1. A* và ABC có cài đặt đúng không?','Q2. Mỗi thuật toán tốt, kém ở đâu về chất lượng, thời gian, tài nguyên?','Q3. Bài lớn dần, khó dần thì thuật toán nào chịu được; A* gãy ở đâu?','Q4. Tham số ảnh hưởng thế nào; nên dùng thuật toán nào khi nào?'],
+  check:'Mỗi câu hỏi đo được bằng một chỉ số cụ thể.', pit:'Câu hỏi chung chung kiểu “thuật toán nào tốt hơn” – không có câu trả lời nếu không nói tốt hơn theo nghĩa gì, trên dữ liệu nào.'},
+ {t:'Chuẩn bị bộ dữ liệu', topic:'Bài toán xác định rõ', toc:['4.1.1'],
+  what:'Viết bộ sinh dữ liệu có seed, tạo các nhóm D1 (nhỏ, kiểm chứng), D2 (quy mô), D3 (độ khó), D4 (kinh điển, tuỳ chọn), lưu từng bộ ra file. Tính sẵn nghiệm tối ưu OPT bằng solver quy hoạch nguyên để làm thước đo.',
+  input:'Cấu hình (số món, số người, kiểu điểm, độ chật), seed', output:'data/*.json, opt.csv',
+  bullets:['Kiểu điểm: ngẫu nhiên / tương quan yếu / tương quan mạnh với giá (khó nhất, theo Pisinger 2005).','Độ chật: tiền chật / sức ăn chật / cả hai chật.','Tên file đọc được: D2_n40_p10_rand_both_s3.json.'],
+  check:'Chạy lại generator với cùng seed ra đúng file cũ; mọi bộ D1–D3 có OPT.', pit:'Sinh dữ liệu ngẫu nhiên mỗi lần chạy mà không lưu seed – không ai tái lập được kết quả.'},
+ {t:'Chốt thuật toán và tham số', topic:'Thuật toán phù hợp', toc:['4.1.2'],
+  what:'Cố định phiên bản code A*, ABC (giao từ Chương 3) và một thuật toán tham lam làm đối chứng. Chốt tham số mặc định trước khi chạy: ABC SN = 20, limit = 40, MCN = 150; A* giới hạn 60 giây và trần số nút.',
+  input:'Code Chương 3, demo', output:'config.yaml (tham số), mã phiên bản code (commit)',
+  bullets:['Thống nhất giao diện hàm: astar(P, time_limit, node_limit), abc(P, SN, limit, MCN, seed), greedy(P).','Mỗi hàm trả về dict: nghiệm, giá trị, trạng thái, thời gian, chỉ số riêng.','Không chỉnh tham số dựa trên chính bộ dữ liệu dùng để báo cáo.'],
+  check:'Ba thuật toán chạy được trên một bộ D1 và trả về đúng định dạng.', pit:'Chỉnh tham số ABC liên tục trong lúc chạy thực nghiệm chính – kết quả thiên vị.'},
+ {t:'Chọn chỉ số đo', topic:'Chỉ số hiệu năng phù hợp', toc:['4.1.3'],
+  what:'Định nghĩa chính xác từng chỉ số và cách đo trong code.',
+  input:'Câu hỏi ở bước 1', output:'Bảng định nghĩa chỉ số (đưa vào 4.1.3)',
+  bullets:['Chất lượng: gap = (OPT − f) / OPT × 100; tỉ lệ đạt tối ưu.','Thời gian: time.perf_counter, báo trung vị.','Chi phí tìm kiếm: số nút mở rộng, OPEN lớn nhất (A*); số lần đánh giá (ABC).','Bộ nhớ đỉnh: tracemalloc. Tỉ lệ A* giải xong trong giới hạn.'],
+  check:'Mỗi câu hỏi Q1–Q4 có ít nhất một chỉ số.', pit:'So trực tiếp số nút A* với số lần đánh giá ABC – hai đại lượng khác bản chất.'},
+ {t:'Thiết kế kịch bản', topic:'Thiết kế hiệu quả', toc:['4.1.2'],
+  what:'Lập bảng kịch bản KB1–KB6: yếu tố thay đổi, mức của yếu tố, số bộ dữ liệu, số lần lặp (ABC 30 seed). Tính tổng số lần chạy để ước lượng thời gian (xem bảng phía dưới trang).',
+  input:'Bước 2–4', output:'Bảng kịch bản và tổng số lần chạy',
+  bullets:['Thay một nhóm yếu tố mỗi kịch bản, giữ phần còn lại cố định.','ABC: 30 lần chạy mỗi bộ với seed 1–30.','A* xác định: chạy 1 lần (hoặc 3 lần lấy trung vị thời gian).'],
+  check:'Biết trước sẽ chạy bao nhiêu lần và mất khoảng bao lâu.', pit:'Thiết kế quá lớn không chạy kịp, hoặc quá ít lần lặp khiến kết quả ABC không đáng tin.'},
+ {t:'Chạy pilot rồi chạy thật', topic:'Thiết kế hiệu quả · Tái lập', toc:['4.2','4.3'],
+  what:'Viết run_experiments.py lặp qua kịch bản × bộ dữ liệu × thuật toán × seed, ghi mỗi lần chạy một dòng vào results.csv (ghi nối tiếp để dừng giữa chừng vẫn chạy tiếp được). Chạy pilot nhỏ để kiểm tra toàn bộ đường đi, rồi mới chạy đầy đủ.',
+  input:'data/, config, code', output:'results.csv, log chạy',
+  bullets:['Kiểm tra lại mọi nghiệm bằng một hàm độc lập (không vượt tiền, không vượt sức ăn) trước khi ghi.','Chạy trên một máy cố định, không chạy chương trình nặng khác cùng lúc.','Phần “Chạy thử” bên dưới là đúng bước này ở quy mô nhỏ.'],
+  check:'Pilot cho ra file kết quả đủ cột, vẽ được một hình; ước lượng được tổng thời gian.', pit:'Bỏ qua pilot, chạy thẳng bản đầy đủ rồi phát hiện thiếu cột hoặc lỗi sau nhiều giờ.'},
+ {t:'Phân tích thống kê', topic:'Phân tích cẩn thận', toc:['4.2','4.3','4.4','4.5'],
+  what:'Đọc results.csv bằng pandas, nhóm theo cấu hình để tính trung bình, độ lệch chuẩn, trung vị; dùng kiểm định phi tham số để so sánh (Wilcoxon cho so cặp trên cùng bộ dữ liệu, Mann–Whitney cho hai nhóm độc lập, Friedman khi so nhiều cấu hình).',
+  input:'results.csv, opt.csv', output:'analysis.ipynb, các bảng số liệu',
+  bullets:['ABC: báo tốt nhất, trung bình, độ lệch chuẩn, tệ nhất của gap qua 30 lần.','Thời gian báo trung vị, không báo trung bình.','Mức ý nghĩa 0,05; ghi rõ tên kiểm định và p-value.'],
+  check:'Mọi bảng, hình sinh lại được từ notebook.', pit:'Chỉ báo lần chạy tốt nhất của ABC, hoặc kết luận “hơn” mà không có kiểm định.'},
+ {t:'Trình bày bảng và hình', topic:'Trình bày dễ hiểu', toc:['4.2','4.3','4.4','4.5','4.6'],
+  what:'Vẽ hình và lập bảng theo đúng danh sách ở mục lục; mỗi bảng, hình có 1–2 câu nhận xét “thấy gì” và “vì sao”.',
+  input:'Kết quả bước 7', output:'Hình PNG, bảng trong báo cáo',
+  bullets:['Thời gian theo n dùng thang log; đánh dấu điểm giao và điểm gãy của A*.','Gap ABC: hình hộp theo n; hội tụ: trung bình 30 lần kèm dải độ lệch.','Bảng 4.6 tổng hợp có dẫn chứng số liệu cụ thể.'],
+  check:'Đọc riêng bảng, hình vẫn hiểu (có đơn vị, chú thích, nguồn dữ liệu).', pit:'Hình đẹp nhưng không trả lời câu hỏi nào ở bước 1.'},
+ {t:'Đóng gói để tái lập', topic:'Bảo đảm tái lập', toc:['Phụ lục'],
+  what:'Đưa code, bộ sinh dữ liệu, seed, file kết quả, phiên bản thư viện và cấu hình máy vào phụ lục hoặc kho mã, để người khác chạy lại ra cùng kết quả.',
+  input:'Toàn bộ thư mục thực nghiệm', output:'README chạy lại, requirements.txt, phụ lục báo cáo',
+  bullets:['Một lệnh chạy lại toàn bộ: python run_experiments.py --scenario all.','Ghi phiên bản Python, numpy, pulp; CPU, RAM.','Lưu results.csv gốc, không chỉ lưu bảng đã tổng hợp.'],
+  check:'Một thành viên khác chạy lại pilot trên máy mình ra cùng nghiệm (thời gian có thể khác).', pit:'Đổi code sau khi đã chạy mà không chạy lại – số liệu trong báo cáo không khớp code nộp.'}
+];
+let cur=5;
+function renderSteps(){
+  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<button class="step" role="tab" id="st${i}" aria-selected="${i===cur}" aria-controls="detail" data-i="${i}"><span class="no">Bước ${i+1}</span><span class="t">${s.t}</span><span class="topic">${s.topic}</span></button>`).join('');
+  document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{ cur=+b.dataset.i; renderSteps(); });
+  const s=STEPS[cur];
+  document.getElementById('detail').innerHTML=`<div><h3>Bước ${cur+1}. ${s.t}</h3><p style="margin:0 0 8px">${s.what}</p><ul class="tight">${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></div>
+   <div><dl class="kv"><dt>Mục lục</dt><dd>${s.toc.map(t=>`<span class="tag">${t}</span>`).join('')}</dd><dt>Đầu vào</dt><dd>${s.input}</dd><dt>Đầu ra</dt><dd>${s.output}</dd><dt>Xong khi</dt><dd>${s.check}</dd><dt>Lỗi hay gặp</dt><dd>${s.pit}</dd></dl>
+   <p class="src">Chủ đề khung: ${s.topic} (Bartz-Beielstein và cộng sự, 2020).</p></div>`;
+}
+renderSteps();
+
+// ===================== MÔ HÌNH (giống bản demo) =====================
+const qty=(d,s)=>d.half?s/2:s, costOf=(d,s)=>d.half?Math.floor(s/2)*d.price+(s%2)*d.hp:s*d.price, gramOf=(d,s)=>qty(d,s)*d.g;
+function utility(q,r){ let u=0,k=0; while(q-k>=1){ u+=Math.pow(r,k); k++; } return u+(q-k)*Math.pow(r,k); }
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const CATP=[[120000,220000],[80000,130000],[90000,190000],[50000,80000],[35000,70000],[25000,45000],[60000,120000]];
+function generate(n,people,stype,seed){
+  const rng=mulberry32(seed*7919+n*31+people), dishes=[];
+  for(let i=0;i<n;i++){ const cat=i%7, [lo,hi]=CATP[cat]; const price=Math.round((lo+rng()*(hi-lo))/1000)*1000; const half=rng()<0.8;
+    dishes.push({price, g:Math.round((100+rng()*200)/10)*10, half, hp:half?Math.round(price*0.55/1000)*1000:0, V:0}); }
+  const app=[300,450,600]; let cap=0;
+  for(let p=0;p<people;p++){ cap+=app[Math.floor(rng()*3)]; const likes=6+Math.floor(rng()*5);
+    for(let k=0;k<likes;k++){ let j; if(stype==='strong'){ // ưu tiên món đắt
+        let best=-1,bv=-1; for(let t=0;t<3;t++){ const c=Math.floor(rng()*n); if(dishes[c].price>bv){bv=dishes[c].price;best=c;} } j=best; } else j=Math.floor(rng()*n);
+      dishes[j].V+=rng()<0.3?2:1; } }
+  if(stype==='strong') dishes.forEach(d=>{ if(d.V>0) d.V=Math.max(1,Math.round(d.price/40000)); });
+  const pot=people<=6?188000:356000, budget=people*300000;
+  return {n,people,stype,seed,dishes,capM:budget-pot,capG:cap,r:0.6};
+}
+function build(inst){
+  const ds=[]; for(const d of inst.dishes){ if(d.V<=0) continue; let S=0; while(gramOf(d,S+1)<=inst.capG && costOf(d,S+1)<=inst.capM) S++;
+    const c=[],g=[],v=[]; for(let s=0;s<=S;s++){ c.push(costOf(d,s)); g.push(gramOf(d,s)); v.push(d.V*10*utility(qty(d,s),inst.r)); }
+    ds.push({d,T:S,c,g,v,stepC:d.half?Math.min(d.hp,d.price-d.hp):d.price,stepG:d.half?d.g/2:d.g}); }
+  return {dishes:ds,capM:inst.capM,capG:inst.capG};
+}
+const valueOf=(P,lv)=>P.dishes.reduce((s,x,i)=>s+x.v[lv[i]||0],0);
+function feasible(P,lv){ let m=0,g=0; P.dishes.forEach((x,i)=>{ m+=x.c[lv[i]||0]; g+=x.g[lv[i]||0]; }); return m<=P.capM+1e-6 && g<=P.capG+1e-6; }
+
+// ===================== A* =====================
+function astar(P,opt={}){
+  const t0=performance.now(), D=P.dishes.length, limit=opt.nodeLimit??1.2e6, tl=opt.timeLimit??2000;
+  const eff=P.dishes.map(x=>x.T?x.v[1]/(x.c[1]/Math.max(P.capM,1)+x.g[1]/Math.max(P.capG,1)):0);
+  const ord=[...Array(D).keys()].sort((a,b)=>eff[b]-eff[a]); const pos=new Array(D); ord.forEach((di,k)=>pos[di]=k);
+  const inc=[]; P.dishes.forEach((x,di)=>{ for(let t=1;t<=x.T;t++) inc.push({k:pos[di],dv:x.v[t]-x.v[t-1],g:x.stepG,c:x.stepC}); });
+  const byG=inc.slice().sort((a,b)=>b.dv/b.g-a.dv/a.g), byC=inc.slice().sort((a,b)=>b.dv/b.c-a.dv/a.c), NI=inc.length;
+  const kG=Int32Array.from(byG,e=>e.k),vG=Float64Array.from(byG,e=>e.dv),wG=Float64Array.from(byG,e=>e.g),kC=Int32Array.from(byC,e=>e.k),vC=Float64Array.from(byC,e=>e.dv),wC=Float64Array.from(byC,e=>e.c);
+  function greedyB(K,V,W,k,cap){ let r=cap,s=0; for(let i=0;i<NI;i++){ if(K[i]<k) continue; const w=W[i]; if(w<=r){ r-=w; s+=V[i]; } else { s+=V[i]*r/w; break; } } return s; }
+  const bound=(k,rm,rg)=>Math.min(greedyB(kG,vG,wG,k,rg),greedyB(kC,vC,wC,k,rm));
+  const K=[],VAL=[],RM=[],RG=[],PAR=[],LV=[],F=[],heap=[];
+  const less=(a,b)=>F[a]<F[b]||(F[a]===F[b]&&K[a]<K[b]);
+  const push=id=>{ heap.push(id); let i=heap.length-1; while(i>0){ const p=(i-1)>>1; if(less(heap[p],heap[i])){ [heap[p],heap[i]]=[heap[i],heap[p]]; i=p; } else break; } };
+  const pop=()=>{ const top=heap[0],last=heap.pop(); if(heap.length){ heap[0]=last; let i=0; for(;;){ const l=2*i+1,r=l+1; let b=i; if(l<heap.length&&less(heap[b],heap[l])) b=l; if(r<heap.length&&less(heap[b],heap[r])) b=r; if(b===i) break; [heap[b],heap[i]]=[heap[i],heap[b]]; i=b; } } return top; };
+  const add=(k,val,rm,rg,par,lv,f)=>{ const id=K.length; K.push(k);VAL.push(val);RM.push(rm);RG.push(rg);PAR.push(par);LV.push(lv);F.push(f); return id; };
+  push(add(0,0,P.capM,P.capG,-1,0,bound(0,P.capM,P.capG)));
+  let expanded=0,maxOpen=1,status='timeout',goal=-1,U=F[0];
+  while(heap.length){
+    if(expanded>=limit||((expanded&255)===0&&performance.now()-t0>tl)){ U=F[heap[0]]; break; }
+    const id=pop(); if(K[id]===D){ status='optimal'; goal=id; U=VAL[id]; break; }
+    expanded++; const k=K[id], x=P.dishes[ord[k]];
+    for(let t=0;t<=x.T;t++){ const nm=RM[id]-x.c[t], ng=RG[id]-x.g[t]; if(nm<-1e-9||ng<-1e-9) break; const nv=VAL[id]+x.v[t]; push(add(k+1,nv,nm,ng,id,t,nv+bound(k+1,nm,ng))); }
+    if(heap.length>maxOpen) maxOpen=heap.length;
+  }
+  const lv=new Array(D).fill(0); if(goal>=0){ let id=goal; while(PAR[id]>=0){ lv[ord[K[id]-1]]=LV[id]; id=PAR[id]; } }
+  return {lv, value:goal>=0?VAL[goal]:null, status, time_ms:performance.now()-t0, nodes_expanded:expanded, nodes_generated:K.length, open_max:maxOpen, upper_bound:U};
+}
+// ===================== Sửa nghiệm dùng chung (ABC và tham lam) =====================
+function makeRepair(P){ const X=P.dishes,D=X.length,cm=Math.max(P.capM,1),cg=Math.max(P.capG,1); const ratio=(dv,dc,dg)=>dv/(dc/cm+dg/cg+1e-12);
+  return function(s){ let um=0,ug=0; for(let i=0;i<D;i++){ um+=X[i].c[s[i]]; ug+=X[i].g[s[i]]; }
+    while(um>P.capM+1e-9||ug>P.capG+1e-9){ let bi=-1,br=Infinity; for(let i=0;i<D;i++){ const t=s[i]; if(t<=0) continue; const r=ratio(X[i].v[t]-X[i].v[t-1],X[i].c[t]-X[i].c[t-1],X[i].g[t]-X[i].g[t-1]); if(r<br){br=r;bi=i;} } if(bi<0) break; const t=s[bi]; um-=X[bi].c[t]-X[bi].c[t-1]; ug-=X[bi].g[t]-X[bi].g[t-1]; s[bi]=t-1; }
+    for(;;){ let bi=-1,br=-Infinity; for(let i=0;i<D;i++){ const t=s[i]; if(t>=X[i].T) continue; const dc=X[i].c[t+1]-X[i].c[t],dg=X[i].g[t+1]-X[i].g[t]; if(um+dc>P.capM+1e-9||ug+dg>P.capG+1e-9) continue; const r=ratio(X[i].v[t+1]-X[i].v[t],dc,dg); if(r>br){br=r;bi=i;} } if(bi<0) break; const t=s[bi]; um+=X[bi].c[t+1]-X[bi].c[t]; ug+=X[bi].g[t+1]-X[bi].g[t]; s[bi]=t+1; }
+    return s; }; }
+function greedy(P){ const t0=performance.now(); const lv=makeRepair(P)(new Array(P.dishes.length).fill(0)); return {lv,value:valueOf(P,lv),status:'feasible',time_ms:performance.now()-t0}; }
+// ===================== ABC =====================
+function abc(P,opt={}){
+  const t0=performance.now(), X=P.dishes, D=X.length, SN=opt.SN??20, LIM=opt.limit??40, MCN=opt.MCN??150, rng=mulberry32(opt.seed??1), repair=makeRepair(P);
+  let evals=0,scouts=0; const val=s=>{ evals++; let v=0; for(let i=0;i<D;i++) v+=X[i].v[s[i]]; return v; };
+  if(!D) return {lv:[],value:0,status:'feasible',time_ms:0,evals:0,scouts:0};
+  const rand=()=>repair(X.map(x=>Math.floor(rng()*rng()*(x.T+1))));
+  const S=[],Fv=[],Tr=[]; for(let i=0;i<SN;i++){ S.push(rand()); Fv.push(val(S[i])); Tr.push(0); }
+  let bi=Fv.indexOf(Math.max(...Fv)), best=S[bi].slice(), bestV=Fv[bi];
+  const step=i=>{ let k=Math.floor(rng()*(SN-1)); if(k>=i) k++; const j=Math.floor(rng()*D), phi=rng()*2-1; const y=S[i].slice(); let nv=Math.round(y[j]+phi*(y[j]-S[k][j])); if(nv===y[j]) nv+=rng()<0.5?1:-1; y[j]=Math.min(X[j].T,Math.max(0,nv)); repair(y); const fy=val(y); if(fy>Fv[i]+1e-9){ S[i]=y; Fv[i]=fy; Tr[i]=0; } else Tr[i]++; };
+  for(let cyc=0;cyc<MCN;cyc++){ for(let i=0;i<SN;i++) step(i); const mx=Math.max(...Fv,1e-12), p=Fv.map(f=>0.1+0.9*f/mx); let i=0,t=0; while(t<SN){ if(rng()<p[i]){ t++; step(i); } i=(i+1)%SN; }
+    for(let q=0;q<SN;q++) if(Fv[q]>bestV){ bestV=Fv[q]; best=S[q].slice(); } let s=0; for(let q=1;q<SN;q++) if(Tr[q]>Tr[s]) s=q; if(Tr[s]>LIM){ S[s]=rand(); Fv[s]=val(S[s]); Tr[s]=0; scouts++; } }
+  return {lv:best,value:bestV,status:'feasible',time_ms:performance.now()-t0,evals,scouts};
+}
+
+// ===================== PILOT =====================
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const median=a=>{ const b=a.slice().sort((x,y)=>x-y); const m=b.length>>1; return b.length?(b.length%2?b[m]:(b[m-1]+b[m])/2):NaN; };
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length, sd=a=>{ const m=mean(a); return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/Math.max(1,a.length-1)); };
+let ROWS=[];
+function setPipe(k,state){ const el=document.querySelector(`#pipe [data-k="${k}"]`); el.className=state; }
+function log(t){ const el=$('log'); el.innerHTML=`<div>${t}</div>`+el.innerHTML; }
+const COLS=['scenario','dataset','instance_id','n','people','score_type','r','algorithm','params','run_seed','value','opt','gap_pct','status','time_ms','nodes_expanded','open_max','upper_bound','evals','scouts'];
+$('runBtn').onclick=async()=>{
+  $('runBtn').disabled=true; $('copyBtn').disabled=true; ROWS=[]; $('log').innerHTML='';
+  document.querySelectorAll('#pipe span').forEach(s=>s.className='');
+  const sizes=$('sizes').value.split(',').map(Number), ni=+$('ninst').value, ns=+$('nseed').value, st=$('stype').value, people=+$('people').value, tl=+$('tl').value*1000;
+  setPipe('gen','run'); const insts=[]; for(const n of sizes) for(let s=1;s<=ni;s++){ const inst=generate(n,people,st,s); inst.id=`D2_n${n}_p${people}_${st}_s${s}`; insts.push(inst); }
+  log(`Sinh ${insts.length} bộ dữ liệu (seed 1–${ni} cho mỗi n).`); await sleep(30); setPipe('gen','done');
+  setPipe('opt','run'); for(const inst of insts){ inst.P=build(inst); const o=astar(inst.P,{timeLimit:Math.max(4000,tl*3)}); inst.opt=o.status==='optimal'?o.value:null; }
+  log(`Tính OPT: ${insts.filter(i=>i.opt!=null).length}/${insts.length} bộ có nghiệm tối ưu.`); await sleep(30); setPipe('opt','done');
+  setPipe('run','run'); setPipe('csv','run');
+  let done=0; const total=insts.length*(2+ns);
+  for(const inst of insts){
+    const base={scenario:'KB2',dataset:'D2',instance_id:inst.id,n:inst.n,people:inst.people,score_type:inst.stype,r:inst.r};
+    const push=(alg,params,seed,res)=>{ if(res.value!=null && !feasible(inst.P,res.lv)) res.status='INFEASIBLE';
+      const gap=inst.opt!=null&&res.value!=null?(inst.opt-res.value)/inst.opt*100:null;
+      ROWS.push({...base,algorithm:alg,params,run_seed:seed??'',value:res.value!=null?+res.value.toFixed(3):'',opt:inst.opt!=null?+inst.opt.toFixed(3):'',gap_pct:gap!=null?+Math.max(0,gap).toFixed(4):'',status:res.status,time_ms:+res.time_ms.toFixed(2),
+        nodes_expanded:res.nodes_expanded??'',open_max:res.open_max??'',upper_bound:res.upper_bound!=null?+res.upper_bound.toFixed(3):'',evals:res.evals??'',scouts:res.scouts??''}); done++; };
+    push('astar',`time_limit=${tl/1000}s`,null,astar(inst.P,{timeLimit:tl}));
+    push('greedy','-',null,greedy(inst.P));
+    for(let s=1;s<=ns;s++) push('abc','SN=20;limit=40;MCN=150',s,abc(inst.P,{seed:s}));
+    log(`${inst.id}: xong (${done}/${total} lần chạy).`); renderCSV(); await sleep(0);
+  }
+  setPipe('run','done'); setPipe('csv','done');
+  setPipe('agg','run'); renderAgg(sizes); setPipe('agg','done');
+  setPipe('plot','run'); renderPlots(sizes); setPipe('plot','done');
+  setPipe('test','run'); renderTest(insts); setPipe('test','done');
+  log('Hoàn tất pilot.'); $('runBtn').disabled=false; $('copyBtn').disabled=false;
+};
+function renderCSV(){
+  const head=`<tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  $('csvTbl').innerHTML=head+ROWS.slice(-40).map(r=>`<tr>${COLS.map(c=>`<td>${r[c]}</td>`).join('')}</tr>`).join('');
+  $('csvInfo').textContent=`${ROWS.length} dòng (hiển thị tối đa 40 dòng cuối). Mỗi dòng là một lần chạy: thuật toán nào, trên bộ nào, seed nào, ra kết quả gì.`;
+}
+$('copyBtn').onclick=async()=>{ const text=[COLS.join(',')].concat(ROWS.map(r=>COLS.map(c=>r[c]).join(','))).join('\n'); try{ await navigator.clipboard.writeText(text); $('copyBtn').textContent='Đã copy'; }catch(e){ $('copyBtn').textContent='Trình duyệt chặn copy'; } setTimeout(()=>$('copyBtn').textContent='Copy results.csv',1800); };
+function renderAgg(sizes){
+  let h='<tr><th class="r">n</th><th class="r">Giải xong</th><th class="r">Thời gian (ms, trung vị)</th><th class="r">Nút mở rộng (trung vị)</th><th class="r">OPEN lớn nhất</th></tr>';
+  for(const n of sizes){ const R=ROWS.filter(r=>r.algorithm==='astar'&&r.n===n); const ok=R.filter(r=>r.status==='optimal');
+    h+=`<tr><td class="r">${n}</td><td class="r">${ok.length}/${R.length}</td><td class="r">${fmt(median(R.map(r=>r.time_ms)),1)}</td><td class="r">${fmt(median(R.map(r=>+r.nodes_expanded)))}</td><td class="r">${fmt(Math.max(...R.map(r=>+r.open_max)))}</td></tr>`; }
+  $('tA').innerHTML=h;
+  h='<tr><th class="r">n</th><th class="r">Gap tốt nhất %</th><th class="r">TB %</th><th class="r">ĐLC</th><th class="r">Tệ nhất %</th><th class="r">Đạt tối ưu</th><th class="r">ms (trung vị)</th></tr>';
+  for(const n of sizes){ const R=ROWS.filter(r=>r.algorithm==='abc'&&r.n===n&&r.gap_pct!==''); const g=R.map(r=>+r.gap_pct);
+    h+=`<tr><td class="r">${n}</td><td class="r">${fmt(Math.min(...g),3)}</td><td class="r">${fmt(mean(g),3)}</td><td class="r">${fmt(sd(g),3)}</td><td class="r">${fmt(Math.max(...g),3)}</td><td class="r">${g.filter(x=>x<1e-4).length}/${g.length}</td><td class="r">${fmt(median(R.map(r=>r.time_ms)),1)}</td></tr>`; }
+  $('tB').innerHTML=h;
+}
+function setup(cv){ const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); const ctx=cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,r.width,r.height); return {ctx,w:r.width,h:r.height}; }
+let lastSizes=null;
+function renderPlots(sizes){
+  lastSizes=sizes; if(!ROWS.length) return;
+  // thời gian (log)
+  { const {ctx,w,h}=setup($('cTime')); const L=52,R=34,T=14,B=30; const series=[['astar','A*',css('--ink')],['abc','ABC (1 lần chạy)',css('--teal')],['greedy','Tham lam',css('--amber')]];
+    const pts=series.map(([a])=>sizes.map(n=>median(ROWS.filter(r=>r.algorithm===a&&r.n===n).map(r=>Math.max(0.01,r.time_ms)))));
+    const all=pts.flat(); let lo=Math.floor(Math.log10(Math.min(...all))), hi=Math.ceil(Math.log10(Math.max(...all))); if(hi===lo) hi++;
+    const X=i=>L+(sizes.length===1?0.5:i/(sizes.length-1))*(w-L-R), Y=v=>T+(1-(Math.log10(v)-lo)/(hi-lo))*(h-T-B);
+    ctx.font='11px '+css('--font'); ctx.strokeStyle=css('--line'); ctx.fillStyle=css('--muted');
+    for(let e=lo;e<=hi;e++){ ctx.beginPath(); ctx.moveTo(L,Y(10**e)); ctx.lineTo(w-R,Y(10**e)); ctx.stroke(); ctx.textAlign='right'; ctx.fillText(fmt(10**e,e<0?Math.min(2,-e):0),L-6,Y(10**e)+4); }
+    sizes.forEach((n,i)=>{ ctx.textAlign='center'; ctx.fillText('n = '+n,X(i),h-10); });
+    series.forEach(([a,lab,col],si)=>{ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2; ctx.beginPath(); pts[si].forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v))); ctx.stroke(); pts[si].forEach((v,i)=>{ ctx.beginPath(); ctx.arc(X(i),Y(v),3.5,0,7); ctx.fill(); });
+      ctx.textAlign='left'; ctx.font='600 11.5px '+css('--font'); const lv=pts[si][pts[si].length-1]; ctx.fillText(lab, Math.min(X(sizes.length-1)-70,w-R-90), Y(lv)-8); ctx.font='11px '+css('--font'); }); }
+  // gap ABC
+  { const {ctx,w,h}=setup($('cGap')); const L=52,R=14,T=14,B=30; const st=sizes.map(n=>{ const g=ROWS.filter(r=>r.algorithm==='abc'&&r.n===n&&r.gap_pct!=='').map(r=>+r.gap_pct); return {mn:Math.min(...g),mx:Math.max(...g),m:mean(g)}; });
+    const hi=Math.max(0.5,...st.map(s=>s.mx))*1.15; const X=i=>L+(i+0.5)/sizes.length*(w-L-R), Y=v=>T+(1-v/hi)*(h-T-B);
+    ctx.font='11px '+css('--font'); ctx.strokeStyle=css('--line'); ctx.fillStyle=css('--muted');
+    [0,hi/2,hi].forEach(t=>{ ctx.beginPath(); ctx.moveTo(L,Y(t)); ctx.lineTo(w-R,Y(t)); ctx.stroke(); ctx.textAlign='right'; ctx.fillText(fmt(t,2)+'%',L-6,Y(t)+4); });
+    st.forEach((s,i)=>{ ctx.strokeStyle=css('--teal'); ctx.lineWidth=8; ctx.lineCap='round'; ctx.globalAlpha=.35; ctx.beginPath(); ctx.moveTo(X(i),Y(s.mn)); ctx.lineTo(X(i),Y(s.mx)+0.01); ctx.stroke(); ctx.globalAlpha=1; ctx.lineCap='butt';
+      ctx.beginPath(); ctx.arc(X(i),Y(s.m),4.5,0,7); ctx.fillStyle=css('--teal'); ctx.fill(); ctx.fillStyle=css('--muted'); ctx.textAlign='center'; ctx.fillText('n = '+sizes[i],X(i),h-10); }); }
+}
+// Wilcoxon có dấu (xấp xỉ chuẩn) – so ABC (trung bình các seed) với tham lam trên cùng bộ dữ liệu
+function erf(x){ const s=Math.sign(x); x=Math.abs(x); const t=1/(1+0.3275911*x); const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y; }
+function renderTest(insts){
+  const diffs=[]; for(const inst of insts){ const a=ROWS.filter(r=>r.instance_id===inst.id&&r.algorithm==='abc').map(r=>+r.value); const g=ROWS.find(r=>r.instance_id===inst.id&&r.algorithm==='greedy'); diffs.push(mean(a)-(+g.value)); }
+  const d=diffs.filter(x=>Math.abs(x)>1e-9); const n=d.length;
+  if(n<5){ $('verdict').innerHTML=`Chỉ có ${n} bộ dữ liệu cho kết quả khác nhau giữa ABC và tham lam – quá ít để kiểm định. Tăng số bộ dữ liệu mỗi n.`; return; }
+  const abs=d.map((x,i)=>({a:Math.abs(x),s:Math.sign(x)})).sort((p,q)=>p.a-q.a); let i=0; while(i<n){ let j=i; while(j+1<n&&Math.abs(abs[j+1].a-abs[i].a)<1e-9) j++; const rk=(i+j)/2+1; for(let k=i;k<=j;k++) abs[k].r=rk; i=j+1; }
+  const Wp=abs.filter(x=>x.s>0).reduce((s,x)=>s+x.r,0), mu=n*(n+1)/4, sg=Math.sqrt(n*(n+1)*(2*n+1)/24), z=(Wp-mu)/sg, p=2*(1-0.5*(1+erf(Math.abs(z)/Math.SQRT2)));
+  const better=diffs.filter(x=>x>1e-9).length, worse=diffs.filter(x=>x<-1e-9).length;
+  $('verdict').innerHTML=`Trên ${insts.length} bộ dữ liệu: ABC tốt hơn tham lam ở <b>${better}</b> bộ, kém hơn ở <b>${worse}</b> bộ, bằng nhau ở ${insts.length-better-worse} bộ. Kiểm định Wilcoxon có dấu (xấp xỉ chuẩn, ${n} cặp khác 0): W⁺ = ${fmt(Wp,1)}, z = ${fmt(z,2)}, p ≈ ${p<0.0001?'< 0,0001':fmt(p,4)}. `+
+    (p<0.05?`<span class="${Wp>mu?'ok':'no'}">Khác biệt có ý nghĩa ở mức 0,05${Wp>mu?' – ABC tốt hơn':' – tham lam tốt hơn'}.</span>`:'<span class="no">Chưa đủ bằng chứng khác biệt ở mức 0,05.</span>')+
+    ` Trong báo cáo thật, kiểm định chạy bằng scipy.stats.wilcoxon trên toàn bộ D2, D3.`;
+}
+
+// ===================== THIẾT KẾ ĐẦY ĐỦ =====================
+const DESIGN=[
+ ['KB1','Kiểm chứng tính đúng','D1: 10–20 món, 3–5 người','—',30,['A*','ABC × 30','tham lam'],'4.2, 4.3'],
+ ['KB2','Quy mô','D2: n = 20, 40, 60, 80, 120; bàn 4, 10, 20 người','n × số người (15 cấu hình)',150,['A*','ABC × 30','tham lam'],'4.2–4.4'],
+ ['KB3','Độ khó','D3: n = 40, bàn 10 người','3 kiểu điểm × 3 độ chật (9 cấu hình)',90,['A*','ABC × 30','tham lam'],'4.2–4.4'],
+ ['KB4','Tham số ABC','Tập con 20 bộ','SN 3 mức × limit 5 mức (15 cấu hình)',20,['ABC × 30 mỗi cấu hình'],'4.5'],
+ ['KB5','Heuristic A*','D2, n ≤ 60','3 kiểu cận',60,['A* × 3 kiểu cận'],'4.5'],
+ ['KB6','Hệ số r','D3','r = 0,5 / 0,6 / 0,7 / 0,8',90,['A*','ABC × 30'],'4.5']];
+function runsOf(row){ const [k,,,,inst]=row; if(k==='KB4') return inst*15*30; if(k==='KB5') return inst*3; if(k==='KB6') return inst*4*(1+30); return inst*(1+30+1); }
+(function(){ let h='<tr><th>Mã</th><th>Câu hỏi</th><th>Dữ liệu</th><th>Yếu tố thay đổi</th><th class="r">Số bộ</th><th>Thuật toán</th><th class="r">Số lần chạy</th><th>Mục</th></tr>', tot=0;
+  DESIGN.forEach(r=>{ const n=runsOf(r); tot+=n; h+=`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="white-space:normal">${r[2]}</td><td style="white-space:normal">${r[3]}</td><td class="r">${r[4]}</td><td style="white-space:normal">${r[5].join(', ')}</td><td class="r">${fmt(n)}</td><td>${r[6]}</td></tr>`; });
+  h+=`<tr><td colspan="6"><b>Tổng</b></td><td class="r"><b>${fmt(tot)}</b></td><td></td></tr>`; $('design').innerHTML=h;
+  $('designInfo').textContent=`Khoảng ${fmt(tot)} lần chạy. Phần lớn là ABC (vài giây mỗi lần bằng Python); A* có giới hạn 60 giây mỗi bộ. Có thể chạy qua đêm; nếu quá lâu, giảm ABC còn 20 seed ở KB4–KB6 và ghi rõ trong báo cáo.`; })();
+let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>lastSizes&&renderPlots(lastSizes),150); });
+</script>
+</body>
+</html>

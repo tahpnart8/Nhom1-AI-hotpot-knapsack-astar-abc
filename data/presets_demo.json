@@ -1,0 +1,236 @@
+{
+  "appetite_g": {
+    "it": 300,
+    "vua": 450,
+    "nhieu": 600
+  },
+  "decay_r": 0.6,
+  "half_price_ratio": 0.55,
+  "presets": {
+    "ban_4_nguoi": {
+      "budget": 1200000,
+      "pot_size": 2,
+      "broths": [
+        "mala",
+        "cachua"
+      ],
+      "members": [
+        {
+          "name": "An",
+          "appetite": "vua"
+        },
+        {
+          "name": "Bình",
+          "appetite": "nhieu"
+        },
+        {
+          "name": "Chi",
+          "appetite": "it"
+        },
+        {
+          "name": "Dũng",
+          "appetite": "vua"
+        }
+      ],
+      "votes": {
+        "An": {
+          "bo1": 2,
+          "bo2": 1,
+          "hs2": 2,
+          "vd1": 2,
+          "rn4": 1,
+          "tb1": 2,
+          "rn1": 1,
+          "vd2": 1
+        },
+        "Bình": {
+          "bo1": 2,
+          "bo2": 2,
+          "bo4": 1,
+          "he1": 1,
+          "he3": 1,
+          "hs1": 2,
+          "hs3": 1,
+          "ml1": 2,
+          "ml4": 1,
+          "tb1": 1,
+          "tb4": 1
+        },
+        "Chi": {
+          "rn1": 2,
+          "rn4": 2,
+          "rn5": 1,
+          "vd4": 2,
+          "vd5": 1,
+          "rn2": 1,
+          "hs2": 1,
+          "vd3": 2,
+          "rn8": 1
+        },
+        "Dũng": {
+          "bo1": 1,
+          "he1": 2,
+          "he2": 1,
+          "bo3": 1,
+          "hs4": 1,
+          "hs5": 2,
+          "hs6": 1,
+          "tb2": 2,
+          "ml3": 1,
+          "rn6": 1,
+          "vd1": 1
+        }
+      }
+    },
+    "ban_10_nguoi": {
+      "budget": 3000000,
+      "pot_size": 4,
+      "broths": [
+        "mala",
+        "cachua",
+        "nam",
+        "xuong"
+      ],
+      "members": [
+        {
+          "name": "An",
+          "appetite": "vua"
+        },
+        {
+          "name": "Bình",
+          "appetite": "nhieu"
+        },
+        {
+          "name": "Chi",
+          "appetite": "it"
+        },
+        {
+          "name": "Dũng",
+          "appetite": "vua"
+        },
+        {
+          "name": "Giang",
+          "appetite": "vua"
+        },
+        {
+          "name": "Hà",
+          "appetite": "it"
+        },
+        {
+          "name": "Khoa",
+          "appetite": "nhieu"
+        },
+        {
+          "name": "Linh",
+          "appetite": "vua"
+        },
+        {
+          "name": "Minh",
+          "appetite": "nhieu"
+        },
+        {
+          "name": "Nam",
+          "appetite": "vua"
+        }
+      ],
+      "votes": {
+        "An": {
+          "bo1": 2,
+          "hs2": 2,
+          "vd1": 2,
+          "rn4": 1,
+          "tb1": 2,
+          "rn1": 1,
+          "vd2": 1
+        },
+        "Bình": {
+          "bo1": 2,
+          "bo2": 2,
+          "bo4": 1,
+          "he3": 1,
+          "hs1": 2,
+          "ml1": 2,
+          "ml4": 1,
+          "tb4": 1
+        },
+        "Chi": {
+          "rn1": 2,
+          "rn4": 2,
+          "rn5": 1,
+          "vd4": 2,
+          "vd5": 1,
+          "vd3": 2,
+          "rn8": 1,
+          "hs2": 1
+        },
+        "Dũng": {
+          "he1": 2,
+          "he2": 1,
+          "bo3": 1,
+          "hs5": 2,
+          "hs6": 1,
+          "tb2": 2,
+          "ml3": 1,
+          "rn6": 1,
+          "vd1": 1
+        },
+        "Giang": {
+          "bo1": 1,
+          "hs2": 2,
+          "hs3": 2,
+          "vd1": 2,
+          "vd3": 1,
+          "rn4": 1,
+          "tb3": 1
+        },
+        "Hà": {
+          "rn1": 1,
+          "rn2": 2,
+          "rn7": 1,
+          "vd4": 1,
+          "vd1": 2,
+          "tb1": 1,
+          "hs4": 1
+        },
+        "Khoa": {
+          "bo1": 2,
+          "bo2": 1,
+          "he1": 2,
+          "he3": 2,
+          "ml2": 1,
+          "ml1": 1,
+          "tb2": 1,
+          "bo4": 1
+        },
+        "Linh": {
+          "hs1": 1,
+          "hs2": 2,
+          "hs6": 2,
+          "rn4": 2,
+          "rn5": 2,
+          "vd5": 1,
+          "tb3": 2
+        },
+        "Minh": {
+          "bo1": 2,
+          "bo3": 2,
+          "he2": 1,
+          "vd2": 2,
+          "tb2": 2,
+          "tb1": 1,
+          "rn6": 2
+        },
+        "Nam": {
+          "bo1": 1,
+          "he1": 1,
+          "hs5": 1,
+          "hs3": 1,
+          "ml3": 2,
+          "ml4": 2,
+          "vd1": 1,
+          "rn3": 2
+        }
+      }
+    }
+  }
+}

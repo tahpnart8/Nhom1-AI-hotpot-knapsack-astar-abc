@@ -1,0 +1,35 @@
+id,ten,nhom,gia_phan,gam_phan,co_nua_phan,gia_nua_phan
+bo1,Ba chỉ bò Mỹ,Bò,169000,200,1,93000
+bo2,Bò cuộn cao cấp,Bò,219000,180,1,120000
+bo3,Bò viên,Bò,89000,200,1,49000
+bo4,Gân bò,Bò,99000,180,1,54000
+he1,Ba chỉ heo,Heo,119000,200,1,65000
+he2,Heo viên,Heo,79000,200,1,43000
+he3,Sườn non,Heo,129000,250,1,71000
+hs1,Tôm sú,Hải sản,189000,200,1,104000
+hs2,Tôm thẻ băm,Hải sản,159000,180,1,87000
+hs3,Mực ống,Hải sản,139000,200,1,76000
+hs4,Cá basa phi lê,Hải sản,99000,250,1,54000
+hs5,Nghêu,Hải sản,89000,300,1,49000
+hs6,Bạch tuộc mini,Hải sản,149000,200,1,82000
+vd1,Đậu hũ phô mai,Viên & đậu hũ,79000,150,1,43000
+vd2,Cá viên,Viên & đậu hũ,69000,180,1,38000
+vd3,Há cảo,Viên & đậu hũ,79000,160,1,43000
+vd4,Đậu hũ non,Viên & đậu hũ,49000,250,1,27000
+vd5,Đậu hũ ky,Viên & đậu hũ,59000,150,1,32000
+rn1,Rau tổng hợp,Rau & nấm,69000,300,1,38000
+rn2,Cải thảo,Rau & nấm,39000,300,1,21000
+rn3,Tần ô,Rau & nấm,45000,250,1,25000
+rn4,Nấm kim châm,Rau & nấm,49000,200,1,27000
+rn5,Nấm đùi gà,Rau & nấm,59000,200,1,32000
+rn6,Bắp Mỹ,Rau & nấm,39000,250,0,0
+rn7,Bí đao,Rau & nấm,35000,300,1,19000
+rn8,Khoai môn,Rau & nấm,45000,250,1,25000
+tb1,Mì kéo tay,Tinh bột,39000,200,0,0
+tb2,Mì gói,Tinh bột,25000,100,0,0
+tb3,Miến khoai lang,Tinh bột,39000,200,1,21000
+tb4,Bánh gạo,Tinh bột,45000,200,1,25000
+ml1,Lòng vịt,Món lạ,99000,150,1,54000
+ml2,Óc heo,Món lạ,89000,120,1,49000
+ml3,Huyết vịt,Món lạ,59000,250,1,32000
+ml4,Sách bò,Món lạ,119000,180,1,65000

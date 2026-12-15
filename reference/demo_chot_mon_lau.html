@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chốt món lẩu nhóm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ớt đỏ + vàng nước dùng trên nền xám lạnh. Bố cục: thiết lập ở trên, menu bình chọn bên trái, kết quả dính bên phải, phần thuật toán ở dưới. */
+  --bg:#F3F3F5; --card:#FFFFFF; --ink:#1D1A22; --muted:#625C6B; --line:#DEDCE3; --soft:#ECEAF0;
+  --chili:#C8243A; --chili-soft:#F9E1E4; --broth:#E8A33D; --good:#2D7D52;
+  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141218; --card:#1E1B24; --ink:#EEEAF2; --muted:#A49DAE; --line:#332F3B; --soft:#28242F;
+  --chili:#FF5A6E; --chili-soft:#3A1F26; --broth:#F2B65C; --good:#5FC58C; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#141218; --card:#1E1B24; --ink:#EEEAF2; --muted:#A49DAE; --line:#332F3B; --soft:#28242F;
+  --chili:#FF5A6E; --chili-soft:#3A1F26; --broth:#F2B65C; --good:#5FC58C; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{padding:26px 0 14px}
+h1{font-size:28px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:78ch}
+.note-demo{display:inline-block;margin-top:8px;font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+h2{font-size:17px;font-weight:700;margin:0 0 10px}
+h3{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.setup{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;margin-top:14px;align-items:start}
+.sticky{position:sticky;top:12px}
+@media (max-width:920px){.setup,.main{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media (max-width:480px){.votes{max-width:70px}.heart{min-width:76px;padding:5px 6px}}
+label{font-size:13px;color:var(--muted)}
+input[type=number],input[type=text],select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--broth);outline-offset:2px}
+button.sm{font-size:12.5px;padding:3px 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.members{max-height:310px;overflow:auto;padding-right:4px}
+.member{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:4px 0}
+.member input{width:100%}
+.x{border:none;background:none;color:var(--muted);padding:2px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border-radius:999px;padding:3px 11px}
+.av{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:10.5px;font-weight:700;color:#fff;margin-right:2px;flex:none}
+.menu-cat{margin-top:12px}
+.menu-cat h4{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:700}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--soft)}
+.dish .nm{font-weight:600}
+.dish .meta{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heart{min-width:90px;text-align:center}
+.heart.l1{background:var(--chili-soft);border-color:var(--chili);color:var(--chili)}
+.heart.l2{background:var(--chili);border-color:var(--chili);color:#fff}
+.votes{display:flex;flex-wrap:wrap;gap:1px;max-width:130px;justify-content:flex-end}
+.votes .av{width:17px;height:17px;font-size:9.5px}
+.banned .nm{text-decoration:line-through;color:var(--muted)}
+.bars{display:grid;gap:10px;margin:8px 0 12px}
+.bar .top{display:flex;justify-content:space-between;font-size:13px;gap:8px}
+.bar .top b{font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:3px}
+.fill{height:100%;border-radius:5px;background:var(--broth)}
+.fill.full{background:var(--chili)}
+.score{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.score .big{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.cert{margin:10px 0;padding:9px 12px;border-radius:8px;font-size:13.5px;background:var(--soft)}
+.cert.ok{border-left:4px solid var(--good)}
+.cert.mid{border-left:4px solid var(--broth)}
+.cert.bad{border-left:4px solid var(--chili)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right}
+.qty{font-weight:800;font-size:15px;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--broth);color:#2a1a00;font-weight:600}
+.why{font-size:12.5px;color:var(--chili)}
+.mini{font-size:12.5px;color:var(--muted)}
+.happy{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.happy span{font-size:12.5px;padding:3px 8px;border-radius:6px;background:var(--soft);display:inline-flex;align-items:center;gap:3px}
+.happy span.zero{background:var(--chili-soft);color:var(--chili);font-weight:600}
+section.more{margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:920px){.grid2{grid-template-columns:1fr}}
+canvas{width:100%;display:block}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.stat div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.stat .k{font-size:11.5px;color:var(--muted)}
+.stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.how{font-size:13.5px;color:var(--muted)}
+.how p{max-width:82ch}
+.how b{color:var(--ink)}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--soft);border-radius:8px;padding:10px 12px;color:var(--ink);overflow-x:auto;white-space:pre;line-height:1.6}
+footer{padding:28px 0 50px;font-size:12.5px;color:var(--muted)}
+.tbl{overflow-x:auto}
+tr.cur td{background:var(--chili-soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Chốt món lẩu nhóm</h1>
+  <p>Cả bàn bình chọn món mình thích. App quyết định mỗi món gọi bao nhiêu phần (0; 0,5; 1; 1,5; 2; 2,5…) để tổng điểm thích cao nhất mà không vượt ngân sách và không gọi dư quá sức ăn của cả bàn. Phía sau là A* và Artificial Bee Colony (ABC) cho bài toán cái túi nguyên có giới hạn.</p>
+  <span class="note-demo">Bản demo đồ án: menu và giá là dữ liệu minh hoạ, không phải giá của một quán cụ thể.</span>
+</header>
+
+<main class="wrap">
+  <div class="setup">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Bàn ăn <span class="mini" id="headCount"></span></h2>
+        <div class="row" role="group" aria-label="Bàn mẫu"><button class="sm" data-preset="10">Bàn mẫu 10 người</button><button class="sm" data-preset="4">Bàn mẫu 4 người</button></div></div>
+      <div class="members" id="members"></div>
+      <div class="row" style="margin-top:6px">
+        <input type="text" id="newName" placeholder="Tên người mới" aria-label="Tên người mới" style="flex:1;min-width:120px">
+        <button id="addMember">Thêm người</button>
+      </div>
+      <p class="mini" style="margin:8px 0 0">Sức ăn đồ nhúng mỗi người (giả định của nhóm): ăn ít 300 g, vừa 450 g, nhiều 600 g.</p>
+    </div>
+    <div class="card">
+      <h2>Ngân sách và nồi lẩu</h2>
+      <label for="budget">Tổng ngân sách cả bàn (đ)</label>
+      <input type="number" id="budget" step="50000" min="0" style="width:100%;margin:4px 0 10px">
+      <label for="potSize">Nồi lẩu</label>
+      <div class="row" style="margin-top:4px"><select id="potSize"><option value="1">1 ngăn</option><option value="2">2 ngăn</option><option value="4">4 ngăn</option></select></div>
+      <div id="broths" class="row" style="margin-top:6px"></div>
+      <p class="mini" id="potInfo" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Cách xếp món</h2>
+      <div class="row" role="group" aria-label="Chế độ">
+        <button data-mode="auto" aria-pressed="true">Tự động</button>
+        <button data-mode="astar" aria-pressed="false">Chính xác (A*)</button>
+        <button data-mode="abc" aria-pressed="false">Nhanh (ABC)</button>
+      </div>
+      <p class="mini" id="modeInfo" style="margin:8px 0 10px"></p>
+      <label for="decay">Gọi thêm đĩa cùng món: mỗi đĩa sau còn</label>
+      <div class="row" style="margin-top:4px"><select id="decay"><option value="0.5">50%</option><option value="0.6" selected>60%</option><option value="0.7">70%</option><option value="0.8">80%</option></select><span class="mini">điểm của đĩa trước</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h2>Menu và bình chọn</h2>
+      <div class="mini">Đang chấm cho:</div>
+      <div class="chips" id="activeChips" role="group" aria-label="Người đang chấm"></div>
+      <p class="mini" style="margin:0">Bấm nút bên phải mỗi món: <b>Không</b> → <b>Thích</b> (1) → <b>Rất thích</b> (2). Bình chọn chỉ tạo <b>điểm ưu tiên</b>, không bắt buộc phải gọi; muốn chắc chắn gọi thì bấm <b>Ghim</b> ở phần kết quả.</p>
+      <div id="menu"></div>
+    </div>
+
+    <div class="card sticky" id="result">
+      <h2>Đơn gọi đề xuất</h2>
+      <div class="score"><div><div class="big" id="scoreV">–</div><div class="mini">tổng điểm thích</div></div><div><div class="big" id="perHead" style="font-size:22px">–</div><div class="mini">mỗi người trả</div></div><div><div class="big" id="plates" style="font-size:22px">–</div><div class="mini">tổng số phần</div></div></div>
+      <div class="cert" id="cert"></div>
+      <div class="bars" id="bars"></div>
+      <div class="tbl"><table id="basket"></table></div>
+      <h3>Ai được ăn món mình thích</h3>
+      <div class="happy" id="happy"></div>
+      <h3>Được thích nhưng chưa gọi</h3>
+      <div class="tbl"><table id="left"></table></div>
+    </div>
+  </div>
+
+  <section class="more grid2">
+    <div class="card">
+      <h2>Một món được mã hoá thế nào</h2>
+      <p class="mini" style="margin:0 0 8px">Mỗi món chỉ có <b>một biến nguyên s</b> = số nửa phần quy đổi. Bảng cho thấy mỗi giá trị của s ứng với cách gọi thật nào, tốn bao nhiêu và được bao nhiêu điểm với bình chọn hiện tại. Dòng tô màu là mức đang được chọn.</p>
+      <select id="levelDish" aria-label="Chọn món để xem bảng mức" style="margin-bottom:8px"></select>
+      <div class="tbl"><table id="levelTbl"></table></div>
+      <p class="mini" id="levelNote"></p>
+    </div>
+    <div class="card">
+      <h2>Bên trong thuật toán</h2>
+      <div class="stat" id="algoStats"></div>
+      <canvas id="conv" style="aspect-ratio:2.4/1" aria-label="Đường hội tụ ABC"></canvas>
+      <p class="mini" id="convMsg" style="margin:4px 0 8px"></p>
+      <button id="compare">So sánh 3 chế độ trên bàn hiện tại</button>
+      <div class="tbl" id="cmpTbl" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section class="more card">
+    <h2>Nếu đổi ngân sách thì sao?</h2>
+    <p class="mini" style="margin:0 0 8px">Chạy lại với nhiều mức ngân sách, giữ nguyên bình chọn và sức ăn. Chấm đỏ là ngân sách hiện tại.</p>
+    <button id="whatif">Vẽ đường cong</button>
+    <canvas id="curve" style="aspect-ratio:3.2/1;margin-top:8px" aria-label="Tổng điểm theo ngân sách"></canvas>
+    <p class="mini" id="curveMsg"></p>
+  </section>
+
+  <section class="more card how">
+    <h2 style="color:var(--ink)">Mô hình đang chạy</h2>
+    <div class="formula">max  Σ_d  V_d · u(q_d)          q_d = s_d / 2   (món không có nửa phần: q_d = s_d)
+với  Σ_d Tiền_d(s_d) ≤ ngân sách − tiền nồi
+     Σ_d Gam_d(s_d)  ≤ sức ăn cả bàn
+     s_d ∈ {0, 1, …, S_d},   S_d tự suy ra từ sức ăn và ngân sách</div>
+    <p><b>Biến:</b> mỗi món một số nguyên s. Không bao giờ cần hai nửa phần của cùng một món, vì hai nửa đắt hơn một phần nguyên, nên mọi lượng 0,5; 1; 1,5; 2… đều là một số phần nguyên cộng tối đa một nửa. <b>Tiền:</b> ⌊s/2⌋ × giá phần + (s lẻ ? giá nửa phần : 0), đúng giá thật ở mọi mức. <b>Điểm:</b> V_d = tổng bình chọn × 10; đĩa thứ k được r^(k−1) lần đĩa đầu (r chỉnh ở ô "Gọi thêm đĩa"), nửa phần được nửa giá trị của đĩa đang dở. Điểm giảm dần ngăn thuật toán dồn hết tiền vào một món rẻ. <b>Giới hạn số phần</b> không đặt tay mà sinh từ sức ăn và ngân sách, nên bàn đông người tự động gọi được nhiều phần hơn.</p>
+    <p><b>A*:</b> mỗi tầng cây quyết định lượng của một món, nút con là các mức s còn vừa tiền và sức ăn. f = điểm đã có + UB, với UB = min của hai cận lạc quan: cận theo sức ăn (mỗi nửa phần tốn đúng nửa số gam, điểm giảm dần nên tham lam theo điểm/gam cho cận đúng) và cận theo tiền (mỗi bước tính bằng giá rẻ nhất một bước có thể tốn, nên không bao giờ đánh giá cao chi phí). Hai cận đều không thấp hơn điểm thật nên heuristic admissible. <b>ABC:</b> mỗi nguồn là vector số nguyên (s₁, …, s_n); bước lân cận dùng đúng công thức v = s + φ(s − s_bạn) rồi làm tròn và kẹp; nghiệm vượt giới hạn được sửa bằng cách bớt nửa phần kém đáng giá nhất, rồi thêm lại nửa phần đáng giá nhất còn vừa. <b>Tự động:</b> ABC cho đơn gọi L trước, A* dùng L để cắt nhánh và luôn giữ cận trên U, nên app nói được đơn gọi đạt ít nhất L/U mức tốt nhất.</p>
+  </section>
+</main>
+<footer class="wrap">Đồ án môn Trí tuệ nhân tạo: A* và ABC cho bài toán cái túi. Mọi tính toán chạy ngay trong trình duyệt.</footer>
+
+<script>
+// ===================== DỮ LIỆU MINH HOẠ =====================
+const CATS = ['Bò','Heo','Hải sản','Viên & đậu hũ','Rau & nấm','Tinh bột','Món lạ'];
+const DISHES = [
+ ['bo1','Ba chỉ bò Mỹ','Bò',169000,200,1],['bo2','Bò cuộn cao cấp','Bò',219000,180,1],['bo3','Bò viên','Bò',89000,200,1],['bo4','Gân bò','Bò',99000,180,1],
+ ['he1','Ba chỉ heo','Heo',119000,200,1],['he2','Heo viên','Heo',79000,200,1],['he3','Sườn non','Heo',129000,250,1],
+ ['hs1','Tôm sú','Hải sản',189000,200,1],['hs2','Tôm thẻ băm','Hải sản',159000,180,1],['hs3','Mực ống','Hải sản',139000,200,1],['hs4','Cá basa phi lê','Hải sản',99000,250,1],['hs5','Nghêu','Hải sản',89000,300,1],['hs6','Bạch tuộc mini','Hải sản',149000,200,1],
+ ['vd1','Đậu hũ phô mai','Viên & đậu hũ',79000,150,1],['vd2','Cá viên','Viên & đậu hũ',69000,180,1],['vd3','Há cảo','Viên & đậu hũ',79000,160,1],['vd4','Đậu hũ non','Viên & đậu hũ',49000,250,1],['vd5','Đậu hũ ky','Viên & đậu hũ',59000,150,1],
+ ['rn1','Rau tổng hợp','Rau & nấm',69000,300,1],['rn2','Cải thảo','Rau & nấm',39000,300,1],['rn3','Tần ô','Rau & nấm',45000,250,1],['rn4','Nấm kim châm','Rau & nấm',49000,200,1],['rn5','Nấm đùi gà','Rau & nấm',59000,200,1],['rn6','Bắp Mỹ','Rau & nấm',39000,250,0],['rn7','Bí đao','Rau & nấm',35000,300,1],['rn8','Khoai môn','Rau & nấm',45000,250,1],
+ ['tb1','Mì kéo tay','Tinh bột',39000,200,0],['tb2','Mì gói','Tinh bột',25000,100,0],['tb3','Miến khoai lang','Tinh bột',39000,200,1],['tb4','Bánh gạo','Tinh bột',45000,200,1],
+ ['ml1','Lòng vịt','Món lạ',99000,150,1],['ml2','Óc heo','Món lạ',89000,120,1],['ml3','Huyết vịt','Món lạ',59000,250,1],['ml4','Sách bò','Món lạ',119000,180,1]
+].map(([id,name,cat,price,g,half])=>({id,name,cat,price,g,half:!!half,hp:half?Math.round(price*0.55/1000)*1000:0}));
+const DISH = Object.fromEntries(DISHES.map(d=>[d.id,d]));
+const BROTHS = [{id:'mala',name:'Mala cay',price:99000},{id:'cachua',name:'Cà chua',price:89000},{id:'nam',name:'Nấm',price:89000},{id:'xuong',name:'Xương hầm',price:79000}];
+const APP = {it:300, vua:450, nhieu:600};
+const COLORS = ['#C8243A','#2C6FB7','#2D7D52','#8A4FBF','#B26B00','#127A80','#9C3D6E','#5B6B2E','#C2410C','#4338CA','#0F766E','#A21CAF'];
+
+const PRESETS = {
+  4:{budget:1200000, potSize:2, broths:['mala','cachua','nam','xuong'], members:[['An','vua'],['Bình','nhieu'],['Chi','it'],['Dũng','vua']],
+     prefs:[{bo1:2,bo2:1,hs2:2,vd1:2,rn4:1,tb1:2,rn1:1,vd2:1},{bo1:2,bo2:2,bo4:1,he1:1,he3:1,hs1:2,hs3:1,ml1:2,ml4:1,tb1:1,tb4:1},{rn1:2,rn4:2,rn5:1,vd4:2,vd5:1,rn2:1,hs2:1,vd3:2,rn8:1},{bo1:1,he1:2,he2:1,bo3:1,hs4:1,hs5:2,hs6:1,tb2:2,ml3:1,rn6:1,vd1:1}]},
+  10:{budget:3000000, potSize:4, broths:['mala','cachua','nam','xuong'],
+     members:[['An','vua'],['Bình','nhieu'],['Chi','it'],['Dũng','vua'],['Giang','vua'],['Hà','it'],['Khoa','nhieu'],['Linh','vua'],['Minh','nhieu'],['Nam','vua']],
+     prefs:[{bo1:2,hs2:2,vd1:2,rn4:1,tb1:2,rn1:1,vd2:1},{bo1:2,bo2:2,bo4:1,he3:1,hs1:2,ml1:2,ml4:1,tb4:1},{rn1:2,rn4:2,rn5:1,vd4:2,vd5:1,vd3:2,rn8:1,hs2:1},{he1:2,he2:1,bo3:1,hs5:2,hs6:1,tb2:2,ml3:1,rn6:1,vd1:1},
+            {bo1:1,hs2:2,hs3:2,vd1:2,vd3:1,rn4:1,tb3:1},{rn1:1,rn2:2,rn7:1,vd4:1,vd1:2,tb1:1,hs4:1},{bo1:2,bo2:1,he1:2,he3:2,ml2:1,ml1:1,tb2:1,bo4:1},{hs1:1,hs2:2,hs6:2,rn4:2,rn5:2,vd5:1,tb3:2},
+            {bo1:2,bo3:2,he2:1,vd2:2,tb2:2,tb1:1,rn6:2},{bo1:1,he1:1,hs5:1,hs3:1,ml3:2,ml4:2,vd1:1,rn3:2}]}
+};
+const state = {members:[], prefs:[], budget:0, potSize:4, broths:[], active:0, mode:'auto', decay:0.6, pins:{}, bans:new Set(), last:null};
+function loadPreset(k){ const p=PRESETS[k]; state.members=p.members.map(([name,ap])=>({name,ap})); state.prefs=p.prefs.map(o=>({...o})); state.budget=p.budget; state.potSize=p.potSize; state.broths=p.broths.slice(); state.active=0; state.pins={}; state.bans=new Set(); }
+
+// ===================== TIỆN ÍCH =====================
+const $ = id=>document.getElementById(id);
+const fmt = v=>Math.round(v).toLocaleString('vi-VN');
+const money = v=>fmt(v)+' đ';
+const dec1 = v=>(Math.round(v*10)/10).toLocaleString('vi-VN');
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css = n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const potPrice = ()=>state.broths.slice(0,state.potSize).reduce((s,b)=>s+BROTHS.find(x=>x.id===b).price,0);
+const gramCap = ()=>state.members.reduce((s,m)=>s+APP[m.ap],0);
+const dishVotes = id=>state.prefs.reduce((s,p)=>s+(p[id]||0),0);
+
+// ===================== MÃ HOÁ MỘT MÓN: các mức s =====================
+// q(s): lượng phần; cost(s): tiền thật; g(s): gam; val(s): điểm giảm dần
+const qty = (d,s)=>d.half? s/2 : s;
+const costOf = (d,s)=>d.half? Math.floor(s/2)*d.price + (s%2)*d.hp : s*d.price;
+const gramOf = (d,s)=>qty(d,s)*d.g;
+function utility(q,r){ let u=0,k=0; while(q-k>=1){ u+=Math.pow(r,k); k++; } return u+(q-k)*Math.pow(r,k); }
+const valOf = (d,s,V,r)=>V*10*utility(qty(d,s),r);
+function portionText(d,s){ if(s===0) return 'không gọi'; if(!d.half) return s+' phần'; const f=Math.floor(s/2), h=s%2; return [f?f+' phần':'', h?'1 nửa phần':''].filter(Boolean).join(' + '); }
+const qtyText = (d,s)=>dec1(qty(d,s))+' phần';
+
+// ===================== XÂY BÀI TOÁN =====================
+function buildProblem(budget){
+  budget = budget ?? state.budget;
+  const r=state.decay, capM0=budget-potPrice(), capG0=gramCap();
+  const dishes=[]; let capM=capM0, capG=capG0, forcedV=0;
+  for(const d of DISHES){
+    const V=dishVotes(d.id); if(V<=0||state.bans.has(d.id)) continue;
+    const m=state.pins[d.id]||0;                                   // mức tối thiểu do ghim
+    let S=m; while(gramOf(d,S+1)<=capG0+1e-9 && costOf(d,S+1)<=capM0) S++;  // trần tự suy ra từ sức ăn và tiền
+    S=Math.max(S,m);
+    capM-=costOf(d,m); capG-=gramOf(d,m); forcedV+=valOf(d,m,V,r);
+    const T=S-m, c=[],g=[],v=[];                                   // mức tương đối t = s − m
+    for(let t=0;t<=T;t++){ c.push(costOf(d,m+t)-costOf(d,m)); g.push(gramOf(d,m+t)-gramOf(d,m)); v.push(valOf(d,m+t,V,r)-valOf(d,m,V,r)); }
+    const stepC = d.half? Math.min(d.hp, d.price-d.hp) : d.price;   // tiền rẻ nhất một bước có thể tốn
+    dishes.push({d,V,m,T,c,g,v,stepC,stepG:d.half?d.g/2:d.g});
+  }
+  return {dishes, capM, capG, capM0, capG0, forcedV, budget};
+}
+const infeasible = P=>P.capM<-1e-9||P.capG<-1e-9;
+
+// ===================== A* =====================
+function astar(P, opt={}){
+  const t0=performance.now(), D=P.dishes.length, L=opt.incumbent??-Infinity, limit=opt.nodeLimit??250000, tl=opt.timeLimit??2500;
+  if(infeasible(P)) return {status:'infeasible',lv:[],val:0,expanded:0,maxOpen:0,ms:0,U:0,rootUB:0};
+  // thứ tự món: hiệu quả của bước đầu tiên
+  const eff=P.dishes.map(x=>x.T? x.v[1]/(x.c[1]/Math.max(P.capM,1)+x.g[1]/Math.max(P.capG,1)) : 0);
+  const ord=[...Array(D).keys()].sort((a,b)=>eff[b]-eff[a]); const pos=new Array(D); ord.forEach((di,k)=>pos[di]=k);
+  // danh sách các bước tăng (mỗi nửa phần) cho 2 cận
+  const inc=[]; P.dishes.forEach((x,di)=>{ for(let t=1;t<=x.T;t++) inc.push({k:pos[di],dv:x.v[t]-x.v[t-1],g:x.stepG,c:x.stepC}); });
+  const byG=inc.slice().sort((a,b)=>b.dv/b.g-a.dv/a.g), byC=inc.slice().sort((a,b)=>b.dv/b.c-a.dv/a.c);
+  const kG=Int32Array.from(byG,e=>e.k), vG=Float64Array.from(byG,e=>e.dv), wG=Float64Array.from(byG,e=>e.g);
+  const kC=Int32Array.from(byC,e=>e.k), vC=Float64Array.from(byC,e=>e.dv), wC=Float64Array.from(byC,e=>e.c);
+  const NI=inc.length;
+  function greedy(K,V,W,k,cap){ let r=cap,s=0; for(let i=0;i<NI;i++){ if(K[i]<k) continue; const w=W[i]; if(w<=r){ r-=w; s+=V[i]; } else { s+=V[i]*r/w; break; } } return s; }
+  const bound=(k,rm,rg)=>Math.min(greedy(kG,vG,wG,k,rg), greedy(kC,vC,wC,k,rm));
+  const K=[],VAL=[],RM=[],RG=[],PAR=[],LV=[],F=[]; const heap=[];
+  const less=(a,b)=>F[a]<F[b]||(F[a]===F[b]&&K[a]<K[b]);
+  const push=id=>{ heap.push(id); let i=heap.length-1; while(i>0){ const p=(i-1)>>1; if(less(heap[p],heap[i])){ [heap[p],heap[i]]=[heap[i],heap[p]]; i=p; } else break; } };
+  const pop=()=>{ const top=heap[0], last=heap.pop(); if(heap.length){ heap[0]=last; let i=0; for(;;){ const l=2*i+1,r=l+1; let b=i; if(l<heap.length&&less(heap[b],heap[l])) b=l; if(r<heap.length&&less(heap[b],heap[r])) b=r; if(b===i) break; [heap[b],heap[i]]=[heap[i],heap[b]]; i=b; } } return top; };
+  const add=(k,val,rm,rg,par,lv,f)=>{ const id=K.length; K.push(k);VAL.push(val);RM.push(rm);RG.push(rg);PAR.push(par);LV.push(lv);F.push(f); return id; };
+  const rootUB=bound(0,P.capM,P.capG); const root=add(0,0,P.capM,P.capG,-1,0,rootUB);
+  if(opt.boundOnly) return {rootUB};
+  if(rootUB>L+1e-9) push(root);
+  let expanded=0,maxOpen=heap.length,status,goal=-1,U;
+  while(true){
+    if(!heap.length){ status = L>-Infinity?'incumbent_optimal':'infeasible'; U=L; break; }
+    if(expanded>=limit || ((expanded&511)===0 && performance.now()-t0>tl)){ status='limit'; U=Math.max(L,F[heap[0]]); break; }
+    const id=pop();
+    if(K[id]===D){ status='optimal'; goal=id; U=VAL[id]; break; }
+    expanded++; const k=K[id], x=P.dishes[ord[k]], rm=RM[id], rg=RG[id];
+    for(let t=0;t<=x.T;t++){ const nm=rm-x.c[t], ng=rg-x.g[t]; if(nm<-1e-9||ng<-1e-9) break;
+      const nv=VAL[id]+x.v[t], f=nv+bound(k+1,nm,ng); if(f>L+1e-9){ push(add(k+1,nv,nm,ng,id,t,f)); } }
+    if(heap.length>maxOpen) maxOpen=heap.length;
+  }
+  const lv=new Array(D).fill(0); if(goal>=0){ let id=goal; while(PAR[id]>=0){ lv[ord[K[id]-1]]=LV[id]; id=PAR[id]; } }
+  return {status, lv, val:goal>=0?VAL[goal]:0, expanded, maxOpen, nodes:K.length, ms:performance.now()-t0, U, rootUB};
+}
+
+// ===================== ABC số nguyên =====================
+function abc(P, opt={}){
+  const t0=performance.now(), D=P.dishes.length, SN=opt.SN??20, LIM=opt.limit??40, MCN=opt.MCN??150, rng=mulberry32(opt.seed??7);
+  if(infeasible(P)) return {status:'infeasible',lv:[],val:0,evals:0,ms:0,hist:[]};
+  if(D===0) return {lv:[],val:0,evals:0,ms:0,hist:[0]};
+  const X=P.dishes, cm=Math.max(P.capM,1), cg=Math.max(P.capG,1); let evals=0;
+  const ratio=(dv,dc,dg)=>dv/(dc/cm+dg/cg+1e-12);
+  function repair(s){
+    let um=0,ug=0; for(let i=0;i<D;i++){ um+=X[i].c[s[i]]; ug+=X[i].g[s[i]]; }
+    while(um>P.capM+1e-9||ug>P.capG+1e-9){ let bi=-1,br=Infinity; for(let i=0;i<D;i++){ const t=s[i]; if(t<=0) continue; const r=ratio(X[i].v[t]-X[i].v[t-1],X[i].c[t]-X[i].c[t-1],X[i].g[t]-X[i].g[t-1]); if(r<br){br=r;bi=i;} } if(bi<0) break; const t=s[bi]; um-=X[bi].c[t]-X[bi].c[t-1]; ug-=X[bi].g[t]-X[bi].g[t-1]; s[bi]=t-1; }
+    for(;;){ let bi=-1,br=-Infinity; for(let i=0;i<D;i++){ const t=s[i]; if(t>=X[i].T) continue; const dc=X[i].c[t+1]-X[i].c[t], dg=X[i].g[t+1]-X[i].g[t]; if(um+dc>P.capM+1e-9||ug+dg>P.capG+1e-9) continue; const r=ratio(X[i].v[t+1]-X[i].v[t],dc,dg); if(r>br){br=r;bi=i;} } if(bi<0) break; const t=s[bi]; um+=X[bi].c[t+1]-X[bi].c[t]; ug+=X[bi].g[t+1]-X[bi].g[t]; s[bi]=t+1; }
+    return s; }
+  const value=s=>{ evals++; let v=0; for(let i=0;i<D;i++) v+=X[i].v[s[i]]; return v; };
+  const rand=()=>repair(X.map(x=>Math.floor(rng()*rng()*(x.T+1))));
+  const S=[],Fv=[],Tr=[]; for(let i=0;i<SN;i++){ S.push(rand()); Fv.push(value(S[i])); Tr.push(0); }
+  let bi=Fv.indexOf(Math.max(...Fv)), best=S[bi].slice(), bestV=Fv[bi]; const hist=[bestV];
+  function step(i){ let k=Math.floor(rng()*(SN-1)); if(k>=i) k++; const j=Math.floor(rng()*D), phi=rng()*2-1;
+    const y=S[i].slice(); let nv=Math.round(y[j]+phi*(y[j]-S[k][j])); if(nv===y[j]) nv+=rng()<0.5?1:-1; y[j]=Math.min(X[j].T,Math.max(0,nv));
+    repair(y); const fy=value(y); if(fy>Fv[i]+1e-9){ S[i]=y; Fv[i]=fy; Tr[i]=0; } else Tr[i]++; }
+  for(let cyc=0;cyc<MCN;cyc++){
+    for(let i=0;i<SN;i++) step(i);
+    const mx=Math.max(...Fv,1e-12), p=Fv.map(f=>0.1+0.9*f/mx);
+    let i=0,t=0; while(t<SN){ if(rng()<p[i]){ t++; step(i); } i=(i+1)%SN; }
+    for(let q=0;q<SN;q++) if(Fv[q]>bestV){ bestV=Fv[q]; best=S[q].slice(); }
+    let s=0; for(let q=1;q<SN;q++) if(Tr[q]>Tr[s]) s=q; if(Tr[s]>LIM){ S[s]=rand(); Fv[s]=value(S[s]); Tr[s]=0; }
+    hist.push(bestV);
+  }
+  return {lv:best, val:bestV, evals, ms:performance.now()-t0, hist};
+}
+
+// ===================== GIẢI THEO CHẾ ĐỘ =====================
+function solve(P, mode, quick){
+  if(infeasible(P)) return {mode, infeasible:true, P};
+  const res={mode,P,forcedV:P.forcedV};
+  if(mode==='abc'){
+    const a=abc(P,{MCN:quick?60:150}); const ub=astar(P,{boundOnly:true}).rootUB;
+    Object.assign(res,{lv:a.lv,val:a.val,abc:a,U:ub,status:a.val>=ub-1e-6?'proved':'bound_root'});
+  } else if(mode==='astar'){
+    const s=astar(P,{nodeLimit:quick?30000:250000,timeLimit:quick?200:3000});
+    Object.assign(res,{lv:s.lv,val:s.val,astar:s,U:s.U,status:s.status==='optimal'?'proved':(s.status==='limit'?'astar_limit':s.status)});
+  } else {
+    const a=abc(P,{MCN:quick?60:150});
+    const s=astar(P,{incumbent:a.val,nodeLimit:quick?20000:150000,timeLimit:quick?150:1500});
+    if(s.status==='optimal') Object.assign(res,{lv:s.lv,val:s.val,status:'proved',U:s.val});
+    else if(s.status==='incumbent_optimal') Object.assign(res,{lv:a.lv,val:a.val,status:'proved',U:a.val});
+    else Object.assign(res,{lv:a.lv,val:a.val,status:'bound',U:s.U});
+    res.abc=a; res.astar=s;
+  }
+  return res;
+}
+
+// ===================== GIAO DIỆN: THIẾT LẬP =====================
+function renderMembers(){
+  $('headCount').textContent='('+state.members.length+' người)';
+  $('members').innerHTML=state.members.map((m,i)=>`<div class="member"><input type="text" value="${esc(m.name)}" data-i="${i}" aria-label="Tên người ${i+1}"><select data-ap="${i}" aria-label="Sức ăn của ${esc(m.name)}"><option value="it"${m.ap==='it'?' selected':''}>Ăn ít</option><option value="vua"${m.ap==='vua'?' selected':''}>Ăn vừa</option><option value="nhieu"${m.ap==='nhieu'?' selected':''}>Ăn nhiều</option></select><button class="x" data-del="${i}" aria-label="Xoá ${esc(m.name)}" ${state.members.length<=1?'disabled':''}>Xoá</button></div>`).join('');
+  $('members').querySelectorAll('input').forEach(el=>el.oninput=()=>{ state.members[+el.dataset.i].name=el.value||'?'; renderChips(); renderMenu(); schedule(); });
+  $('members').querySelectorAll('select').forEach(el=>el.onchange=()=>{ state.members[+el.dataset.ap].ap=el.value; renderPot(); schedule(); });
+  $('members').querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{ const i=+el.dataset.del; state.members.splice(i,1); state.prefs.splice(i,1); state.active=Math.min(state.active,state.members.length-1); renderAll(); });
+}
+$('addMember').onclick=()=>{ const nm=$('newName').value.trim()||('Bạn '+(state.members.length+1)); state.members.push({name:nm,ap:'vua'}); state.prefs.push({}); state.active=state.members.length-1; $('newName').value=''; renderAll(); };
+$('newName').onkeydown=e=>{ if(e.key==='Enter') $('addMember').click(); };
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ loadPreset(b.dataset.preset); renderAll(); });
+function renderPot(){
+  $('potSize').value=state.potSize;
+  let h=''; for(let s=0;s<state.potSize;s++){ h+=`<select data-b="${s}" aria-label="Vị ngăn ${s+1}">${BROTHS.map(b=>`<option value="${b.id}"${state.broths[s]===b.id?' selected':''}>${b.name}</option>`).join('')}</select>`; }
+  $('broths').innerHTML=h; $('broths').querySelectorAll('select').forEach(el=>el.onchange=()=>{ state.broths[+el.dataset.b]=el.value; renderPot(); schedule(); });
+  $('potInfo').textContent=`Tiền nồi ${money(potPrice())} được trừ trước; còn ${money(Math.max(0,state.budget-potPrice()))} cho đồ nhúng. Sức ăn cả bàn: ${fmt(gramCap())} g.`;
+}
+$('potSize').onchange=e=>{ state.potSize=+e.target.value; while(state.broths.length<4) state.broths.push('xuong'); renderPot(); schedule(); };
+$('budget').oninput=e=>{ state.budget=+e.target.value||0; renderPot(); schedule(); };
+$('decay').onchange=e=>{ state.decay=+e.target.value; schedule(0); };
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ state.mode=b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderModeInfo(); schedule(0); });
+function renderModeInfo(){ $('modeInfo').textContent={auto:'ABC tìm nhanh một đơn gọi, rồi A* kiểm chứng trong tối đa 1,5 giây và báo đơn tốt đến đâu.',astar:'A* duyệt cây quyết định để tìm đơn tốt nhất; với bàn đông người có thể chạm giới hạn thời gian.',abc:'Đàn ong ABC cho kết quả trong tích tắc, không bảo đảm tốt nhất.'}[state.mode]; }
+
+// ===================== GIAO DIỆN: MENU & BÌNH CHỌN =====================
+const initials = nm=>esc((nm.trim()[0]||'?').toUpperCase());
+function renderChips(){
+  $('activeChips').innerHTML=state.members.map((m,i)=>`<button class="chip" data-a="${i}" aria-pressed="${i===state.active}"><span class="av" style="background:${COLORS[i%COLORS.length]}">${initials(m.name)}</span>${esc(m.name)}</button>`).join('');
+  $('activeChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.active=+b.dataset.a; renderChips(); renderMenu(); });
+}
+function renderMenu(){
+  const pa=state.prefs[state.active]||{};
+  $('menu').innerHTML=CATS.map(c=>`<div class="menu-cat"><h4>${c}</h4>${DISHES.filter(d=>d.cat===c).map(d=>{ const lv=pa[d.id]||0;
+    const votes=state.members.map((m,i)=>{ const x=state.prefs[i][d.id]||0; return x?`<span class="av" title="${esc(m.name)}: ${x===2?'rất thích':'thích'}" style="background:${COLORS[i%COLORS.length]};opacity:${x===2?1:.5}">${initials(m.name)}</span>`:''; }).join('');
+    return `<div class="dish${state.bans.has(d.id)?' banned':''}"><div><div class="nm">${esc(d.name)}</div><div class="meta">${money(d.price)} · ${d.g} g${d.half?` · nửa phần ${money(d.hp)}`:' · không có nửa phần'}</div></div><div class="votes">${votes}</div><button class="heart l${lv}" data-d="${d.id}" aria-label="${esc(d.name)}: ${['không','thích','rất thích'][lv]}">${['Không','Thích','Rất thích'][lv]}</button></div>`; }).join('')}</div>`).join('');
+  $('menu').querySelectorAll('.heart').forEach(b=>b.onclick=()=>{ const p=state.prefs[state.active]; const id=b.dataset.d; p[id]=((p[id]||0)+1)%3; if(!p[id]) delete p[id]; renderMenu(); schedule(); });
+}
+
+// ===================== GIAO DIỆN: KẾT QUẢ =====================
+let timer=null;
+function schedule(ms=300){ clearTimeout(timer); timer=setTimeout(run,ms); }
+function run(){ const P=buildProblem(); const R=solve(P,state.mode,false); state.last=R; renderResult(R); renderAlgo(R); renderLevels(); }
+function bar(label,used,cap,unit){ const pct=cap>0?Math.min(100,used/cap*100):100; return `<div class="bar"><div class="top"><span>${label}</span><b>${unit==='đ'?money(used):fmt(used)+' '+unit} / ${unit==='đ'?money(cap):fmt(cap)+' '+unit}</b></div><div class="track"><div class="fill${pct>=97?' full':''}" style="width:${pct}%"></div></div></div>`; }
+function levelsOf(R){ const out={}; R.P.dishes.forEach((x,i)=>{ out[x.d.id]=x.m+(R.lv[i]||0); }); return out; }
+function renderResult(R){
+  if(R.infeasible){ ['scoreV','perHead','plates'].forEach(i=>$(i).textContent='–');
+    $('cert').className='cert bad'; $('cert').innerHTML= state.budget<potPrice()? `Ngân sách chưa đủ tiền nồi lẩu (${money(potPrice())}).` : 'Các món đã ghim đã vượt ngân sách hoặc sức ăn. Bỏ ghim bớt một món.';
+    $('bars').innerHTML=''; $('basket').innerHTML=''; $('left').innerHTML=''; $('happy').innerHTML=''; return; }
+  const P=R.P, L=levelsOf(R), r=state.decay; let cost=potPrice(), grams=0, plates=0;
+  const rows=[];
+  P.dishes.forEach(x=>{ const s=L[x.d.id]; if(s>0){ cost+=costOf(x.d,s); grams+=gramOf(x.d,s); plates+=qty(x.d,s); rows.push({x,s}); } });
+  const score=R.val+R.forcedV; $('scoreV').textContent=fmt(score); $('perHead').textContent=money(cost/state.members.length); $('plates').textContent=dec1(plates);
+  const pct=R.U>0?Math.min(100,score/(R.U+R.forcedV)*100):100;
+  const map={proved:['ok','<b>Đã chứng minh:</b> đây là đơn gọi được tổng điểm cao nhất với ngân sách và sức ăn này.'],
+    bound:['mid',`<b>Đạt ít nhất ${pct.toFixed(1).replace('.',',')}%</b> mức tốt nhất có thể. A* chưa duyệt hết cây trong thời gian cho phép, nhưng đã có cận trên để chứng nhận.`],
+    bound_root:['mid',`ABC không tự chứng minh được là tốt nhất. So với cận trên lạc quan, đơn này <b>đạt ít nhất ${pct.toFixed(1).replace('.',',')}%</b>.`],
+    astar_limit:['bad',`A* dừng ở giới hạn sau ${fmt(R.astar?R.astar.expanded:0)} nút mà chưa tìm xong. Đây là lý do cần ABC: hãy chọn chế độ Tự động.`]};
+  const [cls,msg]=map[R.status]||['bad','Không tìm được đơn gọi hợp lệ.']; $('cert').className='cert '+cls; $('cert').innerHTML=msg;
+  $('bars').innerHTML=bar('Tiền (gồm nồi)',cost,state.budget,'đ')+bar('Sức ăn',grams,gramCap(),'g');
+  rows.sort((a,b)=>CATS.indexOf(a.x.d.cat)-CATS.indexOf(b.x.d.cat)||b.s-a.s);
+  $('basket').innerHTML=`<tr><th>Món</th><th class="r">Lượng</th><th class="r">Tiền</th><th class="r">Điểm</th><th></th></tr><tr><td><b>Nồi ${state.potSize} ngăn</b><div class="mini">${state.broths.slice(0,state.potSize).map(b=>BROTHS.find(x=>x.id===b).name).join(', ')}</div></td><td></td><td class="r">${money(potPrice())}</td><td></td><td></td></tr>`+
+    rows.map(({x,s})=>{ const pinned=x.m>0; return `<tr><td><b>${esc(x.d.name)}</b> ${pinned?`<span class="pill">ghim ≥ ${qtyText(x.d,x.m)}</span>`:''}<div class="mini">${portionText(x.d,s)} · ${fmt(gramOf(x.d,s))} g</div></td><td class="r qty">${dec1(qty(x.d,s))}</td><td class="r">${money(costOf(x.d,s))}</td><td class="r">${fmt(valOf(x.d,s,x.V,r))}</td><td class="r" style="white-space:nowrap">${pinned?`<button class="sm" data-unpin="${x.d.id}">Bỏ ghim</button>`:`<button class="sm" data-keep="${x.d.id}|${s}">Giữ lượng này</button>`} <button class="sm" data-ban="${x.d.id}">Bỏ món</button></td></tr>`; }).join('');
+  $('basket').querySelectorAll('[data-ban]').forEach(b=>b.onclick=()=>{ state.bans.add(b.dataset.ban); delete state.pins[b.dataset.ban]; renderMenu(); schedule(0); });
+  $('basket').querySelectorAll('[data-unpin]').forEach(b=>b.onclick=()=>{ delete state.pins[b.dataset.unpin]; schedule(0); });
+  $('basket').querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{ const [id,s]=b.dataset.keep.split('|'); state.pins[id]=+s; schedule(0); });
+  $('happy').innerHTML=state.members.map((m,i)=>{ const liked=Object.keys(state.prefs[i]); const got=liked.filter(id=>(L[id]||0)>0).length; return `<span class="${got===0?'zero':''}"><span class="av" style="background:${COLORS[i%COLORS.length]}">${initials(m.name)}</span>${esc(m.name)} ${got}/${liked.length}</span>`; }).join('');
+  // chưa gọi + lý do
+  const slackM=state.budget-cost, slackG=gramCap()-grams;
+  const left=DISHES.filter(d=>dishVotes(d.id)>0&&!(L[d.id]>0)).map(d=>{
+    if(state.bans.has(d.id)) return `<tr><td><b>${esc(d.name)}</b><div class="mini">Bạn đã bỏ món này</div></td><td class="r">${dishVotes(d.id)*10}</td><td class="r"><button class="sm" data-unban="${d.id}">Gọi lại</button></td></tr>`;
+    const c1=costOf(d,1), g1=gramOf(d,1), why=[];
+    if(c1>slackM) why.push('vượt tiền '+money(c1-slackM)); if(g1>slackG+1e-9) why.push('quá sức ăn '+fmt(g1-slackG)+' g');
+    return `<tr><td><b>${esc(d.name)}</b><div class="why">Thêm ${d.half?'nửa phần':'1 phần'} sẽ ${why.join(', ')||'làm giảm tổng điểm vì phải bớt món khác đáng giá hơn'}</div></td><td class="r">${dishVotes(d.id)*10}</td><td class="r"><button class="sm" data-pin="${d.id}|1">Ghim ${d.half?'nửa':'1 phần'}</button>${d.half?` <button class="sm" data-pin="${d.id}|2">Ghim 1 phần</button>`:''}</td></tr>`; });
+  $('left').innerHTML=left.length?`<tr><th>Món</th><th class="r">Điểm 1 phần</th><th></th></tr>`+left.join(''):'<tr><td class="mini">Mọi món được thích đều đã có trong đơn.</td></tr>';
+  $('left').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{ const [id,s]=b.dataset.pin.split('|'); state.pins[id]=+s; schedule(0); });
+  $('left').querySelectorAll('[data-unban]').forEach(b=>b.onclick=()=>{ state.bans.delete(b.dataset.unban); renderMenu(); schedule(0); });
+}
+
+// ===================== BẢNG MỨC CỦA MỘT MÓN =====================
+function renderLevels(){
+  const sel=$('levelDish'); if(!sel.options.length){ sel.innerHTML=DISHES.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join(''); sel.value='bo1'; sel.onchange=renderLevels; }
+  const d=DISH[sel.value], V=dishVotes(d.id), r=state.decay, R=state.last; const cur=R&&!R.infeasible?(levelsOf(R)[d.id]||0):0;
+  let S=0; while(gramOf(d,S+1)<=gramCap()+1e-9 && costOf(d,S+1)<=state.budget-potPrice()) S++;
+  const show=Math.min(S,Math.max(8,cur+2));
+  let h=`<tr><th class="r">s</th><th class="r">Lượng</th><th>Cách gọi thật</th><th class="r">Tiền</th><th class="r">Gam</th><th class="r">Điểm</th><th class="r">Điểm thêm</th></tr>`;
+  for(let s=0;s<=show;s++){ const v=valOf(d,s,V,r), pv=s?valOf(d,s-1,V,r):0; h+=`<tr class="${s===cur?'cur':''}"><td class="r">${s}</td><td class="r">${dec1(qty(d,s))}</td><td>${portionText(d,s)}</td><td class="r">${money(costOf(d,s))}</td><td class="r">${fmt(gramOf(d,s))}</td><td class="r">${dec1(v)}</td><td class="r">${s?'+'+dec1(v-pv):''}</td></tr>`; }
+  $('levelTbl').innerHTML=h;
+  $('levelNote').textContent=`Bàn này cho phép tối đa s = ${S} (${dec1(qty(d,S))} phần), suy ra từ sức ăn ${fmt(gramCap())} g và ngân sách; bảng chỉ hiện ${show+1} mức đầu. ${V?`Điểm bình chọn của món: ${V} × 10 = ${V*10}. Cột "Điểm thêm" giảm dần: đó là lý do thuật toán không dồn tiền vào một món.`:'Chưa ai thích món này nên mọi mức đều 0 điểm.'}`;
+}
+
+// ===================== BIỂU ĐỒ =====================
+function setup(cv){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); const ctx=cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,r.width,r.height); return {ctx,w:r.width,h:r.height}; }
+function line(cv, xs, ys, o={}){
+  const {ctx,w,h}=setup(cv); if(!ys.length) return; const Lp=50,R=12,T=12,B=24;
+  const x0=Math.min(...xs), x1=Math.max(...xs), lo=o.lo??Math.min(...ys), hi=o.hi??Math.max(...ys);
+  const X=v=>Lp+(v-x0)/((x1-x0)||1)*(w-Lp-R), Y=v=>T+(1-(v-lo)/((hi-lo)||1))*(h-T-B);
+  ctx.font='11px '+css('--font'); ctx.strokeStyle=css('--line'); ctx.fillStyle=css('--muted'); ctx.lineWidth=1;
+  [lo,(lo+hi)/2,hi].forEach(t=>{ ctx.beginPath(); ctx.moveTo(Lp,Y(t)); ctx.lineTo(w-R,Y(t)); ctx.stroke(); ctx.textAlign='right'; ctx.fillText(fmt(t),Lp-5,Y(t)+4); });
+  (o.xt||[x0,x1]).forEach(t=>{ ctx.textAlign='center'; ctx.fillText(o.xf?o.xf(t):fmt(t),X(t),h-6); });
+  if(o.ref!=null){ ctx.setLineDash([4,4]); ctx.strokeStyle=css('--chili'); ctx.beginPath(); ctx.moveTo(Lp,Y(o.ref)); ctx.lineTo(w-R,Y(o.ref)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=css('--chili'); ctx.textAlign='right'; ctx.fillText(o.refLab||'',w-R,Y(o.ref)-5); }
+  ctx.beginPath(); xs.forEach((x,i)=>i?ctx.lineTo(X(x),Y(ys[i])):ctx.moveTo(X(x),Y(ys[i]))); ctx.strokeStyle=css('--ink'); ctx.lineWidth=2; ctx.stroke();
+  if(o.dots) xs.forEach((x,i)=>{ ctx.beginPath(); ctx.arc(X(x),Y(ys[i]),2.5,0,7); ctx.fillStyle=css('--ink'); ctx.fill(); });
+  (o.marks||[]).forEach(mk=>{ ctx.beginPath(); ctx.arc(X(mk.x),Y(mk.y),5.5,0,7); ctx.fillStyle=css('--chili'); ctx.fill(); });
+}
+function renderAlgo(R){
+  const a=R.abc, s=R.astar, P=R.P; const levels=P?P.dishes.reduce((t,x)=>t+x.T+1,0):0;
+  const cells=[['Món được xét (biến nguyên)', P?P.dishes.length:'–'],['Tổng số mức lựa chọn', levels?fmt(levels):'–'],['Thời gian', ((a?a.ms:0)+(s?s.ms:0)).toFixed(0)+' ms'],
+    ['A*: nút mở rộng', s?fmt(s.expanded):'không chạy'],['A*: OPEN lớn nhất', s?fmt(s.maxOpen):'–'],['ABC: số lần đánh giá', a?fmt(a.evals):'không chạy']];
+  $('algoStats').innerHTML=cells.map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  if(a&&a.hist.length>1){ const xs=a.hist.map((_,i)=>i), U=R.U&&isFinite(R.U)?R.U:null; line($('conv'),xs,a.hist,{lo:Math.min(...a.hist)*0.97,hi:Math.max(U??0,...a.hist)*1.01,xt:[0,Math.round(xs.length/2),xs.length-1],ref:U,refLab:'cận trên U'});
+    $('convMsg').textContent='Đường hội tụ ABC (chưa tính phần đã ghim): điểm tốt nhất theo vòng lặp, SN = 20, limit = 40. Nét đứt là cận trên do A* hoặc cận lạc quan cho.'; }
+  else { setup($('conv')); $('convMsg').textContent='Chế độ A* không dùng ABC nên không có đường hội tụ.'; }
+}
+$('whatif').onclick=()=>{ $('curveMsg').textContent='Đang tính…'; setTimeout(()=>{ const xs=[],ys=[]; const cur=state.budget, step=Math.max(50000,Math.round(cur*0.1/50000)*50000);
+  for(let b=Math.max(potPrice()+step,Math.round(cur*0.4/step)*step); b<=cur*1.8; b+=step){ const R=solve(buildProblem(b),'auto',true); xs.push(b); ys.push(R.infeasible?0:R.val+R.forcedV); }
+  const curScore=state.last&&!state.last.infeasible?state.last.val+state.last.forcedV:0;
+  line($('curve'),xs,ys,{dots:true,marks:[{x:cur,y:curScore}],xt:[xs[0],cur,xs[xs.length-1]],xf:t=>fmt(t/1000)+'k'});
+  const j=xs.findIndex(x=>x>=cur+step*2); $('curveMsg').textContent= j>=0?`Thêm ${money(xs[j]-cur)} thì tổng điểm từ ${fmt(curScore)} lên ${fmt(ys[j])}. Đường phẳng dần khi sức ăn bắt đầu chặn trước tiền, và vì điểm mỗi đĩa thêm giảm dần.`:''; },30); };
+$('compare').onclick=()=>{ $('cmpTbl').innerHTML='<p class="mini">Đang chạy…</p>'; setTimeout(()=>{ const P=buildProblem(); const rows=[['astar','Chính xác (A*)'],['abc','Nhanh (ABC)'],['auto','Tự động (ABC → A*)']].map(([m,nm])=>{ const t0=performance.now(); const R=solve(P,m,false); const ms=performance.now()-t0;
+  const sc=R.infeasible?0:R.val+R.forcedV; const st=R.infeasible?'không hợp lệ':R.status==='proved'?'tối ưu (đã chứng minh)':R.status==='astar_limit'?'chạm giới hạn, chưa có đơn':'≥ '+(sc/(R.U+R.forcedV)*100).toFixed(1).replace('.',',')+'% tối ưu';
+  return `<tr><td>${nm}</td><td class="r">${R.infeasible||R.status==='astar_limit'?'–':fmt(sc)}</td><td class="r">${ms.toFixed(0)} ms</td><td class="r">${R.astar?fmt(R.astar.expanded):'–'}</td><td>${st}</td></tr>`; });
+  $('cmpTbl').innerHTML=`<table><tr><th>Chế độ</th><th class="r">Điểm</th><th class="r">Thời gian</th><th class="r">Nút A*</th><th>Kết luận</th></tr>${rows.join('')}</table>`; },30); };
+
+// ===================== KHỞI ĐỘNG =====================
+function renderAll(){ renderMembers(); renderPot(); renderChips(); renderMenu(); renderModeInfo(); $('budget').value=state.budget; $('decay').value=String(state.decay); run(); }
+loadPreset(10); renderAll();
+let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(state.last) renderAlgo(state.last); },150); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>state.last&&renderAlgo(state.last));
+</script>
+</body>
+</html>
