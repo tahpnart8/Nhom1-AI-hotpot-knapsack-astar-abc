@@ -275,8 +275,12 @@ def run_app() -> AppTest:
     return at
 
 
+KHOI5 = ("Tổng điểm", "Mỗi người trả", "Tổng số phần")
+
+
 def metrics(at: AppTest) -> list[str]:
-    return [m.value for m in at.metric]
+    # chỉ ba ô của khối 5; khối 7 cũng có st.metric (leader cho sửa ở PR #67)
+    return [m.value for m in at.metric if m.label in KHOI5]
 
 
 def test_app_ban10_end_to_end():
