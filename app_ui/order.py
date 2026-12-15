@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from html import escape
 
 import streamlit as st
 
 from app_ui import state
-from app_ui.format import format_money, format_num1, format_pct, format_qty, format_score
+from app_ui.format import format_grams, format_money, format_num1, format_pct, format_qty, format_score
 from hotpot.data import Dish, Instance
 from hotpot.model import APPETITE_G, Problem, build_problem, cost_of, gram_of, qty
 from hotpot.solver import solve
@@ -126,6 +127,43 @@ def cert_message(res: dict) -> tuple[str, str]:
     return "error", "**Không tìm được đơn gọi hợp lệ.**"
 
 
+FULL_PCT = 97  # từ mức này trở lên thanh chuyển đỏ (docs/07 mục 4)
+BAR_COLOR = "#E8A33D"  # màu nước dùng của demo
+BAR_FULL_COLOR = "#C8243A"  # màu ớt của demo
+
+
+def bar_pct(used: float, cap: float) -> float:
+    """Phần trăm đã dùng, chặn ở 100; cap <= 0 thì coi là đầy (demo dòng 409)."""
+    return min(100.0, used / cap * 100) if cap > 0 else 100.0
+
+
+def bar_html(label: str, used_text: str, cap_text: str, pct: float) -> str:
+    """Thanh tài nguyên vẽ bằng HTML vì st.progress không đổi màu được; đỏ khi pct >= FULL_PCT."""
+    color = BAR_FULL_COLOR if pct >= FULL_PCT else BAR_COLOR
+    return (
+        '<div style="margin:6px 0 10px">'
+        '<div style="display:flex;justify-content:space-between;gap:8px;font-size:.9em">'
+        f"<span>{escape(label)}</span><b>{escape(used_text)} / {escape(cap_text)}</b></div>"
+        '<div style="height:10px;border-radius:5px;background:rgba(128,128,128,.25);overflow:hidden;'
+        'margin-top:3px">'
+        f'<div style="height:100%;width:{pct:.1f}%;border-radius:5px;background:{color}"></div>'
+        "</div></div>"
+    )
+
+
+def bars_html(inst: Instance, totals: dict) -> str:
+    """Hai thanh: "Tiền (gồm nồi)" và "Sức ăn"."""
+    money = bar_html(
+        "Tiền (gồm nồi)", format_money(totals["cost"]), format_money(inst.budget),
+        bar_pct(totals["cost"], inst.budget),
+    )  # fmt: skip
+    cap_g = sum(inst.appetites_g)
+    grams = bar_html(
+        "Sức ăn", format_grams(totals["grams"]), format_grams(cap_g), bar_pct(totals["grams"], cap_g)
+    )
+    return money + grams
+
+
 # ---- lời giải có cache ----
 
 
@@ -194,6 +232,8 @@ def render() -> None:
         return
     levels_abs = {x.dish.id: x.m + t for x, t in zip(P.dishes, res["levels"], strict=True)}
     ss["last_result"] = {"inst": inst, "P": P, "res": res, "levels_abs": levels_abs}
-    _render_metrics(totals_texts(order_totals(inst, P, res, levels_abs)))
+    totals = order_totals(inst, P, res, levels_abs)
+    _render_metrics(totals_texts(totals))
     _render_cert(res)
+    st.markdown(bars_html(inst, totals), unsafe_allow_html=True)
     st.info("Đang làm (#29)")

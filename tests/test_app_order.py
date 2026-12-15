@@ -125,6 +125,33 @@ def test_totals_add_forced_value():
     assert order.order_totals(inst, P, res, levels_abs)["score"] == 295.0
 
 
+def test_bars_ban10_both_red():
+    inst, P, res, levels_abs = fixture_case("ban_10_nguoi")
+    t = order.order_totals(inst, P, res, levels_abs)
+    assert order.bar_pct(t["cost"], inst.budget) == pytest.approx(99.6)
+    assert order.bar_pct(t["grams"], sum(inst.appetites_g)) == pytest.approx(100)
+    html = order.bars_html(inst, t)
+    assert html.count(order.BAR_FULL_COLOR) == 2 and order.BAR_COLOR not in html
+    assert "Tiền (gồm nồi)" in html and "2.988.000 đ / 3.000.000 đ" in html
+    assert "Sức ăn" in html and "4.650 g / 4.650 g" in html
+
+
+def test_bars_not_red_below_97():
+    # nghiệm ABC của bản JS cho bàn 10: 2.726.000 / 3.000.000 = 90,87%
+    pct = order.bar_pct(2_726_000, 3_000_000)
+    assert pct == pytest.approx(90.8667, abs=1e-3) and pct < order.FULL_PCT
+    assert order.BAR_COLOR in order.bar_html("Tiền", "a", "b", pct)
+    assert order.BAR_FULL_COLOR in order.bar_html("Tiền", "a", "b", 97.0)  # ngưỡng: >= 97 là đỏ
+    assert order.BAR_FULL_COLOR not in order.bar_html("Tiền", "a", "b", 96.99)
+
+
+def test_bar_pct_edges():
+    assert order.bar_pct(0, 0) == 100.0  # cap == 0 coi là đầy
+    assert order.bar_pct(10, -5) == 100.0
+    assert order.bar_pct(500, 400) == 100.0  # chặn trên
+    assert order.bar_pct(0, 400) == 0.0
+
+
 def test_cert_texts():
     kind, text = order.cert_message({"status": "proved"})
     assert kind == "success"
