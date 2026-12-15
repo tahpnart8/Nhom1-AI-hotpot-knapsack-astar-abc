@@ -26,6 +26,60 @@ SYMBOLS_NOTE = (
     "$S_d$ là trần số bước của món, tự suy ra từ sức ăn và ngân sách chứ không đặt tay."
 )
 
+VARIABLE_TEXT = (
+    "**Biến.** Mỗi món có đúng một số nguyên $s$ là số nửa phần quy đổi "
+    "(món không bán nửa phần thì $s$ là số phần). "
+    "Không bao giờ cần gọi hai nửa phần của cùng một món, vì hai nửa đắt hơn (hoặc bằng) một phần nguyên; "
+    "nên mọi lượng 0,5; 1; 1,5... đều là một số phần nguyên cộng tối đa một nửa phần, "
+    "và tiền luôn đúng giá thật ở mọi mức. **Điểm:** đĩa nguyên thứ $k$ được $r^{k-1}$ lần đĩa đầu, "
+    "nửa phần được nửa giá trị của đĩa đang dở. "
+    "Điểm giảm dần ngăn thuật toán dồn hết tiền vào một món rẻ (nếu $r = 1$, bàn 4 người chỉ còn 2 món). "
+    "Món được thích nhiều chưa chắc được gọi, vì còn phải vừa tiền và vừa sức ăn."
+)
+
+ASTAR_TEXT = (
+    r"**A\*.** Mỗi tầng của cây quyết định lượng của một món; nút con là các mức $s$ còn vừa tiền và sức ăn. "
+    r"A\* luôn lấy nút có $f$ lớn nhất, với $f$ bằng điểm đã có cộng cận trên $UB$:"
+)
+ASTAR_F = r"f = \mathrm{value} + UB, \qquad UB = \min(UB_{w}, UB_{c})"
+ASTAR_BOUNDS_TEXT = (
+    r"$UB_w$ là cận theo sức ăn (mỗi nửa phần tốn đúng nửa số gam; tham lam theo điểm trên gam, "
+    r"cho lấy phần lẻ). "
+    r"$UB_c$ là cận theo tiền; mỗi bước được tính bằng giá rẻ nhất mà một bước có thể tốn "
+    r"(nhỏ nhất của giá nửa phần và phần còn lại của giá). "
+    r"Hai cận đều không thấp hơn điểm thật còn kiếm được, nên heuristic là admissible "
+    r"và nút đích đầu tiên được lấy ra là tối ưu. "
+    r"Cận được tính nhanh bằng mảng cộng dồn theo tầng nhưng cho đúng cùng giá trị. "
+    r"Giới hạn trong app đếm theo **số nút sinh ra**: chế độ Chính xác (A\*) "
+    r"tối đa 2.500.000 nút hoặc 3 giây."
+)
+
+ABC_TEXT = (
+    "**ABC.** Mỗi nguồn thức ăn là một đơn gọi, tức vector nguyên $(s_1, \\dots, s_n)$. "
+    "Ba pha ong thợ, ong quan sát, ong trinh sát theo Karaboga. "
+    "Bước lân cận dùng đúng công thức (2.2), rồi làm tròn và kẹp vào khoảng cho phép:"
+)
+ABC_V = r"v_j = s_j + \varphi \, (s_j - s_{k,j}), \qquad \varphi \in [-1, 1]"
+ABC_TAIL_TEXT = (
+    "Nghiệm vượt giới hạn được sửa bằng cách bớt nửa phần kém đáng giá nhất, "
+    "rồi thêm lại nửa phần đáng giá nhất còn vừa. Fitness là tổng điểm. "
+    "Tham số mặc định: SN = 20, limit = 40, MCN = 150."
+)
+
+AUTO_TEXT = (
+    r"**Tự động (thiết kế của nhóm).** ABC cho đơn gọi $L$ trước; rồi A\* chạy với $L$ làm đơn đã có, "
+    r"cắt mọi nhánh có $f \le L$ và luôn giữ cận trên $U$ (tối đa 1.500.000 nút sinh ra hoặc 1,5 giây). "
+    r"Có ba kết cục: A\* tìm được đơn tốt hơn (đơn đó đã được chứng minh tối ưu); "
+    r"A\* duyệt hết mà không vượt $L$ (đơn của ABC được chứng minh tối ưu); "
+    r"hoặc A\* chạm giới hạn (giữ đơn của ABC và báo đạt ít nhất bao nhiêu phần trăm mức tốt nhất). "
+    r"Tỉ lệ đó tính bằng công thức sau, với $F$ là điểm của các món đã ghim:"
+)
+AUTO_RATIO = r"\frac{L + F}{U + F}"
+AUTO_CLOSING = (
+    r"ABC một mình không biết mình cách tối ưu bao xa; A\* một mình có thể chưa kịp ra đơn. "
+    r"Ghép lại thì luôn có đơn ngay và luôn biết đơn tốt đến đâu."
+)
+
 
 def _render_formulas() -> None:
     """Phần Công thức: mỗi dòng một lời gọi st.latex, kèm chú thích ký hiệu."""
@@ -35,8 +89,23 @@ def _render_formulas() -> None:
     st.markdown(SYMBOLS_NOTE)
 
 
+def _render_explanations() -> None:
+    """Các phần Biến, A*, ABC, Tự động (docs/01 mục 2 và 6, docs/02, docs/03, docs/04 mục 1)."""
+    st.markdown(VARIABLE_TEXT)
+    st.markdown(ASTAR_TEXT)
+    st.latex(ASTAR_F)
+    st.markdown(ASTAR_BOUNDS_TEXT)
+    st.markdown(ABC_TEXT)
+    st.latex(ABC_V)
+    st.markdown(ABC_TAIL_TEXT)
+    st.markdown(AUTO_TEXT)
+    st.latex(AUTO_RATIO)
+    st.markdown(AUTO_CLOSING)
+
+
 def render() -> None:
     """Khối 9: Mô hình đang chạy, nằm trong expander đóng sẵn (chốt 73)."""
     st.subheader("Mô hình đang chạy")
     with st.expander("Xem công thức và cách app tìm đơn gọi", expanded=False):
         _render_formulas()
+        _render_explanations()
