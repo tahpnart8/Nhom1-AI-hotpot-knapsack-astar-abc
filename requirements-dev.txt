@@ -1,0 +1,6 @@
+# Chỉ cho máy chạy phân tích thực nghiệm (P6-E5); CI không cài.
+-r requirements.txt
+ruff
+jupyter
+nbconvert
+tabulate

@@ -39,7 +39,7 @@
 
 ## Giai đoạn 6 – Thực nghiệm (Phát)
 
-- [ ] `experiments/generator.py` + `make_datasets.py` (D1–D3; D4 tuỳ chọn). Nhóm chốt công thức `weak`/`strong`/`both` trước.
+- [ ] `experiments/generator.py` + `make_datasets.py` (D1–D3; D4 không làm). Nhóm chốt công thức `weak`/`strong`/`both` trước.
 - [ ] `compute_opt.py` → `data/opt.csv`.
 - [ ] `run.py` (append, resume, `--pilot`, `check_feasible`).
 - [ ] Chạy pilot, ước lượng thời gian, sửa lỗi.

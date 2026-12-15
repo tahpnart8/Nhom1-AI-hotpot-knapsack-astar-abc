@@ -29,7 +29,7 @@ Trang minh hoạ có chạy thử pilot: `reference/quy_trinh_thuc_nghiem.html`.
 | # | Bước | Chủ đề khung | Đầu ra | Mục |
 |---|---|---|---|---|
 | 1 | Đặt câu hỏi Q1–Q4 | Mục tiêu rõ ràng | Đoạn mở đầu 4.1 | 4.1 |
-| 2 | Chuẩn bị bộ dữ liệu D1–D4, tính OPT | Bài toán xác định rõ | `data/instances/*.json`, `data/opt.csv` | 4.1.1 |
+| 2 | Chuẩn bị bộ dữ liệu D1–D3, tính OPT | Bài toán xác định rõ | `data/instances/*.json`, `data/opt.csv` | 4.1.1 |
 | 3 | Chốt thuật toán và tham số (A\*, ABC, tham lam đối chứng) | Thuật toán phù hợp | `experiments/configs/scenarios.yaml`, mã commit | 4.1.2 |
 | 4 | Chọn chỉ số đo | Chỉ số phù hợp | Bảng định nghĩa chỉ số | 4.1.3 |
 | 5 | Thiết kế kịch bản KB1–KB6, tính tổng số lần chạy | Thiết kế hiệu quả | Bảng kịch bản | 4.1.2 |
@@ -57,7 +57,7 @@ Chi tiết bộ sinh và schema ở `06-du-lieu.md`. Tóm tắt:
 - D1: 30 bộ nhỏ, để kiểm chứng.
 - D2: 150 bộ, để đo quy mô: n ∈ {20…120} × {4, 10, 20} người.
 - D3: 90 bộ, để đo độ khó: 3 kiểu điểm × 3 kiểu độ chật, n = 40, 10 người.
-- D4: kinh điển 0/1, tuỳ chọn.
+- D4: không làm (đã chốt).
 
 ## 5. Kịch bản và khối lượng chạy
 
@@ -67,9 +67,10 @@ Chi tiết bộ sinh và schema ở `06-du-lieu.md`. Tóm tắt:
 | KB2 | Quy mô tăng thì sao? | D2 (150) | n × số người | như KB1 | 4.800 | 4.2–4.4 |
 | KB3 | Dữ liệu khó hơn thì sao? | D3 (90) | kiểu điểm × độ chật | như KB1 | 2.880 | 4.2–4.4 |
 | KB4 | Tham số ABC | Tập con 20 bộ (10 bộ n = 40, 10 bộ n = 80) | SN {10, 20, 40} × limit {5, 10, 20, 40, 100}; thêm MCN {50, 100, 150, 300} | ABC × 30 | 9.000 (+ MCN) | 4.5 |
-| KB5 | Heuristic A\* | D2, n ≤ 60 (60 bộ) | cận: chỉ gam / chỉ tiền / min hai cận | A\* | 180 | 4.5 |
+| KB5 | Heuristic A\* | D2, n ≤ 60 (90 bộ) | cận: chỉ gam / chỉ tiền / min hai cận | A\* | 270 | 4.5 |
 | KB6 | Hệ số r | D3 (90) | r ∈ {0,5; 0,6; 0,7; 0,8} | A\*, ABC × 30 | 11.160 | 4.5 |
-| | | | | **Tổng** | **≈ 29.000** | |
+| KB7 | A\* thuần vs ABC → A\* | 30 bộ strong của D3 | chế độ | A\*, auto | 60 | 4.4.1, 4.6 |
+| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN, xem `12` chốt 84) | **30.930** | |
 
 Phần nặng nhất là **KB6 và KB4**. KB1–KB3 khoảng 8.640 lần chạy. Nếu không kịp thời gian: KB6 chỉ dùng 3 bộ mỗi ô (thay vì 10) hoặc 20 seed, KB4 dùng 20 seed. **Ghi rõ trong báo cáo.**
 
@@ -141,7 +142,7 @@ code_version, timestamp
 
 | Mục | Bảng / hình |
 |---|---|
-| 4.1.1 | Bảng mô tả D1–D4 (số món, số người, ngân sách, kiểu, số bộ) |
+| 4.1.1 | Bảng mô tả D1–D3 (số món, số người, ngân sách, kiểu, số bộ) |
 | 4.1.2 | Bảng KB1–KB6; bảng cấu hình máy và tham số |
 | 4.1.3 | Bảng chỉ số và phương pháp thống kê |
 | 4.2 | Câu "A\* trùng OPT trên 30/30 bộ D1". Bảng A\* theo n × số người: tỉ lệ xong, thời gian trung vị, nút trung vị, open_max, bộ nhớ. Bảng theo kiểu điểm × độ chật. Hình thời gian và số nút theo n (thang log), mỗi đường một cỡ bàn |

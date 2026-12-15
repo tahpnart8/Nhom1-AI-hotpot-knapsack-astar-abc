@@ -37,13 +37,16 @@ def load_menu(path: str) -> list[Dish]:
     raise NotImplementedError
 
 
-def load_broths(path: str) -> dict[str, int]:
-    """Đọc data/broths_demo.csv thành {tên vị: giá}."""
+def load_broths(path: str) -> dict[str, dict]:
+    """Đọc file vị nồi thành {id: {"name": tên, "price": giá}} (docs/12 chốt 25)."""
     raise NotImplementedError
 
 
 def load_preset(path: str, name: str, dishes: list[Dish]) -> Instance:
-    """Đọc một bàn mẫu ("ban_4_nguoi" hoặc "ban_10_nguoi") trong data/presets_demo.json."""
+    """Đọc một bàn mẫu trong data/presets_demo.json.
+
+    Vị nồi đọc từ broths_demo.csv cùng thư mục (docs/12 chốt 4, 26).
+    """
     raise NotImplementedError
 
 

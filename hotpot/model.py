@@ -36,6 +36,7 @@ class Problem:
     forced_value: float
     budget: int
     infeasible: bool
+    r: float  # hệ số giảm, để to_order tính điểm tuyệt đối khi có ghim (docs/12 chốt 7)
 
 
 def qty(d: Dish, s: int) -> float:

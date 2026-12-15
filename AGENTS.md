@@ -20,6 +20,7 @@ Một bàn 4 đến 10 người (thực nghiệm tới 20) bình chọn món (0 
 | Cấu trúc code, **chữ ký hàm**, dữ liệu, test | `docs/05-kien-truc-code.md` |
 | Dữ liệu · app · thực nghiệm · lộ trình | `docs/06` · `docs/07` · `docs/08` · `docs/09` |
 | Lý do thiết kế, câu hỏi bảo vệ, nguồn | `docs/10` · tài liệu của thầy: `docs/11` |
+| **Chi tiết đã chốt (thắng mọi tài liệu khác khi khác nhau)** | `docs/12-chot-chi-tiet.md` |
 | Ai làm việc gì, sở hữu file nào | `workflow/plan/README.md` |
 
 Code tham chiếu đã kiểm chứng: `reference/demo_chot_mon_lau.html`. Khi port sang Python, **bám đúng logic file này**. Kết quả chuẩn: `tests/fixtures/expected_demo.json`.

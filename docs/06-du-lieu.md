@@ -88,7 +88,7 @@ Cơ sở: Pisinger (2005). Dữ liệu càng tương quan giữa giá trị và 
 |---|---|
 | `rand` | Bình chọn như 3.2, chọn món ngẫu nhiên đều. Dạng dễ nhất. |
 | `weak` | Món được chọn để thích với xác suất tỉ lệ `0.5 + price / max_price`, nên món đắt được thích nhiều hơn một chút. |
-| `strong` | Mỗi lượt thích chọn món **đắt nhất trong 3 món ngẫu nhiên**; sau đó mọi món có ít nhất một phiếu được đặt `V_d = max(1, round(price_d / 40_000))` (thay cho tổng phiếu × 10), tức điểm gần tỉ lệ với giá. Cận của A\* kém sắc vì mọi món "đáng giá" gần như nhau. |
+| `strong` | Mỗi lượt thích chọn món **đắt nhất trong 3 món ngẫu nhiên** mà người đó chưa thích; sau đó mọi món có ít nhất một phiếu được đặt `V_override[d] = 10 · max(1, round_half_up(price_d / 40_000))` (V_d cuối, đã gồm ×10; `12` chốt 2, 19). Điểm gần tỉ lệ với giá nên cận của A\* kém sắc. |
 
 **Đã chốt (2026-12-15):** `strong` theo đúng bản pilot JS (`reference/quy_trinh_thuc_nghiem.html`, hàm `generate`); `weak` và `both` theo bảng trên và mục 3.4. Bản thử Python cho thấy `strong` làm A\* chạm giới hạn từ n = 40 với bàn 10–20 người, đúng mục đích của D3.
 
