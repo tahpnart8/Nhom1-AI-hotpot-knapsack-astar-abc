@@ -7,6 +7,7 @@ import streamlit as st
 from app_ui import state
 
 APPETITE_LABELS = {"it": "Ăn ít", "vua": "Ăn vừa", "nhieu": "Ăn nhiều"}
+MENU_LABELS = {"demo": "Menu minh hoạ", "that": "Menu thực tế"}
 
 
 # ---- phần thuần (không đụng st) để test ----
@@ -51,6 +52,19 @@ def add_member(members: list[dict], votes: dict, name: str) -> str:
     return name
 
 
+def menu_reset_values(members: list[dict]) -> dict:
+    """Đổi menu thì id món khác nhau: xoá phiếu, ghim, bỏ món và kết quả cũ (docs/12 chốt 74)."""
+    return {
+        "votes": {m["name"]: {} for m in members},
+        "pins": {},
+        "bans": set(),
+        "last_result": None,
+        "compare_result": None,
+        "curve_result": None,
+        "active_member": 0,
+    }
+
+
 # ---- callback và giao diện ----
 
 
@@ -62,6 +76,20 @@ def _refresh_widgets() -> None:
 
 def _on_preset(name: str) -> None:
     st.session_state["table_pending"] = not state.apply_preset(name)
+
+
+def _on_menu_source() -> None:
+    ss = st.session_state
+    new = ss["table_menu"]
+    if new == ss["menu_source"]:
+        return
+    if not state.MENU_PATHS[new].exists():  # menu thực tế do việc #34 đưa vào
+        ss["table_menu"] = ss["menu_source"]
+        st.toast("Menu thực tế chưa có dữ liệu (#34)")
+        return
+    ss["menu_source"] = new
+    ss.update(menu_reset_values(ss["members"]))
+    state.clear_widget_keys()
 
 
 def _on_rename(i: int) -> None:
@@ -105,6 +133,12 @@ def render() -> None:
     b4.button("Bàn mẫu 4 người", key="table_preset_4", on_click=_on_preset, args=("ban_4_nguoi",))
     if ss.pop("table_pending", False):
         st.info(state.PENDING_MSG)
+
+    ss.setdefault("table_menu", ss["menu_source"])
+    st.radio(
+        "Menu", list(MENU_LABELS), format_func=MENU_LABELS.get, key="table_menu", horizontal=True,
+        on_change=_on_menu_source,
+    )  # fmt: skip
 
     for i, m in enumerate(members):
         # Gán sẵn rồi tạo widget không có value= (tránh cảnh báo của Streamlit)
