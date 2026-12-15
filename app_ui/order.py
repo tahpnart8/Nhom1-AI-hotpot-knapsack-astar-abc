@@ -12,9 +12,17 @@ from html import escape
 import streamlit as st
 
 from app_ui import state
-from app_ui.format import format_grams, format_money, format_num1, format_pct, format_qty, format_score
+from app_ui.format import (
+    format_grams,
+    format_money,
+    format_num1,
+    format_order_text,
+    format_pct,
+    format_qty,
+    format_score,
+)
 from hotpot.data import Dish, Instance
-from hotpot.model import APPETITE_G, Problem, build_problem, cost_of, gram_of, qty
+from hotpot.model import APPETITE_G, DishLevels, Problem, build_problem, cost_of, gram_of, qty, value_of
 from hotpot.solver import solve
 
 MSG_NO_POT_MONEY = "Ngân sách chưa đủ tiền nồi"
@@ -164,6 +172,43 @@ def bars_html(inst: Instance, totals: dict) -> str:
     return money + grams
 
 
+def sorted_rows(P: Problem, levels_abs: dict[str, int]) -> list[tuple[DishLevels, int]]:
+    """Các món có s > 0, theo thứ tự nhóm món (như lúc xuất hiện đầu tiên trong menu) rồi s giảm dần.
+
+    So theo s (số nửa phần), không theo lượng; cùng nhóm cùng s thì giữ thứ tự menu (demo dòng 427).
+    """
+    cat_index: dict[str, int] = {}
+    for x in P.dishes:
+        cat_index.setdefault(x.dish.cat, len(cat_index))
+    rows = [(x, levels_abs[x.dish.id]) for x in P.dishes if levels_abs.get(x.dish.id, 0) > 0]
+    return sorted(rows, key=lambda row: (cat_index[row[0].dish.cat], -row[1]))
+
+
+def pin_label(x: DishLevels) -> str | None:
+    """Nhãn "ghim ≥ 1 phần" của món đang ghim (m > 0); không ghim thì None."""
+    return f"ghim ≥ {format_qty(qty(x.dish, x.m))}" if x.m > 0 else None
+
+
+def row_texts(x: DishLevels, s: int, r: float) -> dict[str, str]:
+    """Chữ của một hàng món: tên, dòng phụ, Lượng, Tiền, Điểm (các hàm model chỉ để hiển thị)."""
+    d = x.dish
+    return {
+        "name": d.name,
+        "sub": f"{format_order_text(s, d.half)} · {format_grams(gram_of(d, s))}",
+        "qty": format_num1(qty(d, s)),
+        "cost": format_money(cost_of(d, s)),
+        "score": format_score(value_of(d, s, x.V, r)),
+    }
+
+
+def pot_row_texts(
+    pot_size: int, broth_ids: list[str], broths: dict[str, dict], pot_price: int
+) -> dict[str, str]:
+    """Dòng nồi đầu bảng: số ngăn, tên các vị của các ngăn đang dùng, tiền nồi."""
+    names = [broths[b]["name"] for b in broth_ids[:pot_size]]
+    return {"title": f"Nồi {pot_size} ngăn", "sub": ", ".join(names), "cost": format_money(pot_price)}
+
+
 # ---- lời giải có cache ----
 
 
@@ -186,6 +231,16 @@ def _on_unpin(dish_id: str) -> None:
     st.session_state["pins"].pop(dish_id, None)
 
 
+def _on_keep(dish_id: str, s: int) -> None:
+    st.session_state["pins"][dish_id] = s  # mức tuyệt đối s, không phải phần thêm t
+
+
+def _on_ban(dish_id: str) -> None:
+    ss = st.session_state
+    ss["bans"] = set(ss["bans"]) | {dish_id}
+    ss["pins"].pop(dish_id, None)  # món đã bỏ thì không còn ghim (demo dòng 430)
+
+
 def _render_pins(menu: list[Dish]) -> None:
     """Chốt 51: vô nghiệm do ghim thì vẫn liệt kê món đang ghim để người dùng gỡ được."""
     by_id = {d.id: d for d in menu}
@@ -196,6 +251,36 @@ def _render_pins(menu: list[Dish]) -> None:
         c_name, c_btn = st.columns([3, 1.4], vertical_alignment="center")
         c_name.markdown(f"**{d.name}** · ghim ≥ {format_qty(qty(d, s))}")
         c_btn.button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,))
+
+
+TABLE_COLS = [3.2, 0.8, 1.2, 0.8, 2.2]
+
+
+def _render_table(inst: Instance, P: Problem, levels_abs: dict[str, int], broths: dict[str, dict]) -> None:
+    ss = st.session_state
+    head = st.columns(TABLE_COLS)
+    for col, title in zip(head, ["Món", "Lượng", "Tiền", "Điểm", ""], strict=True):
+        col.markdown(f"**{title}**" if title else "")
+    pot = pot_row_texts(ss["pot_size"], ss["broths"], broths, inst.pot_price)
+    c = st.columns(TABLE_COLS, vertical_alignment="center")
+    c[0].markdown(f"**{pot['title']}**")
+    c[0].caption(pot["sub"])
+    c[2].write(pot["cost"])
+    for x, s in sorted_rows(P, levels_abs):
+        dish_id = x.dish.id
+        t = row_texts(x, s, inst.r)
+        c = st.columns(TABLE_COLS, vertical_alignment="center")
+        label = pin_label(x)
+        c[0].markdown(f"**{t['name']}**" + (f" :orange[{label}]" if label else ""))
+        c[0].caption(t["sub"])
+        c[1].write(t["qty"])
+        c[2].write(t["cost"])
+        c[3].write(t["score"])
+        if x.m > 0:
+            c[4].button("Bỏ ghim", key=f"order_unpin_{dish_id}", on_click=_on_unpin, args=(dish_id,))
+        else:
+            c[4].button("Giữ lượng này", key=f"order_keep_{dish_id}", on_click=_on_keep, args=(dish_id, s))
+        c[4].button("Bỏ món", key=f"order_ban_{dish_id}", on_click=_on_ban, args=(dish_id,))
 
 
 def _render_metrics(texts: dict[str, str] | None) -> None:
@@ -236,4 +321,4 @@ def render() -> None:
     _render_metrics(totals_texts(totals))
     _render_cert(res)
     st.markdown(bars_html(inst, totals), unsafe_allow_html=True)
-    st.info("Đang làm (#29)")
+    _render_table(inst, P, levels_abs, broths)

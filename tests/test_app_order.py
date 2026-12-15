@@ -152,6 +152,60 @@ def test_bar_pct_edges():
     assert order.bar_pct(0, 400) == 0.0
 
 
+# ---- bảng món ----
+
+ROWS_BAN10 = "bo1 bo3 bo2 he1 hs2 hs3 hs6 vd1 vd2 vd3 rn4 rn5 tb2 tb3 tb1 ml1 ml4".split()
+
+
+def test_rows_order_ban10():
+    inst, P, res, levels_abs = fixture_case("ban_10_nguoi")
+    rows = order.sorted_rows(P, levels_abs)
+    assert [x.dish.id for x, _ in rows] == ROWS_BAN10
+    assert all(s > 0 for _, s in rows)
+    # s giảm dần trong nhóm: ba chỉ bò (s = 6) trước bò viên (2) trước bò cuộn (1); tb3 (2) trước tb1 (1)
+    s_of = {x.dish.id: s for x, s in rows}
+    assert s_of["bo3"] > s_of["bo2"] and s_of["tb3"] > s_of["tb1"]
+
+
+def test_row_texts():
+    inst, P, res, levels_abs = fixture_case("ban_10_nguoi")
+    by_id = {x.dish.id: (x, s) for x, s in order.sorted_rows(P, levels_abs)}
+
+    def texts(dish_id):
+        x, s = by_id[dish_id]
+        return order.row_texts(x, s, inst.r)
+
+    bo1 = texts("bo1")
+    assert bo1["sub"] == "3 phần · 600 g" and bo1["qty"] == "3"
+    assert bo1["cost"] == "507.000 đ" and bo1["score"] == "196"
+    bo2 = texts("bo2")
+    assert bo2["sub"] == "1 nửa phần · 90 g" and bo2["qty"] == "0,5"
+    assert bo2["cost"] == "120.000 đ" and bo2["score"] == "15"
+    assert texts("tb2")["sub"] == "3 phần · 300 g"  # món không có nửa phần: s phần
+    # fixture có hs2 s = 6; ví dụ docs/07 mục 4 là s = 5, nên gọi thẳng hàm với s = 5
+    hs2 = order.row_texts(by_id["hs2"][0], 5, inst.r)
+    assert hs2["sub"] == "2 phần + 1 nửa phần · 450 g" and hs2["qty"] == "2,5"
+    assert texts("hs2")["sub"] == "3 phần · 540 g"
+
+
+def test_pot_row_texts():
+    broths = state.get_broths()
+    row = order.pot_row_texts(4, ["mala", "cachua", "nam", "xuong"], broths, 356_000)
+    assert row["title"] == "Nồi 4 ngăn" and row["cost"] == "356.000 đ"
+    assert row["sub"] == "Mala cay, Cà chua, Nấm, Xương hầm"
+    # chỉ lấy pot_size vị đầu
+    assert order.pot_row_texts(2, ["nam", "mala", "xuong"], broths, 188_000)["sub"] == "Nấm, Mala cay"
+
+
+def test_pin_label():
+    for m, label in [(2, "ghim ≥ 1 phần"), (1, "ghim ≥ 0,5 phần")]:
+        P = build_problem(table_inst("ban_10_nguoi", pins={"bo2": m}))
+        x = next(x for x in P.dishes if x.dish.id == "bo2")
+        assert x.m == m and order.pin_label(x) == label
+    other = next(x for x in P.dishes if x.dish.id == "bo1")
+    assert order.pin_label(other) is None
+
+
 def test_cert_texts():
     kind, text = order.cert_message({"status": "proved"})
     assert kind == "success"
