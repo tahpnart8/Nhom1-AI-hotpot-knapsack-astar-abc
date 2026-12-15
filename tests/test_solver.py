@@ -112,12 +112,20 @@ def test_limits_passed_to_astar_mode_astar(monkeypatch, quick, tl, nl):
 
 # ---------- bài vô nghiệm, mode lạ ----------
 
-@pytest.mark.parametrize("mode", ["abc", "astar"])
-def test_vo_nghiem(mode):
+@pytest.mark.parametrize("mode", ["abc", "astar", "auto"])
+def test_vo_nghiem(mode, monkeypatch):
     _, P = _infeasible_problem()
+
+    def boom(*a, **kw):
+        raise AssertionError("không được chạy thuật toán trên bài vô nghiệm")
+
+    monkeypatch.setattr(solver, "abc", boom)
+    monkeypatch.setattr(solver, "astar", boom)
     res = solve(P, mode)
     assert set(res) == KEYS
-    assert res["status"] == "infeasible" and res["levels"] == [] and res["value"] == 0
+    assert res["status"] == "infeasible" and res["levels"] == [] and res["value"] == 0.0
+    assert res["U"] == 0.0 and res["ratio"] is None and res["abc"] is None and res["astar"] is None
+    assert res["mode"] == mode and res["time_s"] >= 0
 
 
 def test_mode_la():
@@ -193,13 +201,6 @@ def test_auto_ratio_cong_phan_ghim():
     res = solve(P, "auto")
     expected = (res["value"] + P.forced_value) / (res["U"] + P.forced_value)
     assert res["ratio"] == pytest.approx(expected)
-
-
-def test_auto_vo_nghiem():
-    _, P = _infeasible_problem()
-    res = solve(P, "auto")
-    assert set(res) == KEYS
-    assert res["status"] == "infeasible" and res["levels"] == [] and res["value"] == 0
 
 
 @pytest.mark.parametrize("quick, tl, nl", [(False, 1.5, 1_500_000), (True, 0.15, 200_000)])
