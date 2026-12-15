@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from hotpot.astar import astar
 from hotpot.data import Dish, Instance, load_menu, load_preset
 from hotpot.model import build_problem, check_feasible, to_order
 from hotpot.reference import _status_of, solve_reference
@@ -133,3 +134,24 @@ def test_reference_small_budget(menu):
     P, res = solve(inst, budget=500_000)
     assert res["value"] == pytest.approx(160.8, abs=1e-6)
     check_solution(inst, P, res)
+
+
+@pytest.mark.parametrize(
+    "name, changes",
+    [
+        ("ban_4_nguoi", {}),
+        ("ban_10_nguoi", {}),
+        ("ban_10_nguoi", {"pins": {"bo2": 2}}),
+        ("ban_10_nguoi", {"bans": {"bo1"}}),
+    ],
+    ids=["ban_4", "ban_10", "ghim_bo2", "bo_bo1"],
+)
+def test_reference_matches_astar(menu, name, changes):
+    """A* (tự cài đặt) và PuLP (thước đo) phải ra cùng giá trị tối ưu."""
+    P = build_problem(table(menu, name, **changes))
+    try:
+        a = astar(P, time_limit=60, node_limit=3_000_000)
+    except NotImplementedError:
+        pytest.skip("Chờ P3-B1 (astar) vào main")
+    assert a["status"] == "optimal"
+    assert a["value"] == pytest.approx(solve_reference(P)["value"], abs=1e-6)
