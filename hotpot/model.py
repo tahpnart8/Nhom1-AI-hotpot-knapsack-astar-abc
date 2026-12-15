@@ -56,11 +56,17 @@ def gram_of(d: Dish, s: int) -> float:
 
 
 def utility(q: float, r: float) -> float:
-    raise NotImplementedError
+    """u(q, r) giảm dần: đĩa nguyên thứ k được r^(k-1), nửa đĩa được nửa giá trị đĩa dở (docs/01 mục 3)."""
+    u, k = 0.0, 0
+    while q - k >= 1:
+        u += r**k
+        k += 1
+    return u + (q - k) * r**k
 
 
 def value_of(d: Dish, s: int, V: int, r: float) -> float:
-    raise NotImplementedError
+    """Điểm của mức s; V là V_d đã nhân 10 (tổng phiếu × 10, docs/12 chốt 1)."""
+    return V * utility(qty(d, s), r)
 
 
 def build_problem(inst: Instance, budget: int | None = None) -> Problem:
