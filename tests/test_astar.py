@@ -253,3 +253,36 @@ def test_astar_time_limit_0():
     assert res["status"] == "limit"
     assert res["nodes_expanded"] == 0
     assert res["upper_bound"] == pytest.approx(res["root_ub"], abs=1e-6)
+
+
+# ---------- bài vô nghiệm ----------
+
+def test_astar_vo_nghiem():
+    P = _problem([_levels(DISH_A, 20, 0), _levels(DISH_B, 10, 0)], -88000, 500.0)
+    assert P.infeasible
+    res = astar(P)
+    assert res["status"] == "infeasible"
+    assert res["value"] == 0.0
+    assert res["levels"] == []
+    assert res["upper_bound"] == 0.0
+    assert res["root_ub"] == 0.0
+    assert res["nodes_generated"] == res["nodes_expanded"] == res["open_max"] == 0
+    assert root_upper_bound(P) == 0.0
+    for bound in ("gram", "money"):
+        assert astar(P, bound=bound)["status"] == "infeasible"
+        assert root_upper_bound(P, bound) == 0.0
+
+
+def test_astar_bound_khong_hop_le():
+    with pytest.raises(ValueError):
+        astar(_small_problem(), bound="abc")
+
+
+def test_astar_ngan_sach_vua_het():
+    # cap_money = 0: chỉ đơn rỗng hợp lệ
+    P = _problem([_levels(DISH_A, 20, 0), _levels(DISH_B, 10, 0)], 0, 500.0)
+    res = astar(P)
+    assert res["status"] == "optimal"
+    assert res["value"] == 0.0
+    assert res["root_ub"] == 0.0
+    assert res["levels"] == [0, 0]

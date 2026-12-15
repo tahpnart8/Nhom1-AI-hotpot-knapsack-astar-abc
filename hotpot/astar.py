@@ -103,6 +103,8 @@ def astar(
     t0 = time.perf_counter()
     D = len(P.dishes)
     L = -math.inf if incumbent is None else float(incumbent)  # điểm của đơn đã biết (từ ABC)
+    if P.infeasible:  # JS dòng 282; chốt 13: levels = [], value = 0
+        return _result([], 0.0, "infeasible", t0, 0, 0, 0, 0.0, 0.0)
     order, ub = _prepare(P, bound)
     dishes = P.dishes
 
@@ -169,5 +171,7 @@ def astar(
 def root_upper_bound(P: Problem, bound: str = "min") -> float:
     """Chỉ tính cận gốc UB, không tìm kiếm (dùng cho chế độ abc của solver)."""
     _check_bound(bound)
+    if P.infeasible:  # JS kiểm vô nghiệm (dòng 282) trước boundOnly (dòng 300)
+        return 0.0
     _, ub = _prepare(P, bound)
     return ub(0, P.cap_money, P.cap_gram)
