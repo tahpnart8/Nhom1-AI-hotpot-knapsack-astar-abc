@@ -73,6 +73,23 @@ def _prepare(P: Problem, bound: str) -> tuple[list[int], Callable[[int, float, f
     return order, ub
 
 
+def _result(
+    levels: list[int], value: float, status: str, t0: float, expanded: int,
+    generated: int, open_max: int, upper_bound: float, root_ub: float,
+) -> dict:
+    return {
+        "levels": levels,
+        "value": value,
+        "status": status,
+        "time_s": time.perf_counter() - t0,
+        "nodes_expanded": expanded,
+        "nodes_generated": generated,
+        "open_max": open_max,
+        "upper_bound": upper_bound,
+        "root_ub": root_ub,
+    }
+
+
 def astar(
     P: Problem,
     time_limit: float = 60,
@@ -85,7 +102,7 @@ def astar(
     _check_bound(bound)
     t0 = time.perf_counter()
     D = len(P.dishes)
-    L = -math.inf
+    L = -math.inf if incumbent is None else float(incumbent)  # điểm của đơn đã biết (từ ABC)
     order, ub = _prepare(P, bound)
     dishes = P.dishes
 
@@ -132,22 +149,16 @@ def astar(
         if len(heap) > open_max:
             open_max = len(heap)
 
+    if status == "incumbent_optimal":
+        # chốt 12: A* không tự có đơn, đơn là của nguồn incumbent
+        return _result([], L, status, t0, expanded, len(K), open_max, U, root_ub)
     levels = [0] * D
     nid = goal
     while nid > 0:  # truy vết về gốc (JS dòng 313); goal = -1 thì bỏ qua
         levels[order[K[nid] - 1]] = LV[nid]
         nid = PAR[nid]
-    return {
-        "levels": levels,
-        "value": VAL[goal] if goal >= 0 else 0.0,
-        "status": status,
-        "time_s": time.perf_counter() - t0,
-        "nodes_expanded": expanded,
-        "nodes_generated": len(K),
-        "open_max": open_max,
-        "upper_bound": U,
-        "root_ub": root_ub,
-    }
+    value = VAL[goal] if goal >= 0 else 0.0
+    return _result(levels, value, status, t0, expanded, len(K), open_max, U, root_ub)
 
 
 def root_upper_bound(P: Problem, bound: str = "min") -> float:

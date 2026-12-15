@@ -183,3 +183,39 @@ def test_astar_khong_co_mon():
     assert res["levels"] == []
     assert res["nodes_generated"] == 1
     assert res["nodes_expanded"] == 0
+
+
+# ---------- incumbent ----------
+
+@pytest.mark.parametrize("seed", range(10))
+def test_astar_incumbent_bang_opt(seed):
+    P = _random_problem(seed)
+    opt = _brute_force(P)
+    plain = astar(P)
+    res = astar(P, incumbent=opt)
+    # chốt 12: value = L, upper_bound = L, levels = []
+    assert res["status"] == "incumbent_optimal"
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+    assert res["upper_bound"] == pytest.approx(opt, abs=1e-6)
+    assert res["levels"] == []
+    assert res["open_max"] <= plain["open_max"]
+    assert res["root_ub"] == pytest.approx(plain["root_ub"], abs=1e-6)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_astar_incumbent_thap_hon_opt(seed):
+    P = _random_problem(seed)
+    opt = _brute_force(P)
+    res = astar(P, incumbent=opt - 5)
+    assert res["status"] == "optimal"
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+    assert _feasible(P, res["levels"])
+
+
+def test_astar_incumbent_cao_hon_can_goc():
+    P = _small_problem()
+    res = astar(P, incumbent=1000)
+    assert res["status"] == "incumbent_optimal"
+    assert res["nodes_generated"] == 1  # gốc vẫn được tạo nhưng không vào OPEN
+    assert res["nodes_expanded"] == 0
+    assert res["open_max"] == 0
