@@ -1,0 +1,431 @@
+{
+ "meta": {
+  "id": "D2_n40_p4_rand_base_s10",
+  "dataset": "D2",
+  "n": 40,
+  "people": 4,
+  "score": "rand",
+  "tight": "base",
+  "seed": 10,
+  "generator_version": "1.0+numpy2.4.4"
+ },
+ "r": 0.6,
+ "budget": 1200000,
+ "pot_price": 188000,
+ "dishes": [
+  {
+   "id": "d01",
+   "name": "Món 1",
+   "cat": "Bò",
+   "price": 177000,
+   "g": 120,
+   "half": true,
+   "hp": 97000
+  },
+  {
+   "id": "d02",
+   "name": "Món 2",
+   "cat": "Heo",
+   "price": 116000,
+   "g": 240,
+   "half": true,
+   "hp": 64000
+  },
+  {
+   "id": "d03",
+   "name": "Món 3",
+   "cat": "Hải sản",
+   "price": 173000,
+   "g": 120,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d04",
+   "name": "Món 4",
+   "cat": "Viên & đậu hũ",
+   "price": 77000,
+   "g": 260,
+   "half": true,
+   "hp": 42000
+  },
+  {
+   "id": "d05",
+   "name": "Món 5",
+   "cat": "Rau & nấm",
+   "price": 51000,
+   "g": 240,
+   "half": true,
+   "hp": 28000
+  },
+  {
+   "id": "d06",
+   "name": "Món 6",
+   "cat": "Tinh bột",
+   "price": 43000,
+   "g": 130,
+   "half": true,
+   "hp": 24000
+  },
+  {
+   "id": "d07",
+   "name": "Món 7",
+   "cat": "Món lạ",
+   "price": 64000,
+   "g": 100,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d08",
+   "name": "Món 8",
+   "cat": "Bò",
+   "price": 140000,
+   "g": 260,
+   "half": true,
+   "hp": 77000
+  },
+  {
+   "id": "d09",
+   "name": "Món 9",
+   "cat": "Heo",
+   "price": 108000,
+   "g": 260,
+   "half": true,
+   "hp": 59000
+  },
+  {
+   "id": "d10",
+   "name": "Món 10",
+   "cat": "Hải sản",
+   "price": 115000,
+   "g": 100,
+   "half": true,
+   "hp": 63000
+  },
+  {
+   "id": "d11",
+   "name": "Món 11",
+   "cat": "Viên & đậu hũ",
+   "price": 75000,
+   "g": 140,
+   "half": true,
+   "hp": 41000
+  },
+  {
+   "id": "d12",
+   "name": "Món 12",
+   "cat": "Rau & nấm",
+   "price": 50000,
+   "g": 300,
+   "half": true,
+   "hp": 28000
+  },
+  {
+   "id": "d13",
+   "name": "Món 13",
+   "cat": "Tinh bột",
+   "price": 30000,
+   "g": 190,
+   "half": true,
+   "hp": 17000
+  },
+  {
+   "id": "d14",
+   "name": "Món 14",
+   "cat": "Món lạ",
+   "price": 90000,
+   "g": 290,
+   "half": true,
+   "hp": 50000
+  },
+  {
+   "id": "d15",
+   "name": "Món 15",
+   "cat": "Bò",
+   "price": 141000,
+   "g": 260,
+   "half": true,
+   "hp": 78000
+  },
+  {
+   "id": "d16",
+   "name": "Món 16",
+   "cat": "Heo",
+   "price": 112000,
+   "g": 140,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d17",
+   "name": "Món 17",
+   "cat": "Hải sản",
+   "price": 111000,
+   "g": 180,
+   "half": true,
+   "hp": 61000
+  },
+  {
+   "id": "d18",
+   "name": "Món 18",
+   "cat": "Viên & đậu hũ",
+   "price": 51000,
+   "g": 110,
+   "half": true,
+   "hp": 28000
+  },
+  {
+   "id": "d19",
+   "name": "Món 19",
+   "cat": "Rau & nấm",
+   "price": 47000,
+   "g": 260,
+   "half": true,
+   "hp": 26000
+  },
+  {
+   "id": "d20",
+   "name": "Món 20",
+   "cat": "Tinh bột",
+   "price": 35000,
+   "g": 280,
+   "half": true,
+   "hp": 19000
+  },
+  {
+   "id": "d21",
+   "name": "Món 21",
+   "cat": "Món lạ",
+   "price": 76000,
+   "g": 160,
+   "half": true,
+   "hp": 42000
+  },
+  {
+   "id": "d22",
+   "name": "Món 22",
+   "cat": "Bò",
+   "price": 132000,
+   "g": 240,
+   "half": true,
+   "hp": 73000
+  },
+  {
+   "id": "d23",
+   "name": "Món 23",
+   "cat": "Heo",
+   "price": 100000,
+   "g": 170,
+   "half": true,
+   "hp": 55000
+  },
+  {
+   "id": "d24",
+   "name": "Món 24",
+   "cat": "Hải sản",
+   "price": 144000,
+   "g": 170,
+   "half": true,
+   "hp": 79000
+  },
+  {
+   "id": "d25",
+   "name": "Món 25",
+   "cat": "Viên & đậu hũ",
+   "price": 58000,
+   "g": 270,
+   "half": true,
+   "hp": 32000
+  },
+  {
+   "id": "d26",
+   "name": "Món 26",
+   "cat": "Rau & nấm",
+   "price": 54000,
+   "g": 250,
+   "half": true,
+   "hp": 30000
+  },
+  {
+   "id": "d27",
+   "name": "Món 27",
+   "cat": "Tinh bột",
+   "price": 39000,
+   "g": 270,
+   "half": true,
+   "hp": 21000
+  },
+  {
+   "id": "d28",
+   "name": "Món 28",
+   "cat": "Món lạ",
+   "price": 83000,
+   "g": 270,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d29",
+   "name": "Món 29",
+   "cat": "Bò",
+   "price": 200000,
+   "g": 170,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d30",
+   "name": "Món 30",
+   "cat": "Heo",
+   "price": 107000,
+   "g": 120,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d31",
+   "name": "Món 31",
+   "cat": "Hải sản",
+   "price": 125000,
+   "g": 120,
+   "half": true,
+   "hp": 69000
+  },
+  {
+   "id": "d32",
+   "name": "Món 32",
+   "cat": "Viên & đậu hũ",
+   "price": 78000,
+   "g": 130,
+   "half": true,
+   "hp": 43000
+  },
+  {
+   "id": "d33",
+   "name": "Món 33",
+   "cat": "Rau & nấm",
+   "price": 50000,
+   "g": 160,
+   "half": true,
+   "hp": 28000
+  },
+  {
+   "id": "d34",
+   "name": "Món 34",
+   "cat": "Tinh bột",
+   "price": 28000,
+   "g": 290,
+   "half": true,
+   "hp": 15000
+  },
+  {
+   "id": "d35",
+   "name": "Món 35",
+   "cat": "Món lạ",
+   "price": 105000,
+   "g": 190,
+   "half": true,
+   "hp": 58000
+  },
+  {
+   "id": "d36",
+   "name": "Món 36",
+   "cat": "Bò",
+   "price": 183000,
+   "g": 120,
+   "half": true,
+   "hp": 101000
+  },
+  {
+   "id": "d37",
+   "name": "Món 37",
+   "cat": "Heo",
+   "price": 81000,
+   "g": 170,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d38",
+   "name": "Món 38",
+   "cat": "Hải sản",
+   "price": 162000,
+   "g": 210,
+   "half": true,
+   "hp": 89000
+  },
+  {
+   "id": "d39",
+   "name": "Món 39",
+   "cat": "Viên & đậu hũ",
+   "price": 62000,
+   "g": 190,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d40",
+   "name": "Món 40",
+   "cat": "Rau & nấm",
+   "price": 57000,
+   "g": 180,
+   "half": true,
+   "hp": 31000
+  }
+ ],
+ "appetites_g": [
+  300,
+  300,
+  300,
+  600
+ ],
+ "votes": [
+  {
+   "d40": 1,
+   "d25": 1,
+   "d17": 1,
+   "d12": 1,
+   "d01": 2,
+   "d21": 1,
+   "d06": 2,
+   "d30": 2,
+   "d19": 1
+  },
+  {
+   "d28": 1,
+   "d02": 1,
+   "d24": 1,
+   "d31": 1,
+   "d25": 1,
+   "d15": 2,
+   "d40": 1,
+   "d37": 1,
+   "d22": 1
+  },
+  {
+   "d17": 2,
+   "d09": 1,
+   "d28": 1,
+   "d14": 1,
+   "d15": 2,
+   "d22": 1,
+   "d13": 1,
+   "d37": 2,
+   "d39": 1,
+   "d40": 1
+  },
+  {
+   "d14": 2,
+   "d29": 1,
+   "d05": 1,
+   "d28": 2,
+   "d25": 2,
+   "d06": 2,
+   "d23": 1,
+   "d09": 1,
+   "d12": 1
+  }
+ ],
+ "V_override": null
+}

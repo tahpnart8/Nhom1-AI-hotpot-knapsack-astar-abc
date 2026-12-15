@@ -1,0 +1,146 @@
+{
+ "meta": {
+  "id": "D1_n10_p3_rand_base_s2",
+  "dataset": "D1",
+  "n": 10,
+  "people": 3,
+  "score": "rand",
+  "tight": "base",
+  "seed": 2,
+  "generator_version": "1.0+numpy2.4.4"
+ },
+ "r": 0.6,
+ "budget": 900000,
+ "pot_price": 188000,
+ "dishes": [
+  {
+   "id": "d01",
+   "name": "Món 1",
+   "cat": "Bò",
+   "price": 186000,
+   "g": 140,
+   "half": true,
+   "hp": 102000
+  },
+  {
+   "id": "d02",
+   "name": "Món 2",
+   "cat": "Heo",
+   "price": 81000,
+   "g": 180,
+   "half": true,
+   "hp": 45000
+  },
+  {
+   "id": "d03",
+   "name": "Món 3",
+   "cat": "Hải sản",
+   "price": 171000,
+   "g": 260,
+   "half": true,
+   "hp": 94000
+  },
+  {
+   "id": "d04",
+   "name": "Món 4",
+   "cat": "Viên & đậu hũ",
+   "price": 66000,
+   "g": 180,
+   "half": true,
+   "hp": 36000
+  },
+  {
+   "id": "d05",
+   "name": "Món 5",
+   "cat": "Rau & nấm",
+   "price": 45000,
+   "g": 290,
+   "half": true,
+   "hp": 25000
+  },
+  {
+   "id": "d06",
+   "name": "Món 6",
+   "cat": "Tinh bột",
+   "price": 29000,
+   "g": 200,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d07",
+   "name": "Món 7",
+   "cat": "Món lạ",
+   "price": 89000,
+   "g": 250,
+   "half": true,
+   "hp": 49000
+  },
+  {
+   "id": "d08",
+   "name": "Món 8",
+   "cat": "Bò",
+   "price": 168000,
+   "g": 160,
+   "half": true,
+   "hp": 92000
+  },
+  {
+   "id": "d09",
+   "name": "Món 9",
+   "cat": "Heo",
+   "price": 120000,
+   "g": 270,
+   "half": true,
+   "hp": 66000
+  },
+  {
+   "id": "d10",
+   "name": "Món 10",
+   "cat": "Hải sản",
+   "price": 121000,
+   "g": 290,
+   "half": true,
+   "hp": 67000
+  }
+ ],
+ "appetites_g": [
+  450,
+  450,
+  450
+ ],
+ "votes": [
+  {
+   "d01": 2,
+   "d10": 2,
+   "d07": 1,
+   "d05": 1,
+   "d08": 1,
+   "d04": 1
+  },
+  {
+   "d09": 1,
+   "d06": 2,
+   "d10": 2,
+   "d02": 1,
+   "d05": 2,
+   "d07": 2,
+   "d04": 1,
+   "d03": 1,
+   "d01": 1,
+   "d08": 2
+  },
+  {
+   "d05": 1,
+   "d09": 1,
+   "d10": 2,
+   "d07": 1,
+   "d08": 1,
+   "d01": 2,
+   "d03": 2,
+   "d02": 1,
+   "d04": 1
+  }
+ ],
+ "V_override": null
+}

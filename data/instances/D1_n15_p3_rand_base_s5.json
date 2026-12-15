@@ -1,0 +1,194 @@
+{
+ "meta": {
+  "id": "D1_n15_p3_rand_base_s5",
+  "dataset": "D1",
+  "n": 15,
+  "people": 3,
+  "score": "rand",
+  "tight": "base",
+  "seed": 5,
+  "generator_version": "1.0+numpy2.4.4"
+ },
+ "r": 0.6,
+ "budget": 900000,
+ "pot_price": 188000,
+ "dishes": [
+  {
+   "id": "d01",
+   "name": "Món 1",
+   "cat": "Bò",
+   "price": 196000,
+   "g": 280,
+   "half": true,
+   "hp": 108000
+  },
+  {
+   "id": "d02",
+   "name": "Món 2",
+   "cat": "Heo",
+   "price": 107000,
+   "g": 150,
+   "half": true,
+   "hp": 59000
+  },
+  {
+   "id": "d03",
+   "name": "Món 3",
+   "cat": "Hải sản",
+   "price": 121000,
+   "g": 120,
+   "half": true,
+   "hp": 67000
+  },
+  {
+   "id": "d04",
+   "name": "Món 4",
+   "cat": "Viên & đậu hũ",
+   "price": 56000,
+   "g": 280,
+   "half": true,
+   "hp": 31000
+  },
+  {
+   "id": "d05",
+   "name": "Món 5",
+   "cat": "Rau & nấm",
+   "price": 50000,
+   "g": 160,
+   "half": true,
+   "hp": 28000
+  },
+  {
+   "id": "d06",
+   "name": "Món 6",
+   "cat": "Tinh bột",
+   "price": 42000,
+   "g": 210,
+   "half": true,
+   "hp": 23000
+  },
+  {
+   "id": "d07",
+   "name": "Món 7",
+   "cat": "Món lạ",
+   "price": 76000,
+   "g": 170,
+   "half": true,
+   "hp": 42000
+  },
+  {
+   "id": "d08",
+   "name": "Món 8",
+   "cat": "Bò",
+   "price": 127000,
+   "g": 260,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d09",
+   "name": "Món 9",
+   "cat": "Heo",
+   "price": 95000,
+   "g": 140,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d10",
+   "name": "Món 10",
+   "cat": "Hải sản",
+   "price": 175000,
+   "g": 110,
+   "half": true,
+   "hp": 96000
+  },
+  {
+   "id": "d11",
+   "name": "Món 11",
+   "cat": "Viên & đậu hũ",
+   "price": 56000,
+   "g": 250,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d12",
+   "name": "Món 12",
+   "cat": "Rau & nấm",
+   "price": 43000,
+   "g": 280,
+   "half": true,
+   "hp": 24000
+  },
+  {
+   "id": "d13",
+   "name": "Món 13",
+   "cat": "Tinh bột",
+   "price": 27000,
+   "g": 100,
+   "half": true,
+   "hp": 15000
+  },
+  {
+   "id": "d14",
+   "name": "Món 14",
+   "cat": "Món lạ",
+   "price": 111000,
+   "g": 160,
+   "half": false,
+   "hp": 0
+  },
+  {
+   "id": "d15",
+   "name": "Món 15",
+   "cat": "Bò",
+   "price": 159000,
+   "g": 140,
+   "half": true,
+   "hp": 87000
+  }
+ ],
+ "appetites_g": [
+  600,
+  300,
+  300
+ ],
+ "votes": [
+  {
+   "d10": 1,
+   "d12": 1,
+   "d13": 2,
+   "d15": 2,
+   "d07": 1,
+   "d02": 1,
+   "d05": 1,
+   "d06": 1,
+   "d14": 2,
+   "d03": 1
+  },
+  {
+   "d09": 1,
+   "d06": 2,
+   "d10": 1,
+   "d08": 1,
+   "d04": 1,
+   "d02": 1,
+   "d12": 1,
+   "d14": 1,
+   "d11": 1
+  },
+  {
+   "d03": 1,
+   "d13": 2,
+   "d01": 1,
+   "d08": 1,
+   "d02": 1,
+   "d15": 1,
+   "d04": 1,
+   "d10": 1,
+   "d14": 1
+  }
+ ],
+ "V_override": null
+}
