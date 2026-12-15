@@ -1,9 +1,36 @@
 """Test hotpot/model.py (P1-A2): tiền, gam, điểm, dựng bài toán, kiểm tra nghiệm."""
 
+import json
+from pathlib import Path
+
 import pytest
 
-from hotpot.data import Dish, Instance
-from hotpot.model import DishLevels, Problem, check_feasible, cost_of, gram_of, qty, utility, value_of
+from hotpot.data import Dish, Instance, load_menu, load_preset
+from hotpot.model import (
+    DishLevels,
+    Problem,
+    build_problem,
+    check_feasible,
+    cost_of,
+    gram_of,
+    qty,
+    utility,
+    value_of,
+)
+
+ROOT = Path(__file__).parent.parent
+FIXTURE = json.loads((ROOT / "tests" / "fixtures" / "expected_demo.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def menu() -> list[Dish]:
+    return load_menu(str(ROOT / "data" / "menu_demo.csv"))
+
+
+def table(menu: list[Dish], name: str):
+    """Bàn mẫu mới mỗi lần gọi, để test sửa pins hay bans không ảnh hưởng test khác."""
+    return load_preset(str(ROOT / "data" / "presets_demo.json"), name, menu)
+
 
 # Dish dựng tay, đúng dòng đầu của menu_demo.csv và món không có nửa phần
 BO1 = Dish("bo1", "Ba chỉ bò Mỹ", "Bò", 169000, 200.0, True, 93000)
@@ -96,3 +123,62 @@ def test_check_feasible_pins_and_bans():
     inst2, P2 = small_case()
     inst2.bans = {"rn6"}
     assert check_feasible(inst2, P2, [1, 0]) is False  # món bị bỏ vẫn nằm trong Problem
+
+
+def by_id(P):
+    return {x.dish.id: x for x in P.dishes}
+
+
+def test_build_problem_ban_10(menu):
+    inst = table(menu, "ban_10_nguoi")
+    P = build_problem(inst)
+    fx = FIXTURE["ban_10_nguoi"]
+    assert len(P.dishes) == 34
+    assert sum(x.T + 1 for x in P.dishes) == fx["total_levels"] == 1415
+    assert P.cap_money == P.cap_money0 == fx["cap_money"] == 2644000
+    assert P.cap_gram == P.cap_gram0 == fx["cap_grams"] == 4650
+    assert P.forced_value == 0
+    assert P.infeasible is False
+    assert P.budget == 3000000
+    assert P.r == 0.6
+    assert [x.dish.id for x in P.dishes] == [d.id for d in menu]
+    bo1 = by_id(P)["bo1"]
+    assert bo1.V == 100
+    assert (bo1.m, bo1.T) == (0, 31)
+    assert (bo1.step_c, bo1.step_g) == (76000, 100)
+    assert bo1.c[:4] == [0, 93000, 169000, 262000]
+    assert bo1.g[:4] == [0, 100, 200, 300]
+    assert bo1.v[:4] == pytest.approx([0, 50, 100, 130], abs=1e-9)
+    assert {x.dish.id: x.m + x.T for x in P.dishes} == FIXTURE["ban_10_nguoi"]["S_max"]
+
+
+def test_build_problem_ban_4(menu):
+    P = build_problem(table(menu, "ban_4_nguoi"))
+    fx = FIXTURE["ban_4_nguoi"]
+    assert len(P.dishes) == 30
+    assert sum(x.T + 1 for x in P.dishes) == fx["total_levels"] == 491
+    assert (P.cap_money, P.cap_gram) == (1012000, 1800)
+    assert {d.id for d in menu} - {x.dish.id for x in P.dishes} == {"rn3", "rn7", "tb3", "ml2"}  # V = 0
+    bo1, tb2 = by_id(P)["bo1"], by_id(P)["tb2"]
+    assert bo1.T == 11
+    assert bo1.v[:4] == pytest.approx([0, 25, 50, 65], abs=1e-9)  # tổng phiếu 5, V = 50
+    assert tb2.T == 18
+    assert (tb2.step_c, tb2.step_g) == (25000, 100)
+    assert tb2.c[:4] == [0, 25000, 50000, 75000]
+    assert tb2.v[:4] == pytest.approx([0, 20, 32, 39.2], abs=1e-9)
+    assert {x.dish.id: x.m + x.T for x in P.dishes} == fx["S_max"]
+
+
+def test_build_problem_money_is_int(menu):
+    P = build_problem(table(menu, "ban_4_nguoi"))
+    assert type(P.cap_money) is int and type(P.cap_money0) is int
+    assert all(type(x.step_c) is int and all(type(c) is int for c in x.c) for x in P.dishes)
+    assert all(x.c[0] == 0 and x.g[0] == 0 and x.v[0] == 0 for x in P.dishes)
+
+
+def test_build_problem_v_override(menu):
+    inst = table(menu, "ban_4_nguoi")
+    inst.V_override = {"bo1": 40, "tb2": 10}  # V cuối cùng, đã gồm ×10 (docs/12 chốt 2)
+    P = build_problem(inst)
+    assert [x.dish.id for x in P.dishes] == ["bo1", "tb2"]
+    assert by_id(P)["bo1"].v[:3] == pytest.approx([0, 20, 40], abs=1e-9)

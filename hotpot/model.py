@@ -69,9 +69,50 @@ def value_of(d: Dish, s: int, V: int, r: float) -> float:
     return V * utility(qty(d, s), r)
 
 
+def _dish_value(inst: Instance, d: Dish) -> int:
+    """V_d cuối cùng (đã nhân 10): V_override nếu có, không thì tổng phiếu × 10 (docs/12 chốt 1, 2)."""
+    if inst.V_override is not None:
+        return inst.V_override.get(d.id, 0)
+    return sum(person.get(d.id, 0) for person in inst.votes) * 10
+
+
+def _max_level(d: Dish, m: int, cap_money0: int, cap_gram0: float) -> int:
+    """Trần S_d: mức lớn nhất còn vừa sức ăn và ngân sách khi chỉ gọi mình món này (docs/01 mục 4).
+
+    Tính theo cap trước khi trừ ghim, đúng bản JS; vòng lặp dừng nhờ giá và gam đều dương.
+    """
+    S = m
+    while gram_of(d, S + 1) <= cap_gram0 + EPS and cost_of(d, S + 1) <= cap_money0:
+        S += 1
+    return S
+
+
+def _dish_levels(d: Dish, V: int, m: int, S: int, r: float) -> DishLevels:
+    """Dựng c, g, v theo mức tương đối t = s - m, t = 0..T (docs/01 mục 5)."""
+    T = S - m
+    c = [cost_of(d, m + t) - cost_of(d, m) for t in range(T + 1)]
+    g = [gram_of(d, m + t) - gram_of(d, m) for t in range(T + 1)]
+    v = [value_of(d, m + t, V, r) - value_of(d, m, V, r) for t in range(T + 1)]
+    step_c = min(d.hp, d.price - d.hp) if d.half else d.price  # tiền rẻ nhất một bước có thể tốn
+    step_g = d.g / 2 if d.half else d.g
+    return DishLevels(d, V, m, T, c, g, v, step_c, step_g)
+
+
 def build_problem(inst: Instance, budget: int | None = None) -> Problem:
     """Tiền xử lý docs/01 mục 5: trừ nồi, bỏ món V = 0 và món bị ban, trừ ghim, dựng c/g/v."""
-    raise NotImplementedError
+    budget = inst.budget if budget is None else budget  # budget_curve truyền mức ngân sách khác
+    cap_money0 = budget - inst.pot_price
+    cap_gram0 = sum(inst.appetites_g)
+    cap_money, cap_gram, forced = cap_money0, cap_gram0, 0.0
+    dishes: list[DishLevels] = []
+    for d in inst.dishes:  # đúng thứ tự menu: levels của mọi thuật toán dựa vào thứ tự này
+        V = _dish_value(inst, d)
+        if V <= 0:
+            continue
+        S = _max_level(d, 0, cap_money0, cap_gram0)
+        dishes.append(_dish_levels(d, V, 0, S, inst.r))
+    infeasible = cap_money < -EPS or cap_gram < -EPS
+    return Problem(dishes, cap_money, cap_gram, cap_money0, cap_gram0, forced, budget, infeasible, inst.r)
 
 
 def check_feasible(inst: Instance, P: Problem, levels: list[int]) -> bool:
