@@ -1,7 +1,7 @@
 streamlit>=1.40
 numpy
 pandas
-pulp
+pulp>=3.0,<4  # PuLP 4.x (Python >= 3.12) đổi API, hotpot/reference.py viết cho 3.x
 scipy
 matplotlib
 pyyaml
