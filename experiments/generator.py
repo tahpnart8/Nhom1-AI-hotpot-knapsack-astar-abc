@@ -93,5 +93,43 @@ def strong_v_override(dishes: list[Dish], votes: list[dict[str, int]]) -> dict[s
     return {d.id: 10 * max(1, (d.price + 20_000) // 40_000) for d in dishes if d.id in liked}
 
 
+DATASET_CODE = {"D1": 1, "D2": 2, "D3": 3}
+SCORE_CODE = {"rand": 0, "weak": 1, "strong": 2}
+TIGHT_CODE = {"base": 0, "money": 1, "gram": 2, "both": 3}
+BUDGET_PER_PERSON = {"base": 300_000, "money": 200_000, "gram": 450_000}
+POT_SMALL, POT_LARGE, POT_SMALL_MAX_PEOPLE = 188_000, 356_000, 6
+
+
+def instance_id(config: dict, seed: int) -> str:
+    """Tên bộ, cũng là tên file: {dataset}_n{n}_p{people}_{score}_{tight}_s{seed} (docs/06 mục 3)."""
+    c = config
+    return f"{c['dataset']}_n{c['n']}_p{c['people']}_{c['score']}_{c['tight']}_s{seed}"
+
+
 def generate(config: dict, seed: int) -> Instance:
-    raise NotImplementedError
+    """Sinh một Instance tái lập được từ config {dataset, n, people, score, tight} và seed."""
+    dataset, score, tight = config["dataset"], config["score"], config["tight"]
+    n, people = int(config["n"]), int(config["people"])
+    if dataset not in DATASET_CODE or score not in SCORE_CODE or tight not in TIGHT_CODE:
+        raise ValueError(f"Cấu hình không hợp lệ: {config}")
+    if tight == "both":
+        raise NotImplementedError("Độ chật both làm ở P6-E1b (#23): cần build_problem, to_order và greedy")
+    # Một rng duy nhất cho cả lần sinh; thêm mã bộ dữ liệu để D1 và D2 không trùng (docs/12 chốt 20)
+    codes = [DATASET_CODE[dataset], n, people, SCORE_CODE[score], TIGHT_CODE[tight], seed]
+    rng = np.random.default_rng(codes)
+    dishes = make_dishes(rng, n)
+    appetites, votes = make_people(rng, dishes, people, score)
+    meta = {
+        "id": instance_id(config, seed), "dataset": dataset, "n": n, "people": people,
+        "score": score, "tight": tight, "seed": seed,
+        "generator_version": f"{GENERATOR_VERSION}+numpy{np.__version__}",  # docs/12 chốt 23
+    }
+    return Instance(
+        dishes=dishes,
+        appetites_g=appetites,
+        budget=people * BUDGET_PER_PERSON[tight],
+        pot_price=POT_SMALL if people <= POT_SMALL_MAX_PEOPLE else POT_LARGE,
+        votes=votes,
+        meta=meta,
+        V_override=strong_v_override(dishes, votes) if score == "strong" else None,
+    )
