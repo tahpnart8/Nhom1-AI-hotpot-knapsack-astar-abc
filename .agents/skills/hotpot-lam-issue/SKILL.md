@@ -1,6 +1,7 @@
 ---
 name: hotpot-lam-issue
 description: Bắt đầu và làm một issue của đồ án lẩu (A*, ABC, bài cái túi); đọc issue, tạo nhánh đúng tên, lập kế hoạch ngắn, viết code Python bám docs và code tham chiếu, có test, giữ thực nghiệm tái lập, giữ app thống nhất. Dùng khi được bảo làm, nhận hay bắt đầu một issue số N, và trong suốt lúc code.
+model: claude-sonnet-5-5
 ---
 
 Làm issue `N` theo đúng `AGENTS.md`. Trả lời người dùng bằng tiếng Việt.

@@ -1,6 +1,7 @@
 ---
 name: hotpot-tao-issue
 description: Leader biến một việc của đồ án lẩu thành issue GitHub tiếng Việt, có mã việc kế hoạch, module, danh sách file và tiêu chí nghiệm thu kiểm được, chia đều cho cả nhóm. Dùng khi leader muốn tạo, giao hay lên kế hoạch việc, trước khi ai code.
+model: claude-sonnet-5-5
 ---
 
 Tạo issue mà người khác (hoặc AI của họ) nhận là làm được ngay, không phải hỏi lại. Không viết code.

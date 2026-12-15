@@ -63,4 +63,6 @@ Mọi thứ người đọc (issue, PR, tài liệu, comment và docstring trong
 | `hotpot-mo-pr` | Làm xong, kiểm tra rồi mở PR |
 | `hotpot-review` | Leader hoặc Long duyệt PR |
 
+Mọi skill chạy bằng **Claude Sonnet 5.5** (`model: claude-sonnet-5-5` trong frontmatter; `.claude/settings.json` cũng đặt mặc định này). Cả nhóm dùng Sonnet 5.5, không dùng Opus.
+
 Nguồn skill ở `.agents/skills/` (Antigravity), bản sao ở `.claude/skills/` (Claude Code). Sửa ở `.agents/skills/` rồi chạy `sh workflow/scripts/sync-ai-skills.sh`.
