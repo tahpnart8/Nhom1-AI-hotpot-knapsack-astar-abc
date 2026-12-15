@@ -1,7 +1,7 @@
 """Sinh D1–D3 ra data/instances/. Đặc tả: docs/06-du-lieu.md mục 3.5, docs/12 chốt 18–23.
 
 Chạy: python -m experiments.make_datasets          (240 bộ, chưa gồm D3 kiểu both)
-      python -m experiments.make_datasets --both   (thêm 30 bộ D3 both, cần greedy)
+      python -m experiments.make_datasets --both   (thêm 30 bộ D3 kiểu both)
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def dataset_configs(both: bool = False) -> list[tuple[dict, int]]:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Sinh bộ dữ liệu thực nghiệm D1–D3")
-    parser.add_argument("--both", action="store_true", help="chỉ sinh 30 bộ D3 kiểu both (cần greedy, #23)")
+    parser.add_argument("--both", action="store_true", help="chỉ sinh 30 bộ D3 kiểu both")
     args = parser.parse_args(argv)
     # Console Windows mặc định cp1252 không in được tiếng Việt có dấu
     if hasattr(sys.stdout, "reconfigure"):

@@ -173,3 +173,15 @@ def test_make_datasets_files(tmp_path, monkeypatch):
     first = {f.name: f.read_bytes() for f in files}
     main([])
     assert {f.name: f.read_bytes() for f in files} == first
+
+
+def test_both_count(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    main(["--both"])
+    files = sorted((tmp_path / "data" / "instances").glob("*.json"))
+    assert len(files) == 30
+    pattern = re.compile(r"^D3_n40_p10_(rand|weak|strong)_both_s([1-9]|10)\.json$")
+    assert all(pattern.match(f.name) for f in files)
+    first = {f.name: f.read_bytes() for f in files}
+    main(["--both"])
+    assert {f.name: f.read_bytes() for f in files} == first
