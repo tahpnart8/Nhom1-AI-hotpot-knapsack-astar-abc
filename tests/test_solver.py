@@ -91,6 +91,7 @@ def test_astar_mode_chạm_gioi_han(monkeypatch):
     monkeypatch.setattr(solver, "astar", lambda P, **kw: real_astar(P, **{**kw, "node_limit": 50}))
     res = solve(P, "astar")
     assert res["status"] == "astar_limit"
+    assert res["ratio"] is None
     assert res["astar"]["status"] == "limit"
     assert res["U"] >= OPT[B10] - 1e-6
 
