@@ -107,10 +107,14 @@ def build_problem(inst: Instance, budget: int | None = None) -> Problem:
     dishes: list[DishLevels] = []
     for d in inst.dishes:  # đúng thứ tự menu: levels của mọi thuật toán dựa vào thứ tự này
         V = _dish_value(inst, d)
-        if V <= 0:
+        if V <= 0 or d.id in inst.bans:  # ghim món V = 0 hoặc món bị bỏ thì bị bỏ qua luôn
             continue
-        S = _max_level(d, 0, cap_money0, cap_gram0)
-        dishes.append(_dish_levels(d, V, 0, S, inst.r))
+        m = inst.pins.get(d.id, 0)  # mức tối thiểu do ghim
+        S = _max_level(d, m, cap_money0, cap_gram0)
+        cap_money -= cost_of(d, m)
+        cap_gram -= gram_of(d, m)
+        forced += value_of(d, m, V, inst.r)
+        dishes.append(_dish_levels(d, V, m, S, inst.r))
     infeasible = cap_money < -EPS or cap_gram < -EPS
     return Problem(dishes, cap_money, cap_gram, cap_money0, cap_gram0, forced, budget, infeasible, inst.r)
 

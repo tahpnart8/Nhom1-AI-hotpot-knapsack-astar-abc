@@ -182,3 +182,80 @@ def test_build_problem_v_override(menu):
     P = build_problem(inst)
     assert [x.dish.id for x in P.dishes] == ["bo1", "tb2"]
     assert by_id(P)["bo1"].v[:3] == pytest.approx([0, 20, 40], abs=1e-9)
+
+
+def test_build_problem_budget_arg(menu):
+    inst = table(menu, "ban_4_nguoi")
+    edge = build_problem(inst, budget=188000)  # đúng bằng tiền nồi
+    assert edge.cap_money == 0 and edge.infeasible is False
+    low = build_problem(inst, budget=150000)
+    assert low.cap_money0 == -38000
+    assert low.infeasible is True
+    assert low.budget == 150000
+    assert len(low.dishes) == 30
+    assert sum(x.T + 1 for x in low.dishes) == 30  # mọi T = 0
+    assert build_problem(inst).budget == 1200000
+
+
+def test_pin_half_dish(menu):
+    inst = table(menu, "ban_10_nguoi")
+    inst.pins = {"bo1": 3}
+    P = build_problem(inst)
+    bo1 = by_id(P)["bo1"]
+    assert P.cap_money == 2382000
+    assert P.cap_gram == 4350
+    assert P.cap_money0 == 2644000  # trần S vẫn tính trước khi trừ ghim
+    assert P.forced_value == pytest.approx(130, abs=1e-9)
+    assert (bo1.m, bo1.T) == (3, 28)
+    assert bo1.c[:3] == [0, 76000, 169000]
+    assert bo1.g[:3] == [0, 100, 200]
+    assert bo1.v[:4] == pytest.approx([0, 30, 48, 66], abs=1e-9)
+    assert sum(x.T + 1 for x in P.dishes) == 1412
+
+
+def test_pin_no_half_dish(menu):
+    inst = table(menu, "ban_4_nguoi")
+    inst.pins = {"tb2": 2}
+    P = build_problem(inst)
+    tb2 = by_id(P)["tb2"]
+    assert (P.cap_money, P.cap_gram) == (962000, 1600)
+    assert P.forced_value == pytest.approx(32, abs=1e-9)
+    assert (tb2.m, tb2.T) == (2, 16)
+    assert tb2.c[:3] == [0, 25000, 50000]
+    assert tb2.v[:3] == pytest.approx([0, 7.2, 11.52], abs=1e-9)  # 7,200000000000003 do làm tròn float
+
+
+def test_pin_on_unliked_dish_ignored(menu):
+    inst = table(menu, "ban_4_nguoi")
+    inst.pins = {"rn3": 2}  # V = 0 nên ghim bị bỏ qua
+    P = build_problem(inst)
+    assert P.cap_money == 1012000
+    assert len(P.dishes) == 30
+    assert P.forced_value == 0
+
+
+def test_ban(menu):
+    inst = table(menu, "ban_4_nguoi")
+    inst.bans = {"bo1"}
+    P = build_problem(inst)
+    assert len(P.dishes) == 29
+    assert "bo1" not in by_id(P)
+    assert sum(x.T + 1 for x in P.dishes) == 491 - 12
+
+
+def test_infeasible_two_kinds(menu):
+    inst = table(menu, "ban_4_nguoi")
+    # (a) ngân sách thấp hơn tiền nồi: app báo "Ngân sách chưa đủ tiền nồi"
+    a = build_problem(inst, budget=150000)
+    assert a.infeasible and a.cap_money0 < 0
+    # (b) ghim quá nhiều Ba chỉ bò: vượt cả tiền lẫn gam, app báo lỗi ghim
+    inst.pins = {"bo1": 20}
+    b = build_problem(inst)
+    assert (b.cap_money, b.cap_gram) == (-678000, -200)
+    assert b.infeasible and b.cap_money0 == 1012000
+    assert by_id(b)["bo1"].T == 0
+    # (c) ghim Mì gói chỉ vượt gam
+    inst.pins = {"tb2": 19}
+    c = build_problem(inst)
+    assert (c.cap_money, c.cap_gram) == (537000, -100)
+    assert c.infeasible
