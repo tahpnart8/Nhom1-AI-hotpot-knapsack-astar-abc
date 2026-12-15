@@ -7,8 +7,8 @@ Code tham chiếu: hàm `solve` trong `reference/demo_chot_mon_lau.html`.
 | mode | Làm gì | status trả về |
 |---|---|---|
 | `"abc"` | Chạy ABC (MCN = 60 nếu `quick`, ngược lại 150), rồi lấy `root_ub` của A\* (chỉ tính cận, không tìm kiếm) | `"proved"` nếu `value ≥ root_ub − 1e-6`, ngược lại `"bound_root"` |
-| `"astar"` | A\* với giới hạn (quick: 30.000 nút sinh ra / 0,2 s; thường: 250.000 / 3 s) | `"proved"` nếu optimal; `"astar_limit"` nếu chạm giới hạn (chưa có đơn) |
-| `"auto"` | ABC trước, cho đơn có điểm L. Sau đó A\* với `incumbent = L` (quick: 20.000 / 0,15 s; thường: 150.000 / 1,5 s) | xem 3 kết cục bên dưới |
+| `"astar"` | A\* với giới hạn (quick: 300.000 nút sinh ra / 0,2 s; thường: 2.500.000 / 3 s) | `"proved"` nếu optimal; `"astar_limit"` nếu chạm giới hạn (chưa có đơn) |
+| `"auto"` | ABC trước, cho đơn có điểm L. Sau đó A\* với `incumbent = L` (quick: 200.000 / 0,15 s; thường: 1.500.000 / 1,5 s) | xem 3 kết cục bên dưới |
 
 Ba kết cục của `"auto"`:
 
@@ -25,7 +25,7 @@ Thông điệp chứng nhận trong app:
 - `proved`: "Đã chứng minh: đây là đơn gọi được tổng điểm cao nhất với ngân sách và sức ăn này."
 - `bound`: "Đạt ít nhất x% mức tốt nhất có thể. A\* chưa duyệt hết cây trong thời gian cho phép, nhưng đã có cận trên để chứng nhận."
 - `bound_root`: "ABC không tự chứng minh được là tốt nhất. So với cận trên lạc quan, đơn này đạt ít nhất x%."
-- `astar_limit`: "A\* dừng ở giới hạn sau N nút mà chưa tìm xong. Đây là lý do cần ABC: hãy chọn chế độ Tự động."
+- `astar_limit`: "A\* dừng ở giới hạn sau N nút sinh ra mà chưa tìm xong. Đây là lý do cần ABC: hãy chọn chế độ Tự động."
 
 Điểm cần nhấn khi bảo vệ: ABC một mình không biết mình cách tối ưu bao xa; A\* một mình có thể chưa kịp ra đơn. Ghép lại thì **luôn có đơn ngay và luôn biết đơn tốt đến đâu**.
 
