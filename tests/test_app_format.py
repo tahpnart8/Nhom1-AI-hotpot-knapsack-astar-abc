@@ -191,3 +191,22 @@ def test_rename_in_app_rejects_duplicate_and_moves_votes():
     assert at.session_state["members"][0]["name"] == "Ân"
     assert at.session_state["votes"]["Ân"] == {"bo1": 2}
     assert not at.exception
+
+
+# ---- khối 2 Ngân sách và nồi ----
+
+
+def test_pot_line_ban_4():
+    from app_ui.budget_pot import pot_line
+
+    assert pot_line(188000, 1200000, 1800) == (
+        "Tiền nồi 188.000 đ được trừ trước; còn 1.012.000 đ cho đồ nhúng. Sức ăn cả bàn: 1.800 g."
+    )
+
+
+def test_pot_line_ban_10_and_budget_below_pot():
+    from app_ui.budget_pot import pot_line
+
+    line = pot_line(356000, 3000000, 4650)
+    assert "356.000 đ" in line and "2.644.000 đ" in line and "4.650 g" in line
+    assert "còn 0 đ" in pot_line(188000, 100000, 1800)
