@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import numpy as np
 
 from hotpot.data import Dish, Instance
+from hotpot.greedy import greedy
+from hotpot.model import build_problem, to_order
 
 GENERATOR_VERSION = "1.0"
 CATS = ["Bò", "Heo", "Hải sản", "Viên & đậu hũ", "Rau & nấm", "Tinh bột", "Món lạ"]
@@ -98,6 +101,18 @@ SCORE_CODE = {"rand": 0, "weak": 1, "strong": 2}
 TIGHT_CODE = {"base": 0, "money": 1, "gram": 2, "both": 3}
 BUDGET_PER_PERSON = {"base": 300_000, "money": 200_000, "gram": 450_000}
 POT_SMALL, POT_LARGE, POT_SMALL_MAX_PEOPLE = 188_000, 356_000, 6
+NO_MONEY_LIMIT = 10**12
+
+
+def both_budget(inst: Instance) -> int:
+    """Ngân sách kiểu both: tiền nồi + 0,9 × tiền nghiệm tham lam khi bỏ ràng buộc tiền (docs/06 mục 3.4).
+
+    Làm tròn tới nghìn, nửa lên; tính bằng số nguyên vì tiền món luôn là bội của 1.000.
+    """
+    free = dataclasses.replace(inst, budget=inst.pot_price + NO_MONEY_LIMIT)  # chỉ còn sức ăn chặn
+    P_free = build_problem(free)
+    money_free = sum(row["cost"] for row in to_order(P_free, greedy(P_free)["levels"]))
+    return inst.pot_price + (9 * money_free + 5_000) // 10_000 * 1000
 
 
 def instance_id(config: dict, seed: int) -> str:
@@ -112,8 +127,6 @@ def generate(config: dict, seed: int) -> Instance:
     n, people = int(config["n"]), int(config["people"])
     if dataset not in DATASET_CODE or score not in SCORE_CODE or tight not in TIGHT_CODE:
         raise ValueError(f"Cấu hình không hợp lệ: {config}")
-    if tight == "both":
-        raise NotImplementedError("Độ chật both làm ở P6-E1b (#23): cần build_problem, to_order và greedy")
     # Một rng duy nhất cho cả lần sinh; thêm mã bộ dữ liệu để D1 và D2 không trùng (docs/12 chốt 20)
     codes = [DATASET_CODE[dataset], n, people, SCORE_CODE[score], TIGHT_CODE[tight], seed]
     rng = np.random.default_rng(codes)
@@ -124,12 +137,15 @@ def generate(config: dict, seed: int) -> Instance:
         "score": score, "tight": tight, "seed": seed,
         "generator_version": f"{GENERATOR_VERSION}+numpy{np.__version__}",  # docs/12 chốt 23
     }
-    return Instance(
+    inst = Instance(
         dishes=dishes,
         appetites_g=appetites,
-        budget=people * BUDGET_PER_PERSON[tight],
+        budget=people * BUDGET_PER_PERSON.get(tight, 0),  # both tính lại ngay dưới
         pot_price=POT_SMALL if people <= POT_SMALL_MAX_PEOPLE else POT_LARGE,
         votes=votes,
         meta=meta,
         V_override=strong_v_override(dishes, votes) if score == "strong" else None,
     )
+    if tight == "both":
+        inst.budget = both_budget(inst)
+    return inst
