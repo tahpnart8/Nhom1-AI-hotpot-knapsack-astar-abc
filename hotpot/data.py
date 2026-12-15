@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import json
+import os
 from dataclasses import dataclass, field
 
 BROTH_COLUMNS = ("id", "ten", "gia")
@@ -94,7 +96,65 @@ def load_preset(path: str, name: str, dishes: list[Dish]) -> Instance:
 
     Vị nồi đọc từ broths_demo.csv cùng thư mục (docs/12 chốt 4, 26).
     """
-    raise NotImplementedError
+    with open(path, encoding="utf-8") as f:
+        root = json.load(f)
+    if name not in root["presets"]:
+        raise KeyError(f"Không có bàn mẫu '{name}' trong {path}")
+    p = root["presets"][name]
+    members = p["members"]
+    # Bảng sức ăn lấy từ chính file JSON, không import hotpot.model (model import data nên sẽ thành vòng)
+    appetites_g = [_appetite_grams(root["appetite_g"], m["appetite"]) for m in members]
+    dish_ids = {d.id for d in dishes}
+    votes = [_member_votes(p["votes"].get(m["name"], {}), m["name"], dish_ids) for m in members]
+    broths = load_broths(os.path.join(os.path.dirname(path), "broths_demo.csv"))
+    pot_price = _pot_price(p["broths"], p["pot_size"], broths)
+    meta = {
+        "id": name,
+        "people": len(members),
+        "names": [m["name"] for m in members],
+        "pot_size": p["pot_size"],
+        "broths": list(p["broths"]),
+    }
+    return Instance(
+        dishes=list(dishes),
+        appetites_g=appetites_g,
+        budget=int(p["budget"]),
+        pot_price=pot_price,
+        votes=votes,
+        r=float(root["decay_r"]),
+        pins={},
+        bans=set(),
+        meta=meta,
+        V_override=None,
+    )
+
+
+def _appetite_grams(table: dict[str, float], level: str) -> float:
+    if level not in table:
+        raise ValueError(f"Sức ăn không hợp lệ: {level} (chỉ nhận it, vua, nhieu)")
+    return float(table[level])
+
+
+def _member_votes(raw: dict[str, int], who: str, dish_ids: set[str]) -> dict[str, int]:
+    """Phiếu của một người: mỗi phiếu là 0, 1 hoặc 2 và món phải có trong menu."""
+    votes: dict[str, int] = {}
+    for dish_id, v in raw.items():
+        if dish_id not in dish_ids:
+            raise ValueError(f"Bình chọn có món không có trong menu: {dish_id} (người: {who})")
+        if v not in (0, 1, 2):
+            raise ValueError(f"Bình chọn không hợp lệ: {v} (người: {who}, món: {dish_id})")
+        votes[dish_id] = int(v)
+    return votes
+
+
+def _pot_price(broth_ids: list[str], pot_size: int, prices: dict[str, dict]) -> int:
+    """Tiền nồi = tổng giá các vị broths[:pot_size], như JS (docs/12 chốt 9)."""
+    if len(broth_ids) < pot_size:
+        raise ValueError("Số vị ít hơn số ngăn nồi")
+    for b in broth_ids[:pot_size]:
+        if b not in prices:
+            raise ValueError(f"Không có giá cho vị nồi: {b}")
+    return sum(prices[b]["price"] for b in broth_ids[:pot_size])
 
 
 def load_instance_json(path: str) -> Instance:
