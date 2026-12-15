@@ -7,7 +7,7 @@ import pytest
 
 from hotpot.data import Dish, Instance, load_menu, load_preset
 from hotpot.model import build_problem, check_feasible, to_order
-from hotpot.reference import solve_reference
+from hotpot.reference import _status_of, solve_reference
 
 ROOT = Path(__file__).parent.parent
 
@@ -59,3 +59,37 @@ def test_reference_ban_10(menu):
     cost, grams = check_solution(inst, P, res)
     assert cost == 2988000
     assert grams == pytest.approx(4650, abs=1e-9)
+
+
+def test_reference_has_proven_key(menu):
+    _, res = solve(table(menu, "ban_4_nguoi"))
+    assert set(res) == {"levels", "value", "status", "proven", "time_s"}
+    assert res["proven"] is True
+
+
+def test_reference_empty(menu):
+    inst = table(menu, "ban_4_nguoi", votes=[{} for _ in range(4)])  # không ai bình chọn
+    P, res = solve(inst)
+    assert P.dishes == []
+    assert res["levels"] == []
+    assert res["value"] == 0.0
+    assert res["status"] == "Optimal" and res["proven"] is True
+
+
+def test_reference_infeasible(menu):
+    inst = table(menu, "ban_4_nguoi")
+    P, res = solve(inst, budget=150_000)  # thiếu 38.000 đ cho tiền nồi
+    assert P.infeasible
+    assert res["levels"] == []
+    assert res["value"] == 0.0
+    assert res["status"] == "Infeasible" and res["status"] != "Optimal"
+    assert res["proven"] is False
+
+
+def test_status_of_codes():
+    # sol_status: 1 tối ưu, 2 có nghiệm nhưng chưa chứng minh (chạm giờ), 0 chưa có nghiệm, -1 vô nghiệm
+    assert _status_of(1, 1) == ("Optimal", True)
+    assert _status_of(2, 1) == ("Solution Found", False)  # LpStatus vẫn báo 1 nhưng không được tin
+    assert _status_of(0, 0) == ("No Solution Found", False)
+    assert _status_of(-1, -1) == ("Infeasible", False)
+    assert _status_of(99, 0) == ("Unknown", False)
