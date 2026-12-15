@@ -1,7 +1,29 @@
-# KB1–KB7 và tham số mặc định. Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5 và 6.
+# KB1–KB7 và tham số mặc định. Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5 và 6, docs/12 chốt 82–88.
 # Không đổi tham số mặc định sau khi đã bắt đầu chạy KB1–KB3 (AGENTS.md, quy tắc P8).
 defaults:
   r: 0.6
-  abc: {SN: 20, limit: 40, MCN: 150, seeds: [1, 30]}
+  abc: {SN: 20, limit: 40, MCN: 150, seeds: [1, 30]}  # seeds = đoạn [đầu, cuối]
   astar: {time_limit: 60, node_limit: 3000000, bound: min}  # node_limit đếm nút sinh ra
-scenarios: {}
+pilot: {per_group: 2, seeds: [1, 3]}  # docs/08 mục 9: 2 bộ mỗi nhóm, 3 seed
+history:  # đường hội tụ ABC của 3 bộ đại diện nhỏ / vừa / lớn (docs/08 mục 9)
+  scenario: KB2
+  instances: [D2_n20_p4_rand_base_s1, D2_n60_p10_rand_base_s1, D2_n120_p20_rand_base_s1]
+scenarios:
+  KB1: {data: {dataset: [D1]}, runs: [{algorithm: astar}, {algorithm: greedy}, {algorithm: abc}]}
+  KB2: {data: {dataset: [D2]}, runs: [{algorithm: astar}, {algorithm: greedy}, {algorithm: abc}], mem: true}
+  KB3: {data: {dataset: [D3]}, runs: [{algorithm: astar}, {algorithm: greedy}, {algorithm: abc}]}
+  KB4:  # chốt 85: 20 bộ D2 10 người; lưới MCN không gồm 150 (lấy lại từ lưới chính)
+    data: {dataset: [D2], n: [40, 80], people: [10], seed: [1, 10]}
+    runs:
+      - {algorithm: abc, grid: {SN: [10, 20, 40], limit: [5, 10, 20, 40, 100]}}
+      - {algorithm: abc, grid: {MCN: [50, 100, 300]}}
+  KB5:  # D2, n ≤ 60: 90 bộ
+    data: {dataset: [D2], n: [20, 40, 60]}
+    runs: [{algorithm: astar, grid: {bound: [gram, money, min]}}]
+  KB6:
+    data: {dataset: [D3]}
+    r: [0.5, 0.6, 0.7, 0.8]
+    runs: [{algorithm: astar}, {algorithm: abc}]
+  KB7:  # chốt 86: A* thuần dùng đúng giới hạn của chế độ Tự động
+    data: {dataset: [D3], score: [strong]}
+    runs: [{algorithm: astar, time_limit: 1.5, node_limit: 1500000}, {algorithm: auto}]
