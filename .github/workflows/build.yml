@@ -22,13 +22,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          # Lấy đúng commit của nhánh (không phải commit ghép tạm) và toàn bộ lịch sử để so với base.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Với PR, mặc định là bản ghép tạm với main: test chạy trên code sau khi ghép, không phải đầu nhánh.
+          # Lấy toàn bộ lịch sử để bước kiểm commit đọc được base.sha..head.sha.
           fetch-depth: 0
 
       - name: Commit của PR không có co-author AI, đúng khuôn, không có merge commit
         if: github.event_name == 'pull_request'
-        run: sh workflow/scripts/check-contributors.sh range "${{ github.event.pull_request.base.sha }}" HEAD
+        run: sh workflow/scripts/check-contributors.sh range "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
       # GitHub chỉ tính commit cho người có email commit gắn với tài khoản. Commit không gắn được thì
       # không hiện trong Contributors, mất công của người làm, nên chặn ngay ở PR.
