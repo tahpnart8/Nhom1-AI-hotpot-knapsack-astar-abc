@@ -1,11 +1,12 @@
 """Test hotpot/data.py (P1-A1): đọc menu, nồi, bàn mẫu, file instance."""
 
+import json
 import math
 from pathlib import Path
 
 import pytest
 
-from hotpot.data import Dish, load_broths, load_menu
+from hotpot.data import Dish, load_broths, load_menu, load_preset
 
 DATA = Path(__file__).parent.parent / "data"
 MENU_HEADER = "id,ten,nhom,gia_phan,gam_phan,co_nua_phan,gia_nua_phan"
@@ -86,3 +87,84 @@ def test_load_broths_errors_and_extra_column(tmp_path):
     text = "id,ten,gia,nguon\nmala, Mala cay ,99000,quán A\n"
     ok = load_broths(_write(tmp_path / "b.csv", text, encoding="utf-8-sig"))
     assert ok == {"mala": {"name": "Mala cay", "price": 99000}}
+
+
+PRESETS = str(DATA / "presets_demo.json")
+
+
+def _count_per_person(inst) -> list[int]:
+    return [len(v) for v in inst.votes]
+
+
+def _total_votes(inst, dish_id: str | None = None) -> int:
+    return sum(v for person in inst.votes for k, v in person.items() if dish_id in (None, k))
+
+
+def test_load_preset_ban_4(menu):
+    inst = load_preset(PRESETS, "ban_4_nguoi", menu)
+    assert inst.budget == 1200000
+    assert inst.pot_price == 188000
+    assert inst.appetites_g == [450.0, 600.0, 300.0, 450.0]
+    assert sum(inst.appetites_g) == 1800
+    assert len(inst.votes) == 4
+    assert _count_per_person(inst) == [8, 11, 9, 11]
+    assert inst.votes[0]["bo1"] == 2
+    assert _total_votes(inst) == 54
+    assert _total_votes(inst, "bo1") == 5
+    assert inst.r == 0.6
+    assert inst.pins == {}
+    assert inst.bans == set()
+    assert inst.V_override is None
+    assert len(inst.dishes) == 34
+    assert type(inst.budget) is int and type(inst.pot_price) is int
+    assert inst.meta == {
+        "id": "ban_4_nguoi",
+        "people": 4,
+        "names": ["An", "Bình", "Chi", "Dũng"],
+        "pot_size": 2,
+        "broths": ["mala", "cachua"],
+    }
+
+
+def test_load_preset_ban_10(menu):
+    inst = load_preset(PRESETS, "ban_10_nguoi", menu)
+    assert inst.budget == 3000000
+    assert inst.pot_price == 356000
+    assert sum(inst.appetites_g) == 4650
+    assert len(inst.appetites_g) == 10
+    assert _count_per_person(inst) == [7, 8, 8, 9, 7, 7, 8, 7, 7, 8]
+    assert _total_votes(inst) == 112
+    assert _total_votes(inst, "bo1") == 10  # V = 10 × 10 ở docs/01 mục 3
+    assert inst.meta["people"] == 10
+    assert inst.meta["pot_size"] == 4
+    assert inst.meta["broths"] == ["mala", "cachua", "nam", "xuong"]
+
+
+def _load_edited(tmp_path, menu, edit):
+    """Sao chép bàn mẫu và broths vào thư mục tạm, cho `edit` sửa bàn 4 người rồi đọc lại."""
+    root = json.loads(Path(PRESETS).read_text(encoding="utf-8"))
+    edit(root["presets"]["ban_4_nguoi"])
+    (tmp_path / "broths_demo.csv").write_bytes((DATA / "broths_demo.csv").read_bytes())
+    path = _write(tmp_path / "presets_demo.json", json.dumps(root, ensure_ascii=False))
+    return load_preset(path, "ban_4_nguoi", menu)
+
+
+def test_load_preset_member_without_votes(tmp_path, menu):
+    inst = _load_edited(tmp_path, menu, lambda p: p["votes"].pop("An"))
+    assert inst.votes[0] == {}  # người không có phiếu thì được {}, không làm lệch thứ tự members
+    assert _count_per_person(inst) == [0, 11, 9, 11]
+
+
+def test_load_preset_errors(tmp_path, menu):
+    with pytest.raises(KeyError):
+        load_preset(PRESETS, "ban_3_nguoi", menu)
+    with pytest.raises(ValueError, match="không có trong menu: xx1"):
+        _load_edited(tmp_path, menu, lambda p: p["votes"]["An"].update(xx1=1))
+    with pytest.raises(ValueError, match="Sức ăn không hợp lệ: rat_nhieu"):
+        _load_edited(tmp_path, menu, lambda p: p["members"][0].update(appetite="rat_nhieu"))
+    with pytest.raises(ValueError, match="Bình chọn không hợp lệ: 3"):
+        _load_edited(tmp_path, menu, lambda p: p["votes"]["An"].update(bo1=3))
+    with pytest.raises(ValueError, match="Không có giá cho vị nồi: la_hat"):
+        _load_edited(tmp_path, menu, lambda p: p["broths"].__setitem__(0, "la_hat"))
+    with pytest.raises(ValueError, match="Số vị ít hơn số ngăn nồi"):
+        _load_edited(tmp_path, menu, lambda p: p.update(pot_size=3))
