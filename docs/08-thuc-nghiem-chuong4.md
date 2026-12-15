@@ -128,6 +128,7 @@ code_version, timestamp
 - `run_seed` để trống với thuật toán xác định.
 - `code_version` = `git rev-parse --short HEAD`.
 - Đường hội tụ ABC (`history`) không nhét vào CSV. Lưu riêng `results/history/{instance_id}_s{seed}.npy`, chỉ cho 2–3 bộ đại diện (nhỏ / vừa / lớn).
+- Bản commit chia theo kịch bản `results/KB1.csv` … `KB7.csv` (cùng 31 cột, gộp lại đúng `results.csv`) vì file gộp 6,2 MB vượt ngưỡng 5 MB của hook; phân tích đọc `pd.concat` các file này.
 
 **`experiments/run.py` phải:**
 
