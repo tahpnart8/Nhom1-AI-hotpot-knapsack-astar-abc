@@ -219,3 +219,37 @@ def test_astar_incumbent_cao_hon_can_goc():
     assert res["nodes_generated"] == 1  # gốc vẫn được tạo nhưng không vào OPEN
     assert res["nodes_expanded"] == 0
     assert res["open_max"] == 0
+
+
+# ---------- giới hạn nút sinh ra và thời gian ----------
+
+def test_astar_node_limit_1():
+    P = _small_problem()
+    res = astar(P, node_limit=1)
+    assert res["status"] == "limit"
+    assert res["nodes_generated"] == 1
+    assert res["nodes_expanded"] == 0
+    assert res["value"] == 0.0
+    assert res["levels"] == [0] * len(P.dishes)
+    assert res["upper_bound"] == pytest.approx(res["root_ub"], abs=1e-6)
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_astar_node_limit_nho(seed):
+    P = _random_problem(seed, n=8)
+    opt = astar(P)["value"]
+    full = astar(P)["nodes_generated"]
+    assert full > 10
+    limit = full // 2
+    res = astar(P, node_limit=limit)
+    assert res["status"] == "limit"
+    assert res["value"] == 0.0
+    assert limit <= res["nodes_generated"] <= limit + max(x.T for x in P.dishes) + 1
+    assert opt - 1e-6 <= res["upper_bound"] <= res["root_ub"] + 1e-6
+
+
+def test_astar_time_limit_0():
+    res = astar(_random_problem(0, n=8), time_limit=0)
+    assert res["status"] == "limit"
+    assert res["nodes_expanded"] == 0
+    assert res["upper_bound"] == pytest.approx(res["root_ub"], abs=1e-6)
