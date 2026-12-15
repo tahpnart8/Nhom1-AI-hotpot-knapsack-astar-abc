@@ -111,6 +111,22 @@ def _step_lists(P: Problem) -> tuple[list[int], _Steps, _Steps]:
 
 
 _TierBound = Callable[[float, float], float]  # (rm, rg) -> cận của một tầng
+_PREFIX_LIMIT = 5_000_000  # D x NI tối đa để dựng bảng cộng dồn (khoảng 160 MB, chốt 37)
+
+
+def _linear_bounds(bound: str, g_steps: _Steps, c_steps: _Steps) -> Callable[[int], _TierBound]:
+    """Đường dự phòng khi bảng quá lớn: cận tuyến tính _frac_linear, cùng giá trị với prefix."""
+    kG, vG, wG = g_steps
+    kC, vC, wC = c_steps
+
+    def at(k: int) -> _TierBound:
+        if bound == "gram":
+            return lambda rm, rg: _frac_linear(kG, vG, wG, k, rg)
+        if bound == "money":
+            return lambda rm, rg: _frac_linear(kC, vC, wC, k, rm)
+        return lambda rm, rg: min(_frac_linear(kG, vG, wG, k, rg), _frac_linear(kC, vC, wC, k, rm))
+
+    return at
 
 
 def _prepare(
@@ -123,6 +139,9 @@ def _prepare(
     order, (kG, vG, wG), (kC, vC, wC) = _step_lists(P)
     if n_tiers is None:
         n_tiers = len(P.dishes) + 1
+    # chốt 37: bảng có D x NI phần tử mỗi tài nguyên; quá ngưỡng thì quay về cận tuyến tính (cùng giá trị)
+    if (n_tiers - 1) * len(kG) > _PREFIX_LIMIT:
+        return order, _linear_bounds(bound, (kG, vG, wG), (kC, vC, wC))
     tG = _build_prefix(kG, vG, wG, n_tiers) if bound != "money" else []
     tC = _build_prefix(kC, vC, wC, n_tiers) if bound != "gram" else []
 

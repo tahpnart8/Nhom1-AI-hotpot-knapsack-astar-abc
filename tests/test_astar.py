@@ -8,6 +8,8 @@ from array import array
 
 import pytest
 
+import hotpot.astar as astar_module
+
 from hotpot.astar import _build_prefix, _frac_linear, _frac_prefix, _step_lists, astar, root_upper_bound
 from hotpot.data import Dish, load_menu, load_preset
 from hotpot.model import DishLevels, Problem, build_problem, check_feasible
@@ -551,3 +553,16 @@ def test_so_nut_khong_doi(key):
     assert res["value"] == pytest.approx(opt, abs=1e-6)
     assert res["upper_bound"] == pytest.approx(opt, abs=1e-6)
     assert res["root_ub"] == pytest.approx(305 if name == B4 else 1092.3, abs=1e-6)
+
+
+@pytest.mark.parametrize("key", [(B4, None, "min"), (B4, 295, "gram"), (B10, 1089, "min")])
+def test_du_phong_tuyen_tinh(key, monkeypatch):
+    name, incumbent, bound = key
+    _, P = _demo(name)
+    prefix = astar(P, incumbent=incumbent, bound=bound)
+    monkeypatch.setattr(astar_module, "_PREFIX_LIMIT", 0)  # buộc dùng _frac_linear
+    linear = astar(P, incumbent=incumbent, bound=bound)
+    for field in ("levels", "value", "status", "upper_bound", "root_ub",
+                  "nodes_expanded", "nodes_generated", "open_max"):
+        assert linear[field] == prefix[field]
+    assert root_upper_bound(P, bound) == prefix["root_ub"]
