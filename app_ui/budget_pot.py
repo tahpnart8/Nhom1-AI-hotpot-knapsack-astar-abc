@@ -8,6 +8,7 @@ from app_ui import state
 from app_ui.format import format_grams, format_money
 
 POT_SIZES = [1, 2, 4]
+FEE_NOTE = "Nếu quán tính phí theo đầu người (ví dụ quầy gia vị), hãy nhập ngân sách đã trừ phí này."
 
 
 def pot_line(pot: int, budget: int, gram_cap: float) -> str:
@@ -44,9 +45,8 @@ def render() -> None:
     st.number_input(
         "Tổng ngân sách cả bàn (đ)", min_value=0, step=50_000, key="pot_budget", on_change=_on_budget
     )
-    st.caption(
-        "Nếu quán tính phí theo đầu người (ví dụ quầy gia vị), hãy nhập ngân sách đã trừ phí này."
-    )
+    if ss["menu_source"] == "that":  # chỉ menu thực tế có phí theo đầu người (docs/12 chốt 74)
+        st.caption(FEE_NOTE)
 
     ss.setdefault("pot_size_select", ss["pot_size"])
     st.selectbox(
@@ -62,6 +62,8 @@ def render() -> None:
         return
 
     pot_size = ss["pot_size"]
+    # Đổi số ngăn lúc chưa có dữ liệu vị thì broths có thể ngắn hơn pot_size; bù lại trước khi dùng chỉ số k
+    ss["broths"] = state.extend_broths(ss["broths"], pot_size, list(broths))
     cols = st.columns(pot_size)
     for k, col in enumerate(cols):
         ss.setdefault(f"pot_broth_{k}", ss["broths"][k])

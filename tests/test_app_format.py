@@ -260,3 +260,22 @@ def test_app_preset_button_shows_pending_message(monkeypatch):
     at.button(key="table_preset_4").click().run()
     assert any(i.value == "Đang chờ dữ liệu (#11)" for i in at.info)
     assert len(at.session_state["members"]) == 1  # không đổi gì
+
+
+def test_app_pot_broths_padded_when_shorter_than_pot_size(monkeypatch):
+    at = _app(monkeypatch).run(timeout=30)
+    ss = at.session_state
+    ss["pot_size"], ss["pot_size_select"], ss["broths"] = 4, 4, ["mala"]  # như đổi ngăn khi chưa có vị
+    at.run()
+    assert not at.exception
+    assert at.session_state["broths"] == ["mala", "cachua", "nam", "xuong"]
+
+
+def test_fee_note_only_for_real_menu(monkeypatch):
+    from app_ui.budget_pot import FEE_NOTE
+
+    at = _app(monkeypatch).run(timeout=30)
+    assert FEE_NOTE not in [c.value for c in at.caption]
+    at.session_state["menu_source"] = "that"
+    at.run()
+    assert FEE_NOTE in [c.value for c in at.caption]
