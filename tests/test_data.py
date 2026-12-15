@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from hotpot.data import Dish, load_menu
+from hotpot.data import Dish, load_broths, load_menu
 
 DATA = Path(__file__).parent.parent / "data"
 MENU_HEADER = "id,ten,nhom,gia_phan,gam_phan,co_nua_phan,gia_nua_phan"
@@ -65,3 +65,24 @@ def test_load_menu_utf8_bom_and_extra_column(tmp_path):
     text = f"{MENU_HEADER},nguon\n bo1 , Ba chỉ bò Mỹ ,Bò,169000,200,1,93000,quán A\n"
     dishes = load_menu(_write(tmp_path / "bom.csv", text, encoding="utf-8-sig"))
     assert dishes == [Dish("bo1", "Ba chỉ bò Mỹ", "Bò", 169000, 200.0, True, 93000)]
+
+
+def test_load_broths():
+    broths = load_broths(str(DATA / "broths_demo.csv"))
+    assert list(broths) == ["mala", "cachua", "nam", "xuong"]  # đúng thứ tự dòng trong file
+    assert broths["mala"] == {"name": "Mala cay", "price": 99000}
+    assert {k: v["price"] for k, v in broths.items()} == {
+        "mala": 99000,
+        "cachua": 89000,
+        "nam": 89000,
+        "xuong": 79000,
+    }
+    assert all(type(v["price"]) is int for v in broths.values())
+
+
+def test_load_broths_errors_and_extra_column(tmp_path):
+    with pytest.raises(ValueError, match="File nồi thiếu cột: gia"):
+        load_broths(_write(tmp_path / "a.csv", "id,ten\nmala,Mala cay\n"))
+    text = "id,ten,gia,nguon\nmala, Mala cay ,99000,quán A\n"
+    ok = load_broths(_write(tmp_path / "b.csv", text, encoding="utf-8-sig"))
+    assert ok == {"mala": {"name": "Mala cay", "price": 99000}}

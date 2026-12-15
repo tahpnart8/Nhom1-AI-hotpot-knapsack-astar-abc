@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass, field
 
+BROTH_COLUMNS = ("id", "ten", "gia")
 MENU_COLUMNS = ("id", "ten", "nhom", "gia_phan", "gam_phan", "co_nua_phan", "gia_nua_phan")
 
 
@@ -72,7 +73,20 @@ def _parse_menu_row(row: dict[str, str]) -> Dish:
 
 def load_broths(path: str) -> dict[str, dict]:
     """Đọc file vị nồi thành {id: {"name": tên, "price": giá}} (docs/12 chốt 25)."""
-    raise NotImplementedError
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        missing = set(BROTH_COLUMNS) - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"File nồi thiếu cột: {', '.join(sorted(missing))}")
+        broths: dict[str, dict] = {}
+        for row in reader:
+            cells = {k: (v or "").strip() for k, v in row.items() if k is not None}
+            try:
+                price = int(cells["gia"])  # tiền luôn là int (AGENTS.md mục 3 luật 7)
+            except ValueError:
+                raise ValueError(f"Vị nồi {cells['id']}: giá phải là số nguyên") from None
+            broths[cells["id"]] = {"name": cells["ten"], "price": price}
+    return broths
 
 
 def load_preset(path: str, name: str, dishes: list[Dish]) -> Instance:
