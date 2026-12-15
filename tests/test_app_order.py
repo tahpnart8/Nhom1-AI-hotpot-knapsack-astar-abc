@@ -206,6 +206,44 @@ def test_pin_label():
     assert order.pin_label(other) is None
 
 
+# ---- chip ai được ăn món mình thích ----
+
+
+def counts_text(name: str) -> str:
+    ss = table_ss(name)
+    _, _, _, levels_abs = fixture_case(name)
+    return ", ".join(f"{n} {g}/{t}" for n, g, t in order.happy_counts(ss["members"], ss["votes"], levels_abs))
+
+
+def test_happy_ban10():
+    assert counts_text("ban_10_nguoi") == (
+        "An 6/7, Bình 4/8, Chi 4/8, Dũng 5/9, Giang 7/7, Hà 2/7, Khoa 5/8, Linh 5/7, Minh 5/7, Nam 5/8"
+    )
+
+
+def test_happy_ban4():
+    assert counts_text("ban_4_nguoi") == "An 6/8, Bình 5/11, Chi 3/9, Dũng 4/11"
+
+
+def test_happy_zero_and_chip_style():
+    members = [{"name": "An"}, {"name": "Bình"}, {"name": "Chi"}]
+    votes = {"An": {"bo1": 2, "bo2": 1}, "Bình": {"bo2": 1}}  # Chi không thích món nào
+    levels_abs = {"bo1": 2, "bo2": 0}
+    assert order.happy_counts(members, votes, levels_abs) == [("An", 1, 2), ("Bình", 0, 1), ("Chi", 0, 0)]
+    # món bị bỏ (levels_abs không có) vẫn nằm trong mẫu số
+    assert order.happy_counts(members, votes, {"bo1": 2}) == [("An", 1, 2), ("Bình", 0, 1), ("Chi", 0, 0)]
+    counts = order.happy_counts(members, votes, levels_abs)
+    ok, sad0, sad00 = (order.chip_html(i, n, g, t) for i, (n, g, t) in enumerate(counts))
+    assert "1/2" in ok and "rgba(200,36,58" not in ok
+    assert "0/1" in sad0 and "rgba(200,36,58" in sad0
+    assert "0/0" in sad00 and "rgba(200,36,58" in sad00
+    assert ">B</span>" in sad0  # vòng chữ cái đầu
+
+
+def test_chip_escapes_name():
+    assert "<script>" not in order.chip_html(0, "<script>x", 1, 1)
+
+
 def test_cert_texts():
     kind, text = order.cert_message({"status": "proved"})
     assert kind == "success"
