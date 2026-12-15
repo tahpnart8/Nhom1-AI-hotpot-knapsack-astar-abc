@@ -3,7 +3,15 @@
 Gần như toàn chữ tĩnh, khớp docs/01 đến docs/04. Không gọi solve, astar, abc ở đây.
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
 import streamlit as st
+
+from app_ui.format import format_num1
+from hotpot.model import utility
+
+# Các lượng q in trong dòng ví dụ u(q) (docs/01 mục 3)
+EXAMPLE_QTYS = (0.5, 1, 1.5, 2, 2.5)
 
 # Công thức (docs/01 mục 3, 4). Chỉ ASCII vì KaTeX có thể hiển thị sai ký tự tiếng Việt;
 # giải thích bằng tiếng Việt để ở st.markdown. Dấu phẩy thập phân trong LaTeX viết 0{,}55.
@@ -81,12 +89,30 @@ AUTO_CLOSING = (
 )
 
 
+def format_num2(x: float) -> str:
+    """Làm tròn 2 chữ số thập phân rồi mới in, bỏ số 0 thừa, dấu phẩy Việt Nam: 1.3 -> "1,3", 1.78 -> "1,78".
+
+    format.py chỉ có bản 1 chữ số; u(q) cần 2 chữ số.
+    round(x, 9) trước để float như 1.3499999999999999 không lệch.
+    """
+    d = Decimal(str(round(x, 9))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    text = f"{d:f}".rstrip("0").rstrip(".")
+    return text.replace(".", ",")
+
+
+def utility_example(r: float) -> str:
+    """Dòng ví dụ u(q) theo r đang chọn; u lấy từ hotpot.model, không tự viết lại."""
+    items = "; ".join(f"u({format_num2(q)}) = {format_num2(utility(q, r))}" for q in EXAMPLE_QTYS)
+    return f"Với r = {format_num1(r)}: {items}."
+
+
 def _render_formulas() -> None:
     """Phần Công thức: mỗi dòng một lời gọi st.latex, kèm chú thích ký hiệu."""
     st.markdown("**Công thức**")
     for formula in FORMULAS:
         st.latex(formula)
     st.markdown(SYMBOLS_NOTE)
+    st.caption(utility_example(st.session_state["decay"]))
 
 
 def _render_explanations() -> None:
