@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from html import escape
+
 import streamlit as st
 
 from app_ui import state
@@ -12,6 +14,12 @@ HINT = (
     "Bấm nút bên phải mỗi món: **Không** → **Thích** (1) → **Rất thích** (2). Bình chọn chỉ tạo "
     "**điểm ưu tiên**, không bắt buộc phải gọi; muốn chắc chắn gọi thì bấm **Ghim** ở phần kết quả."
 )
+# Màu vòng tròn của từng người (demo dòng 223)
+COLORS = [
+    "#C8243A", "#2C6FB7", "#2D7D52", "#8A4FBF", "#B26B00", "#127A80",
+    "#9C3D6E", "#5B6B2E", "#C2410C", "#4338CA", "#0F766E", "#A21CAF",
+]  # fmt: skip
+VOTE_LABELS = ["Không", "Thích", "Rất thích"]
 
 
 # ---- phần thuần (không đụng st) để test ----
@@ -31,7 +39,59 @@ def dish_meta(d: Dish) -> str:
     return f"{format_money(d.price)} · {format_grams(d.g)} · {tail}"
 
 
+def next_vote(cur: int) -> int:
+    """Vòng Không (0) → Thích (1) → Rất thích (2) → Không."""
+    return (cur + 1) % 3
+
+
+def cast_vote(votes: dict[str, dict[str, int]], name: str, dish_id: str) -> int:
+    """Đổi phiếu của `name` cho món theo vòng; về 0 thì xoá khoá (docs/07 mục 5). Trả mức mới."""
+    mine = votes.setdefault(name, {})
+    v = next_vote(mine.get(dish_id, 0))
+    if v:
+        mine[dish_id] = v
+    else:
+        mine.pop(dish_id, None)
+    return v
+
+
+def initial(name: str) -> str:
+    """Chữ cái đầu viết hoa của tên; tên rỗng thì "?" (demo dòng 392)."""
+    name = name.strip()
+    return name[0].upper() if name else "?"
+
+
+def voters(members: list[dict], votes: dict[str, dict[str, int]], dish_id: str) -> list[tuple[int, str, int]]:
+    """Những người đã chấm món > 0, theo thứ tự bàn: (chỉ số, tên, mức)."""
+    out = []
+    for i, m in enumerate(members):
+        v = votes.get(m["name"], {}).get(dish_id, 0)
+        if v > 0:
+            out.append((i, m["name"], v))
+    return out
+
+
+def voter_chips_html(members: list[dict], votes: dict[str, dict[str, int]], dish_id: str) -> str:
+    """Vòng tròn chữ cái đầu: đậm với Rất thích, mờ 0,5 với Thích; tên đã escape."""
+    chips = []
+    for i, name, v in voters(members, votes, dish_id):
+        tip = f"{escape(name)}: {'rất thích' if v == 2 else 'thích'}"
+        chips.append(
+            f'<span title="{tip}" style="display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;'
+            f"border-radius:50%;text-align:center;color:#fff;font-size:.8em;margin-right:3px;"
+            f'background:{COLORS[i % len(COLORS)]};opacity:{1 if v == 2 else 0.5}">'
+            f"{escape(initial(name))}</span>"
+        )
+    return "".join(chips)
+
+
 # ---- callback và giao diện ----
+
+
+def _on_vote(dish_id: str) -> None:
+    ss = st.session_state
+    # Lấy tên ngay lúc bấm, không giữ tên cũ trong biến (votes khoá theo tên)
+    cast_vote(ss["votes"], ss["members"][ss["active_member"]]["name"], dish_id)
 
 
 def _on_active() -> None:
@@ -51,6 +111,18 @@ def _render_active_member() -> None:
     )  # fmt: skip
 
 
+def _render_dish(d: Dish) -> None:
+    ss = st.session_state
+    me = ss["members"][ss["active_member"]]["name"]
+    mine = ss["votes"].get(me, {}).get(d.id, 0)
+    c_name, c_who, c_btn = st.columns([4, 2, 1.4], vertical_alignment="center")
+    banned = " *(đã bỏ khỏi đơn)*" if d.id in ss["bans"] else ""  # chỉ tô mờ, vẫn chấm được
+    c_name.markdown(f"**{d.name}**{banned}")
+    c_name.caption(dish_meta(d))
+    c_who.markdown(voter_chips_html(ss["members"], ss["votes"], d.id), unsafe_allow_html=True)
+    c_btn.button(VOTE_LABELS[mine], key=f"vote_{d.id}", on_click=_on_vote, args=(d.id,))
+
+
 def render() -> None:
     """Khối 4: Menu và bình chọn. Chủ khối: module D (P7-D2)."""
     st.subheader("Menu và bình chọn")
@@ -65,5 +137,4 @@ def render() -> None:
     for tab, (_cat, dishes) in zip(st.tabs([cat for cat, _ in groups]), groups, strict=True):
         with tab:
             for d in dishes:
-                st.markdown(f"**{d.name}**")
-                st.caption(dish_meta(d))
+                _render_dish(d)

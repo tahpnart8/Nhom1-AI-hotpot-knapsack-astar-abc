@@ -86,3 +86,63 @@ def test_active_member_clamped_after_delete():
     at.run()
     assert at.session_state["active_member"] == len(at.session_state["members"]) - 1
     assert not at.exception
+
+
+# ---- khối 4: vòng bình chọn, chữ cái đầu, người đã thích ----
+
+
+def test_next_vote_cycle():
+    from app_ui.menu_vote import next_vote
+
+    assert [next_vote(v) for v in (0, 1, 2)] == [1, 2, 0]
+
+
+def test_vote_zero_removes_key():
+    from app_ui.menu_vote import cast_vote
+
+    votes = {"An": {"bo1": 2}}
+    assert cast_vote(votes, "An", "bo1") == 0
+    assert "bo1" not in votes["An"]
+    assert cast_vote(votes, "Mới", "bo1") == 1  # người chưa có khoá thì tự tạo
+    assert votes["Mới"] == {"bo1": 1}
+
+
+def test_initial():
+    from app_ui.menu_vote import initial
+
+    assert initial("Bình") == "B"
+    assert initial("  an") == "A"
+    assert initial("") == "?"
+    assert initial("đức") == "Đ"
+
+
+def test_voters_bo1_ban10():
+    from app_ui.state import preset_state
+
+    s = preset_state("ban_10_nguoi")
+    from app_ui.menu_vote import voters
+
+    got = [(n, v) for _, n, v in voters(s["members"], s["votes"], "bo1")]
+    assert got == [("An", 2), ("Bình", 2), ("Giang", 1), ("Khoa", 2), ("Minh", 2), ("Nam", 1)]
+    assert sum(v for _, v in got) == 10
+
+
+def test_chips_html_escapes_name_and_opacity():
+    from app_ui.menu_vote import voter_chips_html
+
+    members = [{"name": "<b>x", "appetite": "vua"}, {"name": "Bình", "appetite": "it"}]
+    html = voter_chips_html(members, {"<b>x": {"d": 1}, "Bình": {"d": 2}}, "d")
+    assert "<b>x" not in html and "&lt;b&gt;x" in html
+    assert "opacity:0.5" in html and "opacity:1" in html
+
+
+def test_app_vote_button_cycles_for_active_member():
+    at = AppTest.from_file(APP).run(timeout=30)  # bàn 10 người, đang chấm cho An (bo1 = 2)
+    assert at.button(key="vote_bo1").label == "Rất thích"
+    at.button(key="vote_bo1").click().run()
+    assert "bo1" not in at.session_state["votes"]["An"] and at.button(key="vote_bo1").label == "Không"
+    at.button(key="vote_bo1").click().run()
+    assert at.session_state["votes"]["An"]["bo1"] == 1 and at.button(key="vote_bo1").label == "Thích"
+    at.radio(key="vote_active").set_value(2).run()  # Chi: chưa chấm bo1
+    assert at.button(key="vote_bo1").label == "Không"
+    assert not at.exception
