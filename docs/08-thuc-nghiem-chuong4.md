@@ -66,17 +66,17 @@ Chi tiết bộ sinh và schema ở `06-du-lieu.md`. Tóm tắt:
 | KB1 | Cài đặt đúng không? | D1 (30) | – | A\*, ABC × 30 seed, tham lam | 960 | 4.2, 4.3 |
 | KB2 | Quy mô tăng thì sao? | D2 (150) | n × số người | như KB1 | 4.800 | 4.2–4.4 |
 | KB3 | Dữ liệu khó hơn thì sao? | D3 (90) | kiểu điểm × độ chật | như KB1 | 2.880 | 4.2–4.4 |
-| KB4 | Tham số ABC | Tập con 20 bộ (10 bộ n = 40, 10 bộ n = 80) | SN {10, 20, 40} × limit {5, 10, 20, 40, 100}; thêm MCN {50, 100, 150, 300} | ABC × 30 | 9.000 (+ MCN) | 4.5 |
+| KB4 | Tham số ABC | Tập con 20 bộ (10 bộ n = 40, 10 bộ n = 80) | (SN, MCN) ∈ {(10, 300), (20, 150), (40, 75)} cùng khoảng 6.000 lần đánh giá × limit {5, 10, 20, 40, 100, 10.000 = không trinh sát}; thêm MCN {50, 100, 300} với SN 20, limit 40 | ABC × 30 | 12.600 | 4.5 |
 | KB5 | Heuristic A\* | D2, n ≤ 60 (90 bộ) | cận: chỉ gam / chỉ tiền / min hai cận | A\* | 270 | 4.5 |
 | KB6 | Hệ số r | D3 (90) | r ∈ {0,5; 0,6; 0,7; 0,8} | A\*, ABC × 30 | 11.160 | 4.5 |
 | KB7 | A\* thuần vs ABC → A\* | 30 bộ strong của D3 | chế độ | A\*, auto | 60 | 4.4.1, 4.6 |
-| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN, xem `12` chốt 84) | **30.930** | |
+| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN, xem `12` chốt 84, 93) | **32.730** | |
 
 Phần nặng nhất là **KB6 và KB4**. KB1–KB3 khoảng 8.640 lần chạy. Nếu không kịp thời gian: KB6 chỉ dùng 3 bộ mỗi ô (thay vì 10) hoặc 20 seed, KB4 dùng 20 seed. **Ghi rõ trong báo cáo.**
 
 **KB7 (đã chốt làm):** bảng nhỏ "A\* thuần vs ABC → A\*" trên 30 bộ `strong` của D3, giới hạn như chế độ của app (1,5 s), đo `open_max`, thời gian, tỉ lệ có đơn và cận L/U. Chứng minh giá trị của chế độ Tự động.
 
-**Ước lượng thời gian máy (bản thử Python, 2026-12-15):** ABC 0,1–6 s mỗi lần (n = 120, 20 người khoảng 6 s); A\* với `strong` từ n = 40 thường chạm giới hạn; PuLP dưới 10 s mỗi bộ. Tổng KB1–KB7 khoảng **11–12 giờ máy chạy tuần tự**, phần nặng nhất là KB4 và KB6. Đã chốt chạy đủ, không cắt giảm; pilot sẽ xác nhận lại con số.
+**Ước lượng thời gian máy (bản thử Python, 2026-12-15):** ABC 0,1–6 s mỗi lần (n = 120, 20 người khoảng 6 s); A\* với `strong` từ n = 40 thường chạm giới hạn; PuLP dưới 10 s mỗi bộ. Tổng KB1–KB7 khoảng **11–12 giờ máy chạy tuần tự** (pilot 2026-12-15 ước lượng 13,8 giờ; sau chốt 93 khoảng 14,8 giờ), phần nặng nhất là KB4 và KB6. Đã chốt chạy đủ, không cắt giảm; pilot sẽ xác nhận lại con số.
 
 ## 6. Điều kiện chạy
 
