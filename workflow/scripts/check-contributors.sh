@@ -1,18 +1,19 @@
 #!/bin/sh
 # Local contributor policy: no AI byline, no co-author trailer, no AI or bot identity.
-# The server side twin is workflow/scripts/ci-policy.sh. Both read the rules in workflow/scripts/lib/policy.sh.
+# Used by the git hooks and by the CI build. The rules live in workflow/scripts/lib/policy.sh.
 #
 #   check-contributors.sh message <file>          validate a commit message file (commit-msg hook)
 #   check-contributors.sh identity                validate the git identity that will author commits
 #   check-contributors.sh commit <sha>            validate one existing commit
 #   check-contributors.sh unpushed <sha>          validate every commit of <sha> that no remote has (pre-push hook)
+#   check-contributors.sh range <base> <head>     validate every commit of a pull request; no merge commit (CI)
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/lib/policy.sh"
 
 refuse() {
     echo "" >&2
-    echo "policy: refused. Contributors are limited to the 5 team members (see .github/CONTRIBUTING.md)." >&2
+    echo "policy: refused. Contributors are limited to the 5 team members (see HUONG-DAN.md)." >&2
     exit 1
 }
 
@@ -76,8 +77,20 @@ case "$mode" in
         done
         [ "$fail" -eq 0 ] || refuse
         ;;
+    range)
+        fail=0
+        for sha in $(git rev-list "${2:?usage: check-contributors.sh range <base> <head>}..${3:?}"); do
+            if [ "$(git rev-list --parents -n 1 "$sha" | wc -w)" -gt 2 ]; then
+                echo "policy: commit $(printf '%s' "$sha" | cut -c1-8) is a merge commit. Rebase onto origin/main instead of merging it." >&2
+                fail=1
+            fi
+            check_commit "$sha" || fail=1
+        done
+        [ "$fail" -eq 0 ] || refuse
+        echo "commits of the pull request pass the policy"
+        ;;
     *)
-        echo "usage: check-contributors.sh message <file> | identity | commit <sha> | unpushed <sha>" >&2
+        echo "usage: check-contributors.sh message <file> | identity | commit <sha> | unpushed <sha> | range <base> <head>" >&2
         exit 2
         ;;
 esac

@@ -19,6 +19,10 @@
 | 13 | Thực nghiệm theo Bartz-Beielstein 2020 và Derrac 2011 | Bám quy trình đã được công nhận, tránh "bay bổng" |
 | 14 | Có thuật toán tham lam làm đối chứng | Chi phí rất thấp; cho thấy ABC có thật sự đáng dùng không |
 | 15 | Không gắn tên thương hiệu vào app | Tránh vấn đề bản quyền và nhãn hiệu; menu demo là minh hoạ |
+| 16 | (2026-12-15) Chỉ 5 thành viên đứng tên commit; không dòng `Co-authored-by` hay ghi công AI | Thầy chấm chia việc; hook và CI chặn |
+| 17 | (2026-12-15) Mỗi việc một issue, một PR, chỉ rebase merge | Giữ từng commit đứng tên người viết, làm bằng chứng chia việc |
+| 18 | (2026-12-15) Giai đoạn 0 tạo sẵn mọi hàm đúng chữ ký `docs/05`, thân `NotImplementedError` | Năm người code song song mà không lệch giao diện |
+| 19 | (2026-12-15) Quy trình tối giản: 1 trang hướng dẫn, 4 skill, 1 workflow CI | Đồ án thiên về thuật toán và thực nghiệm; quy trình chỉ để phục vụ việc đó |
 
 Việc còn treo (cần nhóm chốt):
 

@@ -1,0 +1,47 @@
+name: Việc cần làm
+description: Một việc của một module, khoảng nửa ngày đến một ngày, một Pull Request
+title: ""
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Bối cảnh
+      description: 3 đến 5 dòng cho người mới (kể cả AI). Việc này nằm ở đâu, đọc file nào trước.
+    validations:
+      required: true
+  - type: input
+    id: plan_item
+    attributes:
+      label: Mã việc và module
+      description: Theo workflow/plan/README.md, ví dụ "P3-B1, module B (Long)".
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Làm gì
+      description: Sau issue này nhóm có thêm gì.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí nghiệm thu
+      description: Kiểm được bằng lệnh hoặc nhìn app. Việc thuật toán ghi giá trị phải ra.
+      value: |
+        - [ ]
+        - [ ] `pytest -q` qua, `ruff check .` sạch
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: File được sửa
+      description: Đường dẫn đầy đủ, mỗi dòng một file, đánh dấu [tạo] hoặc [sửa]. File khác không được đụng.
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Phụ thuộc
+      description: Mã việc phải xong trước, hoặc "không có".

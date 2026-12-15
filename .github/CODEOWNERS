@@ -1,27 +1,9 @@
-# Every pull request needs a review from an owner of the files it touches. The last matching line wins,
-# so general lines come first and the leader-only paths after them. Files that decide the rules of the
-# game stay leader only, so that a change to them is an explicit act, not a side effect.
-# Hai Long (Contest451) co-reviews the algorithm, app and experiment code and the design documents:
-# either owner's approval satisfies the ruleset there. A pull request that also touches a leader-only
-# path still needs the leader.
-*                                       @tahpnart8
-/hotpot/                                @tahpnart8 @Contest451
-/experiments/                           @tahpnart8 @Contest451
-/app.py                                 @tahpnart8 @Contest451
-/app_ui/                                @tahpnart8 @Contest451
-/tests/                                 @tahpnart8 @Contest451
-/docs/                                  @tahpnart8 @Contest451
-/requirements.txt                       @tahpnart8
-/pyproject.toml                         @tahpnart8
-/tests/fixtures/                        @tahpnart8
-/workflow/plan/                         @tahpnart8
-/workflow/memory/                       @tahpnart8
-/workflow/memory/code/                  @tahpnart8 @Contest451
-/workflow/scripts/                      @tahpnart8
-/workflow/guide/                        @tahpnart8
-/.github/                               @tahpnart8
-/.githooks/                             @tahpnart8
-/.agents/                               @tahpnart8
-/.claude/                               @tahpnart8
-/AGENTS.md                              @tahpnart8
-/CLAUDE.md                              @tahpnart8
+# Người duyệt PR theo thư mục. Dòng khớp sau cùng thắng.
+# Long đồng duyệt code và tài liệu thiết kế; mọi thứ còn lại chỉ leader duyệt.
+*                @tahpnart8
+/hotpot/         @tahpnart8 @Contest451
+/experiments/    @tahpnart8 @Contest451
+/app.py          @tahpnart8 @Contest451
+/app_ui/         @tahpnart8 @Contest451
+/tests/          @tahpnart8 @Contest451
+/docs/           @tahpnart8 @Contest451
