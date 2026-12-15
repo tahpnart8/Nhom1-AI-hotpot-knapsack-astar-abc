@@ -7,7 +7,7 @@ Code tham chiếu: hàm `solve` trong `reference/demo_chot_mon_lau.html`.
 | mode | Làm gì | status trả về |
 |---|---|---|
 | `"abc"` | Chạy ABC (MCN = 60 nếu `quick`, ngược lại 150), rồi lấy `root_ub` của A\* (chỉ tính cận, không tìm kiếm) | `"proved"` nếu `value ≥ root_ub − 1e-6`, ngược lại `"bound_root"` |
-| `"astar"` | A\* với giới hạn (quick: 30.000 nút / 0,2 s; thường: 250.000 / 3 s) | `"proved"` nếu optimal; `"astar_limit"` nếu chạm giới hạn (chưa có đơn) |
+| `"astar"` | A\* với giới hạn (quick: 30.000 nút sinh ra / 0,2 s; thường: 250.000 / 3 s) | `"proved"` nếu optimal; `"astar_limit"` nếu chạm giới hạn (chưa có đơn) |
 | `"auto"` | ABC trước, cho đơn có điểm L. Sau đó A\* với `incumbent = L` (quick: 20.000 / 0,15 s; thường: 150.000 / 1,5 s) | xem 3 kết cục bên dưới |
 
 Ba kết cục của `"auto"`:
@@ -56,7 +56,7 @@ def solve_reference(P, time_limit=120):
 - Bài 10 người có khoảng 1.400 biến nhị phân; CBC giải trong vài giây.
 - Với bài lớn (n = 120, 20 người), số biến có thể lên vài chục nghìn. Đặt `timeLimit`. Nếu solver không chứng minh được tối ưu, ghi status kèm cận tốt nhất, và **đánh dấu bộ đó trong `opt.csv`** (cột `opt_proven = False`).
 - Kiểm chéo: với bài nhỏ, tối ưu của PuLP phải bằng A\*. Nếu khác, có lỗi ở một trong hai, phải tìm ra trước khi chạy thực nghiệm.
-- Lựa chọn thay thế là OR-Tools CP-SAT. Nhóm còn phải chốt dùng PuLP hay OR-Tools; mặc định PuLP.
+- **Đã chốt PuLP** (2026-12-15). Đo bằng bản thử: bài lớn nhất (n = 120, 20 người, 7.160 biến) giải trong 1,5 s; bài `strong` khó nhất trong 10 s. Tính OPT cho cả 270 bộ D1–D3 chỉ mất vài phút.
 
 ## 3. Tham lam đối chứng `greedy(P)`
 

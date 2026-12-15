@@ -66,7 +66,7 @@ loop:
     if OPEN rỗng:
         status = 'incumbent_optimal' nếu L > -inf, ngược lại 'infeasible'
         U = L; break
-    if expanded >= node_limit hoặc hết thời gian:      # kiểm tra giờ mỗi 512 nút
+    if generated >= node_limit hoặc hết thời gian:     # kiểm tra giờ mỗi 512 nút
         status = 'limit'; U = max(L, f(top)); break
     n = pop()
     if n.k == D: status = 'optimal'; goal = n; U = n.value; break
@@ -104,7 +104,8 @@ Trong Python, dùng `heapq` (là min-heap), nên push `(-f, -k, counter, node_id
   - App, chế độ Tự động: 150.000 nút và 1,5 giây.
   - App, chế độ A\*: 250.000 nút và 3 giây.
   - App, bản nhanh dùng khi vẽ đường cong: 20.000–30.000 nút và 150–200 ms.
-  - Thực nghiệm: 60 giây và 2.000.000 nút.
+  - Thực nghiệm: 60 giây và 3.000.000 nút.
+  - **`node_limit` đếm số nút sinh ra (`nodes_generated`)**, không phải số nút mở rộng (quyết định 2026-12-15). Số nút sinh ra quyết định bộ nhớ: đo bằng bản thử Python, dữ liệu `strong` n = 40, 10 người, OPEN đã lên 1,3 triệu nút sau 20 giây. 3.000.000 nút giữ bộ nhớ khoảng 1 GB.
 - Chạm giới hạn: status `'limit'`, trả cận trên U hiện có. Ở chế độ A\* thuần thì lúc này **chưa có đơn gọi**.
 
 **Lưu ý kỹ thuật quan trọng (ghi vào báo cáo):** với A\* đúng nghĩa, incumbent L **không làm giảm số nút mở rộng**, vì các nút có f kém hơn tối ưu vốn không bao giờ được mở rộng. L chỉ làm giảm **số nút phải lưu trong OPEN**. Vì vậy khi đánh giá chế độ kết hợp, phải đo `open_max` và thời gian, không chỉ đo số nút.
@@ -113,7 +114,7 @@ Trong Python, dùng `heapq` (là min-heap), nên push `(-f, -k, counter, node_id
 
 Điểm nóng là `UB()`: mỗi nút con duyệt danh sách bước, tốn O(NI), với NI = tổng số bước (bàn 10 người ≈ 1.400; bài n = 120, 20 người có thể > 10.000). Python chậm hơn JS khoảng 30–100 lần ở vòng lặp kiểu này.
 
-Phương án tối ưu được phép, vì **cho đúng cùng giá trị cận**:
+**Bắt buộc tối ưu cận (việc P3-B2, quyết định 2026-12-15)**: bản thử Python với cận duyệt tuyến tính chỉ mở rộng khoảng 1.000–12.000 nút mỗi giây. Phương án được phép, vì **cho đúng cùng giá trị cận**:
 
 - **Prefix theo tầng:** với mỗi tầng k, giữ danh sách bước của các món ở tầng ≥ k đã sắp theo tỉ lệ, kèm mảng cộng dồn `cumW`, `cumV` (numpy). Khi đó `bound(k, cap)` = `bisect` trên `cumW` để tìm số bước lấy trọn, cộng phần lẻ của bước kế tiếp. Chi phí mỗi lần còn O(log NI).
   - Bộ nhớ: D × NI × 4 mảng float64. Với bài lớn nhất (D = 120, NI = 20.000) khoảng 77 MB. Nếu quá lớn thì chỉ áp dụng khi D·NI < ngưỡng.

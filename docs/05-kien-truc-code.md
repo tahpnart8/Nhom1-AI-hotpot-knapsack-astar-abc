@@ -17,6 +17,7 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 │   ├── abc_colony.py         # KHÔNG đặt tên abc.py
 │   ├── greedy.py             # repair dùng chung + greedy baseline
 │   ├── solver.py             # solve(P, mode, quick): abc | astar | auto
+│   ├── whatif.py             # explain_unordered, budget_curve (docs/04 mục 5)
 │   └── reference.py          # solve_reference bằng PuLP
 ├── experiments/
 │   ├── __init__.py
@@ -52,6 +53,7 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 │   ├── test_greedy.py
 │   ├── test_abc.py
 │   ├── test_solver.py
+│   ├── test_whatif.py
 │   └── test_experiments.py
 ├── docs/                     # bộ tài liệu này
 └── reference/                # code JS tham chiếu đã kiểm chứng
@@ -119,7 +121,9 @@ Quy ước `levels`: list mức **tương đối t** theo thứ tự `P.dishes`.
 ```python
 inst = generate(config, seed)                         # experiments/generator.py
 P    = build_problem(inst, budget=None)               # hotpot/model.py
-res  = astar(P, time_limit=60, node_limit=2_000_000, incumbent=None, bound="min")  # bound: "min" | "gram" | "money"
+res  = astar(P, time_limit=60, node_limit=3_000_000, incumbent=None, bound="min")  # node_limit đếm nút sinh ra; bound: "min" | "gram" | "money"
+why  = explain_unordered(inst, P, levels)            # hotpot/whatif.py: lý do món được thích mà chưa gọi
+cur  = budget_curve(inst, mode="auto", points=15)    # hotpot/whatif.py: điểm theo ngân sách
 res  = abc(P, SN=20, limit=40, MCN=150, seed=1)
 res  = greedy(P)
 res  = solve(P, mode="auto", quick=False)
@@ -131,6 +135,7 @@ Mọi hàm giải trả về `dict` có tối thiểu `levels, value, status, ti
 
 - astar: `nodes_expanded, nodes_generated, open_max, upper_bound, root_ub`
 - abc: `evals, scouts, history`
+- `explain_unordered` trả list `{id, name, V, reason, over_money, over_gram}` cho mỗi món V > 0, lượng 0, không bị ban; `reason` là câu tiếng Việt như `docs/04` mục 5. `budget_curve` trả list `{budget, value, status}` theo cách chọn mức ở `docs/04` mục 5, dùng `solve(mode, quick=True)`.
 
 Đo `time_s` bằng `time.perf_counter()`. Bộ nhớ đỉnh đo bằng `tracemalloc` ở **tầng thực nghiệm**, không đo trong hàm giải, vì tracemalloc làm chậm.
 
