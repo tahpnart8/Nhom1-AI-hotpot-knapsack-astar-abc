@@ -110,19 +110,38 @@ def _step_lists(P: Problem) -> tuple[list[int], _Steps, _Steps]:
     return order, g_steps, c_steps
 
 
-def _prepare(P: Problem, bound: str) -> tuple[list[int], Callable[[int, float, float], float]]:
-    """Thứ tự xét món và hàm cận ub(k, rm, rg), dùng chung cho astar và root_upper_bound."""
+_TierBound = Callable[[float, float], float]  # (rm, rg) -> cận của một tầng
+
+
+def _prepare(
+    P: Problem, bound: str, n_tiers: int | None = None
+) -> tuple[list[int], Callable[[int], _TierBound]]:
+    """Thứ tự xét món và hàm at(k) trả cận ub(rm, rg) của tầng k, dùng chung cho astar và root_upper_bound.
+
+    Chỉ dựng bảng cho tài nguyên mà `bound` cần, và chỉ n_tiers tầng đầu (mặc định D + 1).
+    """
     order, (kG, vG, wG), (kC, vC, wC) = _step_lists(P)
-    if bound == "gram":
-        def ub(k: int, rm: float, rg: float) -> float:
-            return _frac_linear(kG, vG, wG, k, rg)
-    elif bound == "money":
-        def ub(k: int, rm: float, rg: float) -> float:
-            return _frac_linear(kC, vC, wC, k, rm)
-    else:
-        def ub(k: int, rm: float, rg: float) -> float:
-            return min(_frac_linear(kG, vG, wG, k, rg), _frac_linear(kC, vC, wC, k, rm))
-    return order, ub
+    if n_tiers is None:
+        n_tiers = len(P.dishes) + 1
+    tG = _build_prefix(kG, vG, wG, n_tiers) if bound != "money" else []
+    tC = _build_prefix(kC, vC, wC, n_tiers) if bound != "gram" else []
+
+    def at(k: int) -> _TierBound:
+        if bound == "gram":
+            t = tG[k]
+            return lambda rm, rg: _frac_prefix(t, vG, wG, rg)
+        if bound == "money":
+            t = tC[k]
+            return lambda rm, rg: _frac_prefix(t, vC, wC, rm)
+        tg, tc = tG[k], tC[k]
+
+        def both(rm: float, rg: float) -> float:
+            a, b = _frac_prefix(tg, vG, wG, rg), _frac_prefix(tc, vC, wC, rm)
+            return a if a < b else b
+
+        return both
+
+    return order, at
 
 
 def _result(
@@ -157,12 +176,12 @@ def astar(
     L = -math.inf if incumbent is None else float(incumbent)  # điểm của đơn đã biết (từ ABC)
     if P.infeasible:  # JS dòng 282; chốt 13: levels = [], value = 0
         return _result([], 0.0, "infeasible", t0, 0, 0, 0, 0.0, 0.0)
-    order, ub = _prepare(P, bound)
+    order, bound_at = _prepare(P, bound)
     dishes = P.dishes
 
     # nút lưu trong list song song như JS; gốc luôn được tạo (id 0)
     K, VAL, RM, RG, PAR, LV = [0], [0.0], [P.cap_money], [P.cap_gram], [-1], [0]
-    root_ub = ub(0, P.cap_money, P.cap_gram)
+    root_ub = bound_at(0)(P.cap_money, P.cap_gram)
     heap: list[tuple[float, int, int, int]] = []
     counter = itertools.count()
     push, pop = heapq.heappush, heapq.heappop
@@ -190,12 +209,13 @@ def astar(
         x = dishes[order[k]]
         rm, rg, val = RM[nid], RG[nid], VAL[nid]
         c, g, v = x.c, x.g, x.v
+        ub = bound_at(k + 1)  # mọi con ở tầng k + 1: lấy bảng một lần cho cả vòng t
         for t in range(x.T + 1):
             nm, ng = rm - c[t], rg - g[t]
             if nm < -EPS or ng < -EPS:
                 break  # c, g tăng theo t nên các mức sau cũng vượt
             nv = val + v[t]
-            f = nv + ub(k + 1, nm, ng)
+            f = nv + ub(nm, ng)
             if f > L + EPS:
                 cid = len(K)
                 K.append(k + 1)
@@ -225,5 +245,5 @@ def root_upper_bound(P: Problem, bound: str = "min") -> float:
     _check_bound(bound)
     if P.infeasible:  # JS kiểm vô nghiệm (dòng 282) trước boundOnly (dòng 300)
         return 0.0
-    _, ub = _prepare(P, bound)
-    return ub(0, P.cap_money, P.cap_gram)
+    _, bound_at = _prepare(P, bound, n_tiers=1)  # chỉ cần tầng 0
+    return bound_at(0)(P.cap_money, P.cap_gram)

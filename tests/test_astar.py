@@ -522,3 +522,32 @@ def test_prefix_trung_tuyen_tinh_tai_bien(name):
             cw = tables[k][0]
             for cap in [*cw, 0.0, cw[-1], cw[-1] + 1]:
                 assert _frac_prefix(tables[k], vs, ws, cap) == _frac_linear(ks, vs, ws, k, cap)
+
+
+# (bàn, incumbent, bound) -> (mở rộng, sinh ra, OPEN lớn nhất, trạng thái); đo trên bản P3-B1 ở main
+_SO_NUT = {
+    (B4, None, "min"): (3392, 12514, 9122, "optimal"),
+    (B4, None, "gram"): (4671, 14499, 9828, "optimal"),
+    (B4, 295, "min"): (3311, 3311, 698, "incumbent_optimal"),
+    (B4, 295, "gram"): (4545, 4545, 789, "incumbent_optimal"),
+    (B10, None, "min"): (5001, 30047, 25046, "optimal"),
+    (B10, None, "gram"): (5152, 30316, 25164, "optimal"),
+    (B10, 1074.6, "min"): (5001, 16805, 11804, "optimal"),
+    (B10, 1074.6, "gram"): (5152, 17034, 11882, "optimal"),
+    (B10, 1089, "min"): (4964, 4964, 292, "incumbent_optimal"),
+    (B10, 1089, "gram"): (5103, 5103, 297, "incumbent_optimal"),
+}
+
+
+@pytest.mark.parametrize("key", list(_SO_NUT))
+def test_so_nut_khong_doi(key):
+    name, incumbent, bound = key
+    _, P = _demo(name)
+    res = astar(P, incumbent=incumbent, bound=bound)
+    expanded, generated, open_max, status = _SO_NUT[key]
+    assert (res["nodes_expanded"], res["nodes_generated"], res["open_max"]) == (expanded, generated, open_max)
+    assert res["status"] == status
+    opt = 295 if name == B4 else 1089
+    assert res["value"] == pytest.approx(opt, abs=1e-6)
+    assert res["upper_bound"] == pytest.approx(opt, abs=1e-6)
+    assert res["root_ub"] == pytest.approx(305 if name == B4 else 1092.3, abs=1e-6)
