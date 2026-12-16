@@ -69,6 +69,17 @@ def vote_count(votes: dict[str, dict[str, int]], name: str) -> int:
     return sum(1 for v in votes.get(name, {}).values() if v > 0)
 
 
+def active_index(value: object, current: int, n: int) -> int:
+    """Chỉ số người đang chấm lấy từ giá trị của hàng "Đang chấm cho".
+
+    Nhãn có số món đã chấm ("An · 7"), nên chấm thêm một món là nhãn đổi. Ở lần bấm kế tiếp, Streamlit có
+    thể trả về nhãn cũ dạng chuỗi thay vì chỉ số; khi đó giữ người đang chấm, không đổi người.
+    """
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < n:
+        return value
+    return min(current, n - 1)
+
+
 def member_label(name: str, count: int) -> str:
     """Nhãn người trong hàng "Đang chấm cho": "An · 7"; chưa chấm món nào thì chữ xám (Markdown của radio)."""
     text = f"{name} · {count}"
@@ -144,7 +155,9 @@ def _on_vote(dish_id: str) -> None:
 
 
 def _on_active() -> None:
-    st.session_state["active_member"] = st.session_state["vote_active"]
+    ss = st.session_state
+    ss["active_member"] = active_index(ss["vote_active"], ss["active_member"], len(ss["members"]))
+    ss["vote_active"] = ss["active_member"]
 
 
 def _render_active_member() -> None:
@@ -152,7 +165,8 @@ def _render_active_member() -> None:
     members = ss["members"]
     # Vừa xoá người thì active_member có thể vượt cuối danh sách; vote_active bị xoá thì gán lại từ đây
     ss["active_member"] = min(ss["active_member"], len(members) - 1)
-    ss.setdefault("vote_active", ss["active_member"])
+    if active_index(ss.get("vote_active"), -1, len(members)) < 0:  # chưa có hoặc là nhãn cũ (chuỗi)
+        ss["vote_active"] = ss["active_member"]
     st.caption("Đang chấm cho (số món mỗi người đã chấm; tên xám là chưa chấm món nào):")
     votes = ss["votes"]
     st.radio(

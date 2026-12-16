@@ -8,7 +8,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 from app_ui import theme
-from app_ui.menu_vote import member_label, set_vote, vote_count
+from app_ui.menu_vote import active_index, member_label, set_vote, vote_count
 from app_ui.order import add_label, keep_label
 from app_ui.table import people_chips_html, people_label
 from app_ui.whatif import EMPTY_POINTS, empty_html
@@ -92,6 +92,15 @@ def test_vote_helpers():
     assert votes == {"An": {"bo2": 1}, "Chi": {"he1": 2}}
     assert vote_count(votes, "An") == 1 and vote_count(votes, "Bình") == 0
     assert member_label("An", 7) == "An · 7" and member_label("Bình", 0) == ":gray[Bình · 0]"
+
+
+def test_active_index_ignores_stale_label():
+    # #74: chấm thêm một món thì nhãn "An · 7" thành "An · 8"; Streamlit có thể trả lại nhãn cũ dạng chuỗi
+    assert active_index(2, 0, 10) == 2
+    assert active_index("An · 7", 3, 10) == 3
+    assert active_index(None, 0, 10) == 0
+    assert active_index(True, 4, 10) == 4  # bool không phải chỉ số
+    assert active_index(12, 9, 10) == 9 and active_index(5, 9, 3) == 2  # ngoài khoảng: giữ người, kẹp cuối
 
 
 def test_people_chips_escape_and_label():
