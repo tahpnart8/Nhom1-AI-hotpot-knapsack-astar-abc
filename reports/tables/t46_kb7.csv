@@ -1,0 +1,3 @@
+﻿Chế độ,Số bộ,Có đơn (%),Chứng minh tối ưu (%),Gap TB trên bộ có đơn (%),Thời gian trung vị (s),Số nút lớn nhất trong OPEN (trung vị),L/U nhỏ nhất,L/U trung vị
+A* thuần,30,53.333333,53.333333,0.0,1.512974,669955.5,1.0,1.0
+Tự động (ABC → A*),30,100.0,53.333333,0.499352,1.202283,19672.5,0.926077,1.0

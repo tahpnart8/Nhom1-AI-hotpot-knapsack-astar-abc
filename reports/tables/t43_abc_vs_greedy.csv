@@ -1,0 +1,5 @@
+﻿Bộ,Số bộ,Gap TB ABC (%),Gap TB tham lam (%),ABC hơn,ABC kém,Bằng,Kiểm định,Thống kê W,p
+D1,30,0.25384,4.342246,28,0,2,Wilcoxon có dấu,0.0,4e-06
+D2,150,1.130367,3.785186,146,0,4,Wilcoxon có dấu,0.0,0.0
+D3,90,0.729975,3.034305,88,0,2,Wilcoxon có dấu,1.0,0.0
+tất cả,270,0.899511,3.596788,262,0,8,Wilcoxon có dấu,1.0,0.0

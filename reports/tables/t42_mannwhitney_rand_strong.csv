@@ -1,0 +1,5 @@
+﻿Nhóm,Kiểm định,Số bộ rand,Số bộ strong,Trung vị rand (s),Trung vị strong (s),U,p,p Holm
+tất cả,Mann–Whitney,30,30,0.651732,1.53663,529.0,0.245814,
+chật gam,Mann–Whitney,10,10,0.010456,0.00762,73.0,0.088973,0.177946
+chật tiền,Mann–Whitney,10,10,6.661685,6.303881,80.0,0.025748,0.077244
+chật cả hai,Mann–Whitney,10,10,0.651732,2.891035,47.0,0.850107,0.850107

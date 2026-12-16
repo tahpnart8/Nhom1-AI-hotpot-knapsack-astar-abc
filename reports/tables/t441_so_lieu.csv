@@ -1,0 +1,9 @@
+﻿Số liệu,Giá trị
+"Số bộ D2, D3",240.0
+Số bộ A* không xong trong giới hạn,44.0
+  trong đó D2,14.0
+  trong đó D3,30.0
+Gap TB của ABC trên bộ A* không xong (%),0.880196
+Gap TB của ABC trên bộ A* xong (%),1.002674
+"L/U nhỏ nhất (ABC / cận trên của A*, bộ A* không xong)",0.931744
+L/U trung vị,0.981196
