@@ -1,0 +1,13 @@
+﻿Bộ,Nhóm,n lớn nhất A* xong 100 %,A* xong tại n = 40 (%),Gap TB ABC tại n đó (%)
+D2,4 người,40,,0.193261
+D2,10 người,20,,0.557631
+D2,20 người,20,,0.361133
+D3,"ngẫu nhiên, chật gam",40,100.0,0.754956
+D3,"ngẫu nhiên, chật tiền",dưới 40,20.0,0.559019
+D3,"ngẫu nhiên, chật cả hai",dưới 40,60.0,0.889146
+D3,"tương quan yếu, chật gam",40,100.0,0.815667
+D3,"tương quan yếu, chật tiền",dưới 40,50.0,0.602657
+D3,"tương quan yếu, chật cả hai",dưới 40,80.0,0.528436
+D3,"tương quan mạnh, chật gam",40,100.0,0.556278
+D3,"tương quan mạnh, chật tiền",dưới 40,10.0,1.754999
+D3,"tương quan mạnh, chật cả hai",dưới 40,80.0,0.108619

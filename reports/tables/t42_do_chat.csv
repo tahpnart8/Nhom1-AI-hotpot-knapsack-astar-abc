@@ -1,0 +1,10 @@
+﻿Kiểu điểm,Độ chật,Dùng tiền (trung vị),Dùng gam (trung vị)
+ngẫu nhiên,chật gam,0.547177,1.0
+ngẫu nhiên,chật tiền,0.996959,0.99375
+ngẫu nhiên,chật cả hai,0.960296,0.998889
+tương quan yếu,chật gam,0.650941,0.998925
+tương quan yếu,chật tiền,0.998175,0.99165
+tương quan yếu,chật cả hai,0.981856,0.998889
+tương quan mạnh,chật gam,0.824083,1.0
+tương quan mạnh,chật tiền,0.998175,0.576667
+tương quan mạnh,chật cả hai,0.997133,0.998889
