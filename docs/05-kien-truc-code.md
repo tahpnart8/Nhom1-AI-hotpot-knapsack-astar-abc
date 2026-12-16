@@ -64,10 +64,10 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 `requirements.txt` đề xuất:
 
 ```
-streamlit>=1.35
+streamlit>=1.64
 numpy
 pandas
-pulp
+pulp>=3.0,<4
 scipy
 matplotlib
 pyyaml
