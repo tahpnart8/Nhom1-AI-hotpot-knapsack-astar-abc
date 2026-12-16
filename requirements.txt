@@ -1,4 +1,4 @@
-streamlit>=1.40
+streamlit>=1.64  # app dùng button(width=), expander(key=), segmented_control(required=); 1.55 trở xuống lỗi (#35)
 numpy
 pandas
 pulp>=3.0,<4  # PuLP 4.x (Python >= 3.12) đổi API, hotpot/reference.py viết cho 3.x
