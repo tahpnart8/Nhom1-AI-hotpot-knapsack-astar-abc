@@ -26,6 +26,8 @@ tmp/
 # Experiment outputs that can be regenerated from a seed (docs/05-kien-truc-code.md section 6).
 # Keep the final results/results.csv for the report: uncomment only if the file grows too large.
 # results/*.csv
+# results.csv chỉ để run.py chạy tiếp; bản nộp chia theo kịch bản results/KB*.csv (#26, file gộp > 5 MB)
+results/results.csv
 # data/instances/
 
 # Per person AI tool state. The shared rules, skills and agents ARE tracked.
