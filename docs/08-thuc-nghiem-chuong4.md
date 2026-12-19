@@ -69,8 +69,8 @@ Chi tiết bộ sinh và schema ở `06-du-lieu.md`. Tóm tắt:
 | KB4 | Tham số ABC | Tập con 20 bộ (10 bộ n = 40, 10 bộ n = 80) | (SN, MCN) ∈ {(10, 300), (20, 150), (40, 75)} cùng khoảng 6.000 lần đánh giá × limit {5, 10, 20, 40, 100, 10.000 = không trinh sát}; thêm MCN {50, 100, 300} với SN 20, limit 40 | ABC × 30 | 12.600 | 4.5 |
 | KB5 | Heuristic A\* | D2, n ≤ 60 (90 bộ) | cận: chỉ gam / chỉ tiền / min hai cận | A\* | 270 | 4.5 |
 | KB6 | Hệ số r | D3 (90) | r ∈ {0,5; 0,6; 0,7; 0,8} | A\*, ABC × 30 | 11.160 | 4.5 |
-| KB7 | A\* thuần vs ABC → A\* | 30 bộ strong của D3 | chế độ | A\*, auto | 60 | 4.4.1, 4.6 |
-| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN, xem `12` chốt 84, 93) | **32.730** | |
+| KB7 | A\* thuần vs ABC → A\* (đối chứng tham lam → A\*, chốt 94) | 30 bộ strong của D3 | chế độ | A\*, tham lam → A\*, auto | 90 | 4.4.1, 4.6 |
+| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN, xem `12` chốt 84, 93) | **32.760** | |
 
 Phần nặng nhất là **KB6 và KB4**. KB1–KB3 khoảng 8.640 lần chạy. Nếu không kịp thời gian: KB6 chỉ dùng 3 bộ mỗi ô (thay vì 10) hoặc 20 seed, KB4 dùng 20 seed. **Ghi rõ trong báo cáo.**
 

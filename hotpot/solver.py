@@ -6,6 +6,7 @@ import time
 
 from hotpot.abc_colony import abc
 from hotpot.astar import astar, root_upper_bound
+from hotpot.greedy import greedy
 from hotpot.model import Problem
 
 EPS_PROVED = 1e-6
@@ -63,6 +64,25 @@ def _solve_auto(P: Problem, quick: bool) -> dict:
     proved = st["status"] == "incumbent_optimal"
     U = L if proved else st["upper_bound"]
     return _result(P, "auto", ab["levels"], L, "proved" if proved else "bound", U, t, ab, st)
+
+
+def solve_greedy_auto(P: Problem, quick: bool = False) -> dict:
+    """Chỉ cho thực nghiệm KB7 (đối chứng): như chế độ Tự động nhưng mốc L lấy từ tham lam thay cho ABC.
+
+    Cùng giới hạn A* với chế độ Tự động; app không dùng hàm này. Kết quả tham lam nằm ở khoá "abc".
+    """
+    t0 = time.perf_counter()
+    if P.infeasible:
+        return _result(P, "greedy_auto", [], 0.0, "infeasible", 0.0, time.perf_counter() - t0, None, None)
+    gr = greedy(P)
+    L = gr["value"]
+    st = astar(P, incumbent=L, **_limits("auto", quick))
+    t = gr["time_s"] + st["time_s"]
+    if st["status"] == "optimal":
+        return _result(P, "greedy_auto", st["levels"], st["value"], "proved", st["value"], t, gr, st)
+    proved = st["status"] == "incumbent_optimal"
+    U = L if proved else st["upper_bound"]
+    return _result(P, "greedy_auto", gr["levels"], L, "proved" if proved else "bound", U, t, gr, st)
 
 
 def solve(P: Problem, mode: str = "auto", quick: bool = False) -> dict:

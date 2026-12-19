@@ -30,6 +30,6 @@ scenarios:
     data: {dataset: [D3]}
     r: [0.5, 0.6, 0.7, 0.8]
     runs: [{algorithm: astar}, {algorithm: abc}]
-  KB7:  # chốt 86: A* thuần dùng đúng giới hạn của chế độ Tự động
+  KB7:  # chốt 86: A* thuần dùng đúng giới hạn của chế độ Tự động; 2026-12-19 thêm đối chứng tham lam → A*
     data: {dataset: [D3], score: [strong]}
-    runs: [{algorithm: astar, time_limit: 1.5, node_limit: 1500000}, {algorithm: auto}]
+    runs: [{algorithm: astar, time_limit: 1.5, node_limit: 1500000}, {algorithm: greedy_auto}, {algorithm: auto}]
