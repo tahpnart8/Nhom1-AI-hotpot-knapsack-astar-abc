@@ -18,7 +18,7 @@ Báo cáo và slide viết từ ba sản phẩm này (giai đoạn P8).
 
 | Module | Người | GitHub | Phần chính |
 | --- | --- | --- | --- |
-| A. Mô hình và dữ liệu | Nguyễn Thùy Ngân | `loopy-tnw` | `data.py`, `model.py`, `reference.py`, khối app 6 và 9, menu thật |
+| A. Mô hình và dữ liệu | Nguyễn Thúy Ngân | `loopy-tnw` | `data.py`, `model.py`, `reference.py`, khối app 6 và 9, menu thật |
 | B. A\* và chế độ giải | Nguyễn Lê Hải Long | `Contest451` | `astar.py`, tối ưu cận, `solver.py`, khối app 7 |
 | C. ABC và tham lam | Nguyễn Hoàng Phúc | `PmSubin` | `greedy.py`, `abc_colony.py`, đường cong ngân sách, khối app 8 |
 | D. App Streamlit | Trần Anh Tú | `tranannhtu21012006` | `app.py`, khối app 1 đến 5 |

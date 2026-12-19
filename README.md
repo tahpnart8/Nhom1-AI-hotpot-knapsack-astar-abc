@@ -121,7 +121,7 @@ Chi tiết: [`docs/08-thuc-nghiem-chuong4.md`](docs/08-thuc-nghiem-chuong4.md).
 | --- | --- | --- |
 | **Trần Đức Phát** (nhóm trưởng) | [@tahpnart8](https://github.com/tahpnart8) | Thực nghiệm và nền móng |
 | Nguyễn Lê Hải Long | [@Contest451](https://github.com/Contest451) | A\* và chế độ giải |
-| Nguyễn Thùy Ngân | [@loopy-tnw](https://github.com/loopy-tnw) | Mô hình và dữ liệu |
+| Nguyễn Thúy Ngân | [@loopy-tnw](https://github.com/loopy-tnw) | Mô hình và dữ liệu |
 | Trần Anh Tú | [@tranannhtu21012006](https://github.com/tranannhtu21012006) | App Streamlit |
 | Nguyễn Hoàng Phúc | [@PmSubin](https://github.com/PmSubin) | ABC và tham lam |
 
