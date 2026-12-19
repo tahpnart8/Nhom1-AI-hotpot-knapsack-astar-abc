@@ -336,11 +336,11 @@ def test_scenarios_yaml_complete():
 
 
 def test_scenario_run_counts():
-    """Số lần chạy khớp docs/12 chốt 84 trên 270 bộ thật (tổng 32.730, chốt 84, 93)."""
+    """Số lần chạy khớp docs/12 chốt 84 trên 270 bộ thật (tổng 32.760, chốt 84, 93, 94)."""
     cfg = run.load_config("experiments/configs/scenarios.yaml")
     insts = run.load_instances("data/instances")
     counts = {name: len(run.plan_jobs(cfg, name, insts, pilot=False)) for name in cfg["scenarios"]}
-    assert counts == {"KB1": 960, "KB2": 4800, "KB3": 2880, "KB4": 12600, "KB5": 270, "KB6": 11160, "KB7": 60}
+    assert counts == {"KB1": 960, "KB2": 4800, "KB3": 2880, "KB4": 12600, "KB5": 270, "KB6": 11160, "KB7": 90}
 # ---- experiments/compute_opt.py (P6-E2, #24) ----
 
 

@@ -27,7 +27,7 @@ from hotpot.astar import astar
 from hotpot.data import Instance, load_instance_json
 from hotpot.greedy import greedy
 from hotpot.model import Problem, build_problem, check_feasible, qty
-from hotpot.solver import solve
+from hotpot.solver import solve, solve_greedy_auto
 
 COLUMNS = [
     "scenario", "dataset", "instance_id", "n", "people", "score_type", "tightness", "r",
@@ -63,6 +63,8 @@ class Job:
             s = "-"
         elif self.algorithm == "auto":
             s = "mode=auto"
+        elif self.algorithm == "greedy_auto":
+            s = "mode=greedy_auto"
         else:
             s = ";".join(f"{k}={fmt(self.params[k])}" for k in PARAM_ORDER[self.algorithm])
         return f"{s};r={fmt(self.r)}" if self.r_suffix else s
@@ -215,6 +217,8 @@ def call(job: Job, P: Problem, time_limit: float | None = None, node_limit: int 
         return abc(P, SN=p["SN"], limit=p["limit"], MCN=p["MCN"], seed=job.seed)
     if job.algorithm == "greedy":
         return greedy(P)
+    if job.algorithm == "greedy_auto":  # đối chứng KB7: mốc L từ tham lam, cùng giới hạn A* như auto
+        return solve_greedy_auto(P)
     return solve(P, mode="auto")
 
 
@@ -248,10 +252,11 @@ def has_solution(algorithm: str, res: dict) -> bool:
 
 
 def counters(algorithm: str, res: dict) -> dict:
-    """Số nút, cận trên, evals của từng thuật toán; auto lấy từ dict con astar và abc."""
-    a = res.get("astar", {}) if algorithm == "auto" else res if algorithm == "astar" else {}
-    b = res.get("abc", {}) if algorithm == "auto" else res if algorithm == "abc" else {}
-    ub = res.get("U") if algorithm == "auto" else res.get("upper_bound") if algorithm == "astar" else None
+    """Số nút, cận trên, evals của từng thuật toán; auto, greedy_auto lấy từ dict con astar và abc."""
+    combo = algorithm in ("auto", "greedy_auto")
+    a = (res.get("astar") or {}) if combo else res if algorithm == "astar" else {}
+    b = (res.get("abc") or {}) if algorithm == "auto" else res if algorithm == "abc" else {}
+    ub = res.get("U") if combo else res.get("upper_bound") if algorithm == "astar" else None
     return {
         "nodes_expanded": a.get("nodes_expanded"), "nodes_generated": a.get("nodes_generated"),
         "open_max": a.get("open_max"), "upper_bound": ub, "evals": b.get("evals"), "scouts": b.get("scouts"),

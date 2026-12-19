@@ -234,3 +234,69 @@ def test_ratio_co_ghim_va_chan_tren_1():
     assert res["forced_value"] == 40.0
     assert res["ratio"] == pytest.approx(min(1.0, (res["value"] + 40.0) / (res["U"] + 40.0)))
     assert res["ratio"] > res["value"] / res["U"]  # ghim kéo tỉ lệ lên
+
+
+# ---------- đối chứng KB7: mốc L từ tham lam (solve_greedy_auto) ----------
+
+
+def _small_d3(n, seed):
+    from experiments.generator import generate
+
+    inst = generate({"dataset": "D3", "n": n, "people": 4, "score": "strong", "tight": "money"}, seed)
+    return inst, build_problem(inst)
+
+
+def _cases():
+    yield _demo(B4)
+    yield _demo(B10)
+    for seed in (1, 2):
+        yield _small_d3(12, seed)
+
+
+def _best(res, L):
+    return res["value"] if res["status"] == "optimal" else L
+
+
+def test_moc_l_khong_doi_tap_nut_mo_rong():
+    """L ≤ OPT nên không đổi tập nút có F > OPT: cùng giá trị tối ưu, số nút mở rộng chỉ lệch do hoà điểm."""
+    from hotpot.abc_colony import abc
+    from hotpot.greedy import greedy
+
+    for _, P in _cases():
+        pure = real_astar(P)
+        assert pure["status"] == "optimal"
+        for L in (greedy(P)["value"], abc(P, seed=1)["value"]):
+            res = real_astar(P, incumbent=L)
+            assert res["status"] in ("optimal", "incumbent_optimal")
+            assert _best(res, L) == pytest.approx(pure["value"])
+            # chỉ bớt được nút hoà điểm F = OPT (khi L = OPT), không bao giờ mở rộng thêm
+            assert 0.95 * pure["nodes_expanded"] <= res["nodes_expanded"] <= pure["nodes_expanded"]
+            assert res["open_max"] <= pure["open_max"]
+
+
+def test_greedy_auto_hop_le_va_toi_uu():
+    for inst, P in _cases():
+        res = solver.solve_greedy_auto(P)
+        assert set(res) == KEYS and res["mode"] == "greedy_auto"
+        assert res["status"] == "proved"
+        assert check_feasible(inst, P, res["levels"])
+        assert res["value"] == pytest.approx(real_astar(P)["value"])
+    inst, P = _demo(B10)
+    assert solver.solve_greedy_auto(P)["value"] == pytest.approx(OPT[B10])
+
+
+def test_greedy_auto_bound_van_tra_don_tham_lam(monkeypatch):
+    from hotpot.greedy import greedy
+
+    monkeypatch.setattr(solver, "ASTAR_LIMITS", {**solver.ASTAR_LIMITS, "auto": ((1.5, 50), (0.15, 50))})
+    inst, P = _demo(B10)
+    res = solver.solve_greedy_auto(P)
+    assert res["status"] == "bound"
+    assert res["value"] == pytest.approx(greedy(P)["value"])
+    assert check_feasible(inst, P, res["levels"])
+    assert res["U"] >= res["value"]
+
+
+def test_greedy_auto_vo_nghiem():
+    _, P = _infeasible_problem()
+    assert solver.solve_greedy_auto(P)["status"] == "infeasible"
