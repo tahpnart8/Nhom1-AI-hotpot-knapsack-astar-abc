@@ -21,6 +21,6 @@
 | Tham lam gap TB, D1 / D2 / D3 (%) | 4,342 / 3,785 / 3,034 |
 | Tham lam gap tệ nhất (%) | 13,46 |
 | Gap TB ABC trên bộ A* không xong (%) | 0,88 |
-| KB7 có đơn: A* thuần / Tự động (%) | 53,33 / 100 |
-| KB7 chứng minh tối ưu: A* thuần / Tự động (%) | 53,33 / 53,33 |
-| KB7 gap TB của Tự động (%) | 0,499 |
+| KB7 chứng minh tối ưu: A* thuần / tham lam → A* / Tự động (%) | 53,33 / 53,33 / 53,33 |
+| KB7 gap TB của đơn trên bộ chưa chứng minh: tham lam → A* / Tự động (%) | 3,438 / 1,07 |
+| KB7 thời gian tối đa: A* thuần / tham lam → A* / Tự động (s) | 1,709 / 1,608 / 2,009 |

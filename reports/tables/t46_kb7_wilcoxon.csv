@@ -1,3 +1,6 @@
-﻿Chỉ số,Số bộ,Trung vị A* thuần,Trung vị Tự động,Kiểm định,Thống kê W,p,p Holm
-thời gian,30,1.512974,1.202283,Wilcoxon có dấu,67.0,0.000345,0.000345
-OPEN lớn nhất,30,669955.5,19672.5,Wilcoxon có dấu,0.0,0.0,0.0
+﻿Chỉ số,Số cặp,Trung vị tham lam → A*,Trung vị Tự động,Kiểm định,Thống kê W,p,p Holm
+"gap của đơn trả về, bộ chưa chứng minh",14,2.840909,0.620278,Wilcoxon có dấu,0.0,0.001454,0.002908
+"OPEN lớn nhất, mọi bộ",30,64350.5,19672.5,Wilcoxon có dấu,0.0,3e-06,1.3e-05
+"nút mở rộng, bộ chứng minh xong",16,355.5,355.5,Wilcoxon có dấu,0.0,0.179712,0.179712
+"thời gian, bộ chứng minh xong",16,0.013816,0.358159,Wilcoxon có dấu,0.0,3.1e-05,0.000122
+"thời gian, bộ chưa xong",14,1.580104,1.821974,Wilcoxon có dấu,0.0,0.000122,0.000366

@@ -26,14 +26,14 @@ Chương 4 nên gọn, khoảng 12–15 trang.
 | 4.4 | `h443_bo_nho` | A\* có bộ tốn tới khoảng 900 MB; ABC luôn dưới 1 MB. | A\* phải giữ cả danh sách OPEN trong bộ nhớ; ABC chỉ giữ 20 nghiệm. |
 | 4.5 | `h45_heatmap_sn_limit` | Các cấu hình chênh nhau rất ít (n = 40: 1,14–1,39 %). Không cấu hình nào tốt hơn mặc định (khung đậm) một cách có ý nghĩa. Kém hơn rõ: limit quá nhỏ (5–20) với SN 10, 20, và bỏ hẳn ong trinh sát với SN 10. | Bỏ nguồn quá sớm thì không kịp khai thác; không bỏ nguồn bao giờ thì dễ kẹt. Mặc định SN 20, limit 40 là hợp lý. |
 | 4.5 | `h45_theo_r` | r càng lớn: đơn nhiều phần hơn một chút; A\* xong ít hơn (tương quan mạnh: 70 % ở r = 0,5, còn 27 % ở r = 0,8); gap ABC tăng nhẹ (khoảng 0,5 % lên 1,4 %). | r lớn thì phần thứ hai, thứ ba của một món vẫn còn đáng giá, nhiều cách chọn gần ngang nhau nên A\* khó cắt nhánh. |
-| 4.6 | `h46_kb7` | Cùng giới hạn 1,5 s của app trên 30 bộ khó: A\* thuần chỉ có đơn ở 53 % bộ; chế độ Tự động có đơn ở 100 % bộ (gap trung bình 0,5 %), vẫn chứng minh tối ưu ở 53 % bộ, số nút trong OPEN nhỏ hơn khoảng 34 lần. | ABC đưa ra trước một đơn tốt; A\* dùng điểm của đơn đó làm mốc để bỏ sớm các nhánh không thể tốt hơn. Đây là lý do app chọn chế độ Tự động (Chương 5). |
+| 4.6 | `h46_kb7` | Trên 30 bộ khó, A\* được 1,5 s: ba cấu hình (A\* thuần, tham lam → A\*, ABC → A\*) chứng minh tối ưu ở cùng 53 % bộ. Hai cấu hình có mốc L luôn có đơn và giảm OPEN (trung vị 510.000 → 64.000 → 20.000). Trên bộ chưa chứng minh, đơn của Tự động lệch 1,07 %, của tham lam → A\* lệch 3,44 % (Wilcoxon p = 0,0015). | Mốc L ≤ OPT nên không đổi tập nút có F > OPT: mốc nào cũng không giúp A\* chứng minh nhanh hơn, chỉ bớt nút phải lưu. Khi A\* chưa xong, đơn trả về là đơn khởi đầu, nên ABC đáng thêm khoảng 0,3 s. Đây là lý do app chọn chế độ Tự động (Chương 5). |
 
 ### Bảng
 
 | Mục | Bảng | Ghi chú |
 | --- | --- | --- |
 | 4.1.1 | `t411_du_lieu` | Mô tả D1–D3. |
-| 4.1.2 | `t412_kich_ban` | KB1–KB7 và số lần chạy (tổng 32.730). |
+| 4.1.2 | `t412_kich_ban` | KB1–KB7 và số lần chạy (tổng 32.760). |
 | 4.1.2 | `t412_may_tham_so` | Cấu hình máy và tham số. Cần cho tính tái lập. |
 | 4.2 | (một câu, không cần bảng) | "A\* trùng OPT trên 30/30 bộ D1 và trên cả 628/628 lần chạy xong." Bảng đầy đủ `t42_astar_d1` để phụ lục. |
 | 4.3 | `t43_abc_gap` | Chỉ chép **3 dòng "tất cả"** (D1, D2, D3); bảng đủ để phụ lục. |
