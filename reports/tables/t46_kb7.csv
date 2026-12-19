@@ -1,4 +1,4 @@
-﻿Chế độ,Có đơn (%),Chứng minh tối ưu (%),Nút mở rộng (trung vị),Số nút lớn nhất trong OPEN (trung vị),Gap TB trên bộ chưa chứng minh (%),L/U nhỏ nhất,"Thời gian trung vị, bộ xong (s)","Thời gian trung vị, bộ chưa xong (s)",Thời gian tối đa (s)
-A* thuần,53.333333,53.333333,39936.0,509922.0,,1.0,0.014087,1.681674,1.709131
-Tham lam → A*,100.0,53.333333,45643.5,64350.5,3.437945,0.881589,0.013816,1.580104,1.607764
-Tự động (ABC → A*),100.0,53.333333,49210.0,19672.5,1.07004,0.924677,0.358159,1.821974,2.008753
+﻿Chế độ,Có đơn (%),Chứng minh tối ưu (%),"Nút mở rộng, bộ xong (trung vị)",Số nút lớn nhất trong OPEN (trung vị),Gap TB trên bộ chưa chứng minh (%),L/U nhỏ nhất,"Thời gian trung vị, bộ xong (s)","Thời gian trung vị, bộ chưa xong (s)",Thời gian tối đa (s)
+A* thuần,53.333333,53.333333,355.5,509922.0,,,0.014087,1.681674,1.709131
+Tham lam → A*,100.0,53.333333,355.5,64350.5,3.437945,0.881589,0.013816,1.580104,1.607764
+Tự động (ABC → A*),100.0,53.333333,355.5,19672.5,1.07004,0.924677,0.358159,1.821974,2.008753
