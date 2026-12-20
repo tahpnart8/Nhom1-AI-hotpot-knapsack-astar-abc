@@ -1,4 +1,4 @@
-"""Test hotpot/model.py (P1-A2): tiền, gam, điểm, dựng bài toán, kiểm tra nghiệm."""
+"""Test hotpot/model.py: tiền, gam, điểm, dựng bài toán, kiểm tra nghiệm."""
 
 import json
 from pathlib import Path
@@ -179,7 +179,7 @@ def test_build_problem_money_is_int(menu):
 
 def test_build_problem_v_override(menu):
     inst = table(menu, "ban_4_nguoi")
-    inst.V_override = {"bo1": 40, "tb2": 10}  # V cuối cùng, đã gồm ×10 (docs/12 chốt 2)
+    inst.V_override = {"bo1": 40, "tb2": 10}  # V cuối cùng, đã gồm ×10
     P = build_problem(inst)
     assert [x.dish.id for x in P.dishes] == ["bo1", "tb2"]
     assert by_id(P)["bo1"].v[:3] == pytest.approx([0, 20, 40], abs=1e-9)

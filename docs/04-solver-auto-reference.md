@@ -2,7 +2,7 @@
 
 ## 1. `solve(P, mode, quick=False)`: ba chế độ của app
 
-Code tham chiếu: hàm `solve` trong `reference/demo_chot_mon_lau.html`.
+Cài đặt: `hotpot/solver.py` và `hotpot/reference.py`.
 
 | mode | Làm gì | status trả về |
 |---|---|---|

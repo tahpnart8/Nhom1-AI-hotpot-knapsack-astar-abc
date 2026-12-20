@@ -44,11 +44,11 @@ Chi tiết toán học nằm ở `01-mo-hinh-toan.md`.
 |---|---|---|
 | Chính xác | A\* | Ra nghiệm tối ưu, có thể chậm hoặc chạm giới hạn khi bài lớn |
 | Nhanh | ABC | Ra đơn rất nhanh, không bảo đảm tối ưu |
-| **Tự động** (mặc định) | ABC → A\* | ABC cho đơn có điểm L, rồi A\* dùng L để cắt nhánh. Kết quả luôn có đơn gọi và luôn biết đơn đó đạt ít nhất L/U mức tối ưu |
+| **Tự động** (mặc định) | ABC → A\* | ABC cho đơn có điểm L, rồi A\* dùng L để bỏ các nhánh không thể tốt hơn khỏi OPEN. Kết quả luôn có đơn gọi và luôn biết đơn đó đạt ít nhất L/U mức tối ưu |
 
-## 6. Mục lục báo cáo của nhóm
+## 6. Báo cáo
 
-Mục lục đầy đủ của cả nhóm, kèm người viết từng mục: `workflow/plan/muc-luc-bao-cao.md`. Chương thực nghiệm (Phát phụ trách) theo `08-thuc-nghiem-chuong4.md`; chương ứng dụng là app Streamlit.
+Báo cáo đầy đủ: [`BaoCao_Nhom1.pdf`](BaoCao_Nhom1.pdf). Chương thực nghiệm theo `08-thuc-nghiem-chuong4.md`; chương ứng dụng là app Streamlit.
 
 **Nguyên tắc nối các chương:** Chương thực nghiệm chạy đúng code A\* và ABC mà chương thiết kế mô tả và app ở chương ứng dụng dùng.
 
@@ -67,9 +67,8 @@ Mục lục đầy đủ của cả nhóm, kèm người viết từng mục: `w
 - Chia tiền không đều; tài khoản người dùng; kết nối máy gọi món của quán.
 - Luật công bằng bắt buộc. App chỉ hiển thị ai bị thiệt ("Ai được ăn món mình thích").
 
-## 8. Sản phẩm đã có (ngoài repo)
+## 8. Sản phẩm
 
-- Demo HTML/JS tương tác, đã kiểm chứng số liệu: bản sao ở `reference/demo_chot_mon_lau.html`.
-- Brief đồ án gửi nhóm (docx, có ảnh chụp màn hình demo). Nội dung đã được gom vào các file `docs/`.
-- Đề xuất Chương 4 (docx). Nội dung nằm ở `docs/08-thuc-nghiem-chuong4.md`.
-- Trang quy trình thực nghiệm có chạy thử pilot: `reference/quy_trinh_thuc_nghiem.html`.
+- Báo cáo: [`BaoCao_Nhom1.pdf`](BaoCao_Nhom1.pdf).
+- App: <https://anhhaidilau.streamlit.app/>.
+- Bảng và hình của Chương 4: [`reports/`](../reports/).

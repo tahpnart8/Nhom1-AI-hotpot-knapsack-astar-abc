@@ -1,4 +1,4 @@
-"""Test giao diện AnhHaiđilẫu (P7-C2, issue #60): app chạy được, mang tên mới, CSS không bị chèn lặp."""
+"""Test giao diện AnhHaiđilẫu: app chạy được, mang tên mới, CSS không bị chèn lặp."""
 
 import re
 from pathlib import Path

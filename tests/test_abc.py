@@ -133,7 +133,7 @@ def test_abc_khong_co_mon():
     assert res["status"] == "feasible"
     assert res["levels"] == [] and res["value"] == 0.0
     assert res["evals"] == 0 and res["scouts"] == 0
-    assert res["history"] == [0.0] * 8  # docs/12 chốt 57
+    assert res["history"] == [0.0] * 8
 
 
 @pytest.mark.parametrize("SN", [1, 0, -3])
@@ -143,7 +143,7 @@ def test_abc_SN_khong_hop_le(SN):
 
 
 # ---- Test bắt buộc trên bàn mẫu (spec issue #20) ----
-# Bỏ qua cho tới khi hotpot/data.py và hotpot/model.py (P1-A1, P1-A2) có trên main.
+# Bỏ qua cho tới khi hotpot/data.py và hotpot/model.py có trên main.
 
 def _demo(name: str, budget: int | None = None) -> tuple[Instance, Problem]:
     try:
@@ -151,7 +151,7 @@ def _demo(name: str, budget: int | None = None) -> tuple[Instance, Problem]:
         inst = load_preset(str(ROOT / "data" / "presets_demo.json"), name, dishes)
         P = build_problem(inst, budget)
     except NotImplementedError:
-        pytest.skip("chờ hotpot/data.py và hotpot/model.py (P1-A1, P1-A2)")
+        pytest.skip("chờ hotpot/data.py và hotpot/model.py")
     return inst, P
 
 
@@ -186,7 +186,7 @@ def _count_near_opt(name: str, seeds: range) -> int:
 
 @pytest.mark.parametrize("name", ["ban_4_nguoi", "ban_10_nguoi"])
 def test_abc_gan_toi_uu_5_seed(name):
-    # bản nhanh chạy mặc định (docs/12 chốt 59); bản 30 seed đánh dấu slow
+    # bản nhanh chạy mặc định; bản 30 seed đánh dấu slow
     assert _count_near_opt(name, range(1, 6)) == 5
 
 

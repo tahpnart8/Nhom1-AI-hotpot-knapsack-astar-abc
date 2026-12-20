@@ -10,8 +10,8 @@ from hotpot.greedy import greedy
 from hotpot.model import Problem
 
 EPS_PROVED = 1e-6
-ABC_SEED = 1  # chốt 34: app chạy lại cho cùng kết quả
-# (time_limit giây, node_limit nút sinh ra) theo chốt 33: (thường, quick)
+ABC_SEED = 1  # app chạy lại cho cùng kết quả
+# (time_limit giây, node_limit nút sinh ra): (thường, quick)
 ASTAR_LIMITS = {"astar": ((3.0, 2_500_000), (0.2, 300_000)), "auto": ((1.5, 1_500_000), (0.15, 200_000))}
 
 
@@ -60,7 +60,7 @@ def _solve_auto(P: Problem, quick: bool) -> dict:
     t = ab["time_s"] + st["time_s"]
     if st["status"] == "optimal":  # A* tìm được đơn tốt hơn L: đơn đó tối ưu
         return _result(P, "auto", st["levels"], st["value"], "proved", st["value"], t, ab, st)
-    # incumbent_optimal: chốt 12, A* trả levels = [] nên lấy đơn của ABC; limit: giữ đơn ABC kèm cận
+    # incumbent_optimal: A* trả levels = [] nên lấy đơn của ABC; limit: giữ đơn ABC kèm cận
     proved = st["status"] == "incumbent_optimal"
     U = L if proved else st["upper_bound"]
     return _result(P, "auto", ab["levels"], L, "proved" if proved else "bound", U, t, ab, st)
@@ -90,7 +90,7 @@ def solve(P: Problem, mode: str = "auto", quick: bool = False) -> dict:
     if mode not in ("abc", "astar", "auto"):
         raise ValueError(f"mode phải là abc | astar | auto, nhận {mode!r}")
     t0 = time.perf_counter()
-    if P.infeasible:  # chốt 36: không chạy ABC hay A* trên bài vô nghiệm
+    if P.infeasible:  # không chạy ABC hay A* trên bài vô nghiệm
         return _result(P, mode, [], 0.0, "infeasible", 0.0, time.perf_counter() - t0, None, None)
     if mode == "abc":
         return _solve_abc(P, quick)

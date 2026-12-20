@@ -1,4 +1,4 @@
-"""Test hàm thuần của khối 8 và mục "Được thích nhưng chưa gọi" (module C, issue #32, docs/12 chốt 43, 66)."""
+"""Test hàm thuần của khối 8 và mục "Được thích nhưng chưa gọi"."""
 
 import dataclasses
 import json
@@ -28,7 +28,7 @@ def test_curve_message_ban_10():
     curve = _curve(1_200_000, 300_000, values)
     assert curve[-1]["budget"] == 5_400_000
     msg = W._curve_message(curve, 3_000_000, 1089)
-    assert msg.startswith("Thêm 600.000 đ thì tổng điểm từ 1.089 lên 1.091,4.")  # chốt 67
+    assert msg.startswith("Thêm 600.000 đ thì tổng điểm từ 1.089 lên 1.091,4.")
     assert msg.endswith(DUOI)
 
 
@@ -194,7 +194,7 @@ def test_unordered_rows_nut_theo_nua_phan_va_mon_bi_bo(monkeypatch):
 
 
 # ---- Test bắt buộc trên bàn mẫu (spec issue #32) ----
-# Bỏ qua cho tới khi hotpot/model.py (P1-A2) và explain_unordered (P5-C1, PR #39) có trên main.
+# Bỏ qua cho tới khi hotpot/model.py và explain_unordered (PR #39) có trên main.
 
 
 def _demo(name: str, **changes):
@@ -205,7 +205,7 @@ def _demo(name: str, **changes):
             inst = dataclasses.replace(inst, **changes)
         P = build_problem(inst)
     except NotImplementedError:
-        pytest.skip("chờ hotpot/model.py (P1-A2)")
+        pytest.skip("chờ hotpot/model.py")
     return inst, P
 
 
@@ -213,7 +213,7 @@ def _rows(inst, P, levels):
     try:
         return W._unordered_rows(inst, P, levels)
     except NotImplementedError:
-        pytest.skip("chờ explain_unordered (P5-C1) và cost_of, gram_of (P1-A2)")
+        pytest.skip("chờ explain_unordered và cost_of, gram_of")
 
 
 def _optimal_levels(name: str, P) -> list[int]:

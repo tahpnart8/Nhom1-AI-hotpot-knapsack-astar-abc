@@ -1,4 +1,4 @@
-"""Khối 3: Cách xếp món. Chủ khối: module D (P7-D2). Đặc tả: docs/07 mục 3, issue #28."""
+"""Khối 3: Cách xếp món. Đặc tả: docs/07 mục 3, issue #28."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _on_decay() -> None:
 
 
 def render() -> None:
-    """Khối 3: Cách xếp món. Chủ khối: module D (P7-D2)."""
+    """Khối 3: Cách xếp món."""
     ss = st.session_state
     st.subheader("Cách xếp món")
 

@@ -1,4 +1,4 @@
-"""Test lý do món chưa gọi (docs/04 mục 5, spec issue #22, docs/12 chốt 62)."""
+"""Test lý do món chưa gọi (docs/04 mục 5, spec issue #22)."""
 
 import copy
 import dataclasses
@@ -58,7 +58,7 @@ def test_explain_sai_do_dai_bai_tu_dung():
 
 
 # ---- Test bắt buộc trên bàn mẫu (spec issue #22) ----
-# Bỏ qua cho tới khi hotpot/data.py và hotpot/model.py (P1-A1, P1-A2) có trên main.
+# Bỏ qua cho tới khi hotpot/data.py và hotpot/model.py có trên main.
 
 def _demo(name: str, **changes) -> tuple[Instance, Problem]:
     try:
@@ -68,7 +68,7 @@ def _demo(name: str, **changes) -> tuple[Instance, Problem]:
             inst = dataclasses.replace(inst, **changes)
         P = build_problem(inst)
     except NotImplementedError:
-        pytest.skip("chờ hotpot/data.py và hotpot/model.py (P1-A1, P1-A2)")
+        pytest.skip("chờ hotpot/data.py và hotpot/model.py")
     return inst, P
 
 
@@ -76,7 +76,7 @@ def _explain(inst: Instance, P: Problem, levels: list[int]) -> list[dict]:
     try:
         return explain_unordered(inst, P, levels)
     except NotImplementedError:
-        pytest.skip("chờ cost_of, gram_of trong hotpot/model.py (P1-A2)")
+        pytest.skip("chờ cost_of, gram_of trong hotpot/model.py")
 
 
 def _optimal_levels(name: str, P: Problem) -> list[int]:
@@ -146,7 +146,7 @@ def test_explain_ghim_va_bo_mon():
     rows = _explain(inst, P, [0] * len(P.dishes))
     ids = [r["id"] for r in rows]
     assert "bo1" not in ids  # đã ghim nên đã có trong đơn
-    # chốt 62: món bị bỏ vẫn hiện, đúng chỗ của nó trong menu, kèm banned = True
+    # Món bị bỏ vẫn hiện, đúng chỗ của nó trong menu, kèm banned = True
     assert len(rows) == 29
     vd1 = _row(rows, "vd1")
     assert vd1 == {"id": "vd1", "name": vd1["name"], "V": 30, "reason": "Bạn đã bỏ món này", "over_money": 0,
@@ -162,13 +162,13 @@ def test_explain_vo_nghiem_va_sai_do_dai():
         explain_unordered(inst, P, [0] * 29)
 
 
-# ---- budget_curve (cần solve của P5-B1) ----
+# ---- budget_curve (cần solve) ----
 
 def _curve(inst: Instance, **kw) -> list[dict]:
     try:
         return budget_curve(inst, **kw)
     except NotImplementedError:
-        pytest.skip("chờ solve trong hotpot/solver.py (P5-B1)")
+        pytest.skip("chờ solve trong hotpot/solver.py")
 
 
 def _kiem_theo_opt(curve: list[dict], opt: list[float], min_ratio: float | None = None) -> None:

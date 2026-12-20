@@ -1,4 +1,4 @@
-"""Sinh D1–D3 ra data/instances/. Đặc tả: docs/06-du-lieu.md mục 3.5, docs/12 chốt 18–23.
+"""Sinh D1–D3 ra data/instances/. Đặc tả: docs/06-du-lieu.md mục 3.5.
 
 Chạy: python -m experiments.make_datasets          (240 bộ, chưa gồm D3 kiểu both)
       python -m experiments.make_datasets --both   (thêm 30 bộ D3 kiểu both)
@@ -28,7 +28,7 @@ def dataset_configs(both: bool = False) -> list[tuple[dict, int]]:
     d3_tights = ["both"] if both else ["money", "gram"]
     items: list[tuple[dict, int]] = []
     if not both:
-        # D1: n ∈ {10, 15, 20} × người ∈ {3, 5} × seed 1–5 = 30 bộ (docs/12 chốt 21)
+        # D1: n ∈ {10, 15, 20} × người ∈ {3, 5} × seed 1–5 = 30 bộ
         for n in (10, 15, 20):
             for people in (3, 5):
                 for seed in SEEDS_D1:

@@ -75,7 +75,7 @@ def _parse_menu_row(row: dict[str, str]) -> Dish:
 
 
 def load_broths(path: str) -> dict[str, dict]:
-    """Đọc file vị nồi thành {id: {"name": tên, "price": giá}} (docs/12 chốt 25)."""
+    """Đọc file vị nồi thành {id: {"name": tên, "price": giá}}."""
     with open(path, encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         missing = set(BROTH_COLUMNS) - set(reader.fieldnames or [])
@@ -85,7 +85,7 @@ def load_broths(path: str) -> dict[str, dict]:
         for row in reader:
             cells = {k: (v or "").strip() for k, v in row.items() if k is not None}
             try:
-                price = int(cells["gia"])  # tiền luôn là int (AGENTS.md mục 3 luật 7)
+                price = int(cells["gia"])  # tiền luôn là int
             except ValueError:
                 raise ValueError(f"Vị nồi {cells['id']}: giá phải là số nguyên") from None
             broths[cells["id"]] = {"name": cells["ten"], "price": price}
@@ -95,7 +95,7 @@ def load_broths(path: str) -> dict[str, dict]:
 def load_preset(path: str, name: str, dishes: list[Dish]) -> Instance:
     """Đọc một bàn mẫu trong data/presets_demo.json.
 
-    Vị nồi đọc từ broths_demo.csv cùng thư mục (docs/12 chốt 4, 26).
+    Vị nồi đọc từ broths_demo.csv cùng thư mục.
     """
     with open(path, encoding="utf-8") as f:
         root = json.load(f)
@@ -149,7 +149,7 @@ def _member_votes(raw: dict[str, int], who: str, dish_ids: set[str]) -> dict[str
 
 
 def _pot_price(broth_ids: list[str], pot_size: int, prices: dict[str, dict]) -> int:
-    """Tiền nồi = tổng giá các vị broths[:pot_size], như JS (docs/12 chốt 9)."""
+    """Tiền nồi = tổng giá các vị broths[:pot_size], như JS."""
     if len(broth_ids) < pot_size:
         raise ValueError("Số vị ít hơn số ngăn nồi")
     for b in broth_ids[:pot_size]:
@@ -173,7 +173,7 @@ def load_instance_json(path: str) -> Instance:
         pot_price=int(data["pot_price"]),
         votes=[{k: int(v) for k, v in person.items()} for person in data["votes"]],
         r=float(data.get("r", 0.6)),
-        pins={},  # schema không có pins và bans (docs/12 chốt 6)
+        pins={},  # schema không có pins và bans
         bans=set(),
         meta=dict(data.get("meta", {})),
         V_override=None if override is None else {k: int(v) for k, v in override.items()},
@@ -194,7 +194,7 @@ def _dish_from_json(x: dict) -> Dish:
 
 def save_instance_json(inst: Instance, path: str) -> None:
     """Ghi Instance ra JSON theo schema docs/06-du-lieu.md mục 3.6."""
-    # Thứ tự khoá đúng schema; pins và bans không ghi (docs/12 chốt 6)
+    # Thứ tự khoá đúng schema; pins và bans không ghi
     obj = {
         "meta": inst.meta,
         "r": inst.r,

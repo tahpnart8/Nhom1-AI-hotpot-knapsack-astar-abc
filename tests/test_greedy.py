@@ -145,7 +145,7 @@ def test_greedy_infeasible_problem_does_not_crash():
 
 
 # ---- Test bắt buộc trên bàn mẫu (spec issue #14). Số kỳ vọng lấy từ bản JS (node) và fixture. ----
-# Bỏ qua cho tới khi hotpot/data.py và hotpot/model.py (P1-A1, P1-A2) có trên main.
+# Bỏ qua cho tới khi hotpot/data.py và hotpot/model.py có trên main.
 
 EXPECTED = json.loads((ROOT / "tests" / "fixtures" / "expected_demo.json").read_text(encoding="utf-8"))
 OPT = {"ban_4_nguoi": 295, "ban_10_nguoi": 1089}
@@ -155,7 +155,7 @@ def _build(inst: Instance, budget: int | None = None):
     try:
         return build_problem(inst, budget)
     except NotImplementedError:
-        pytest.skip("chờ hotpot/model.py (P1-A2)")
+        pytest.skip("chờ hotpot/model.py")
 
 
 def _demo(name: str, budget: int | None = None, **changes):
@@ -164,7 +164,7 @@ def _demo(name: str, budget: int | None = None, **changes):
         dishes = load_menu(str(ROOT / "data" / "menu_demo.csv"))
         inst = load_preset(str(ROOT / "data" / "presets_demo.json"), name, dishes)
     except NotImplementedError:
-        pytest.skip("chờ hotpot/data.py (P1-A1)")
+        pytest.skip("chờ hotpot/data.py")
     if changes:
         inst = dataclasses.replace(inst, **changes)
     return inst, _build(inst, budget)

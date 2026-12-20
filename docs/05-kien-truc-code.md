@@ -4,7 +4,6 @@
 
 ```
 Nhom1-AI-hotpot-knapsack-astar-abc/
-├── CLAUDE.md
 ├── README.md
 ├── requirements.txt
 ├── pyproject.toml            # tuỳ chọn; cấu hình pytest, ruff
@@ -26,10 +25,10 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 │   ├── compute_opt.py        # OPT cho D1–D3 -> data/opt.csv
 │   ├── run.py                # chạy kịch bản, ghi results/results.csv (append, resume được)
 │   ├── configs/
-│   │   └── scenarios.yaml    # KB1–KB6, tham số mặc định, giới hạn
+│   │   └── scenarios.yaml    # KB1–KB7, tham số mặc định, giới hạn
 │   └── analysis.ipynb        # bảng + hình + kiểm định cho Chương 4
 ├── app.py                    # Streamlit (chỉ UI, import từ hotpot/)
-├── app_ui/                   # mỗi khối giao diện một file, hàm render(...); chủ từng file: workflow/plan/README.md mục 4
+├── app_ui/                   # mỗi khối giao diện một file, hàm render(...)
 │   ├── state.py, format.py   # trạng thái st.session_state, định dạng số kiểu Việt Nam
 │   ├── table.py, budget_pot.py, mode.py, menu_vote.py, order.py   # khối 1–5
 │   └── encoding.py, internals.py, whatif.py, model_info.py        # khối 6–9
@@ -37,10 +36,9 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 │   ├── menu_demo.csv         # 34 món minh hoạ (đã có)
 │   ├── broths_demo.csv       # 4 vị nồi (đã có)
 │   ├── presets_demo.json     # bàn mẫu 4 và 10 người (đã có)
-│   ├── menu.csv              # menu thật nhóm thu thập (chưa có)
 │   ├── instances/            # bộ dữ liệu thực nghiệm (sinh ra, có thể gitignore nếu lớn)
 │   └── opt.csv
-├── results/                  # results.csv, log
+├── results/                  # KB1.csv … KB7.csv, history/
 ├── reports/
 │   ├── figures/              # PNG cho báo cáo
 │   └── tables/               # CSV/Markdown bảng cho báo cáo
@@ -55,8 +53,7 @@ Nhom1-AI-hotpot-knapsack-astar-abc/
 │   ├── test_solver.py
 │   ├── test_whatif.py
 │   └── test_experiments.py
-├── docs/                     # bộ tài liệu này
-└── reference/                # code JS tham chiếu đã kiểm chứng
+└── docs/                     # tài liệu thiết kế và báo cáo
 ```
 
 ## 2. Thư viện
@@ -154,6 +151,5 @@ Mọi hàm giải trả về `dict` có tối thiểu `levels, value, status, ti
 - Chuỗi hiển thị trong app: tiếng Việt có dấu. Định dạng số kiểu Việt Nam: 1.089 và 2,5.
 - Không dùng biến toàn cục cho trạng thái. App dùng `st.session_state`.
 - Thuật toán không được import streamlit.
-- Commit nhỏ. Mỗi việc (mã như `P3-B1` trong `workflow/plan/README.md`) là một issue, một nhánh, một PR (`HUONG-DAN.md`).
 
 `.gitignore` gợi ý: `.venv/`, `__pycache__/`, `.ipynb_checkpoints/`, `results/*.csv` (nếu lớn; nhưng **giữ bản results.csv cuối cùng** dùng cho báo cáo), `data/instances/` (nếu tái sinh được từ seed).

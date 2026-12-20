@@ -1,4 +1,4 @@
-"""Test bộ sinh dữ liệu thực nghiệm (docs/06 mục 3, docs/12 chốt 2, 18–23)."""
+"""Test bộ sinh dữ liệu thực nghiệm (docs/06 mục 3)."""
 
 import csv
 import dataclasses
@@ -47,7 +47,7 @@ def test_generate_reproducible():
 
 
 def test_datasets_do_not_collide():
-    # cùng n, người, kiểu điểm, seed nhưng khác bộ dữ liệu thì khác dữ liệu (chốt 20)
+    # cùng n, người, kiểu điểm, seed nhưng khác bộ dữ liệu thì khác dữ liệu
     assert generate(_cfg("D1", 20, 4), 1).votes != generate(_cfg("D2", 20, 4), 1).votes
 
 
@@ -135,7 +135,7 @@ def test_both_reproducible(tmp_path):
     save_instance_json(generate(cfg, 2), str(b))
     assert a.read_bytes() == b.read_bytes()
     assert generate(cfg, 2).meta["tight"] == "both"
-    # both có tight_code riêng là 3 nên khác dữ liệu với money cùng seed (chốt 20)
+    # both có tight_code riêng là 3 nên khác dữ liệu với money cùng seed
     assert generate(cfg, 2).votes != generate(_cfg("D3", score="strong", tight="money"), 2).votes
 
 
@@ -194,7 +194,7 @@ def test_both_count(tmp_path, monkeypatch):
     assert {f.name: f.read_bytes() for f in files} == first
 
 
-# ---- experiments/run.py (P6-E3, #25) ----
+# ---- experiments/run.py (#25) ----
 
 TINY_VOTES = [{"bo1": 2, "he1": 1, "hs1": 1}, {"bo3": 1, "he2": 2, "bo4": 1}, {"he3": 1, "bo2": 1, "bo1": 1}]
 TINY_PARAMS = {"astar": "bound=min;time_limit=60;node_limit=3000000", "abc": "SN=20;limit=40;MCN=150",
@@ -252,7 +252,7 @@ def test_run_pilot_tiny(tiny):
     rows = tiny()
     with open(tiny.path, encoding="utf-8") as f:
         assert f.readline().rstrip("\n").split(",") == run.COLUMNS
-    assert len(run.COLUMNS) == 31  # 29 cột docs/08 mục 9 + total_portions, n_levels (chốt 83)
+    assert len(run.COLUMNS) == 31  # 29 cột docs/08 mục 9 + total_portions, n_levels
     assert len(rows) == 8  # 2 bộ × (A* + tham lam + ABC 2 seed)
     assert {r["instance_id"] for r in rows} == {"D1_n8_p3_rand_base_s1", "D1_n8_p3_rand_base_s2"}
     for r in rows:
@@ -336,12 +336,12 @@ def test_scenarios_yaml_complete():
 
 
 def test_scenario_run_counts():
-    """Số lần chạy khớp docs/12 chốt 84 trên 270 bộ thật (tổng 32.760, chốt 84, 93, 94)."""
+    """Số lần chạy khớp thiết kế trên 270 bộ thật (tổng 32.760)."""
     cfg = run.load_config("experiments/configs/scenarios.yaml")
     insts = run.load_instances("data/instances")
     counts = {name: len(run.plan_jobs(cfg, name, insts, pilot=False)) for name in cfg["scenarios"]}
     assert counts == {"KB1": 960, "KB2": 4800, "KB3": 2880, "KB4": 12600, "KB5": 270, "KB6": 11160, "KB7": 90}
-# ---- experiments/compute_opt.py (P6-E2, #24) ----
+# ---- experiments/compute_opt.py (#24) ----
 
 
 @pytest.fixture

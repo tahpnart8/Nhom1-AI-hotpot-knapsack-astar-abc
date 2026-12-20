@@ -1,4 +1,4 @@
-"""Khối 2: Ngân sách và nồi lẩu. Chủ khối: module D (P7-D1). Đặc tả: docs/07 mục 3, issue #16."""
+"""Khối 2: Ngân sách và nồi lẩu. Đặc tả: docs/07 mục 3, issue #16."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _on_pot_size() -> None:
     ss = st.session_state
     ss["pot_size"] = int(ss["pot_size_select"])
     known = state.get_broths() or {}
-    # Tăng ngăn thì thêm vị chưa chọn; giảm ngăn thì giữ phần dư (chốt 27)
+    # Tăng ngăn thì thêm vị chưa chọn; giảm ngăn thì giữ phần dư
     ss["broths"] = state.extend_broths(ss["broths"], ss["pot_size"], list(known))
 
 
@@ -36,7 +36,7 @@ def _on_broth(k: int) -> None:
 
 
 def render() -> None:
-    """Khối 2: Ngân sách và nồi lẩu. Chủ khối: module D (P7-D1)."""
+    """Khối 2: Ngân sách và nồi lẩu."""
     ss = st.session_state
     st.subheader("Ngân sách và nồi lẩu")
 
@@ -45,7 +45,7 @@ def render() -> None:
     st.number_input(
         "Tổng ngân sách cả bàn (đ)", min_value=0, step=50_000, key="pot_budget", on_change=_on_budget
     )
-    if ss["menu_source"] == "that":  # chỉ menu thực tế có phí theo đầu người (docs/12 chốt 74)
+    if ss["menu_source"] == "that":  # chỉ menu thực tế có phí theo đầu người
         st.caption(FEE_NOTE)
 
     ss.setdefault("pot_size_select", ss["pot_size"])

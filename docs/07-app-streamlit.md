@@ -1,6 +1,6 @@
 # 07 – App Streamlit "Chốt món lẩu nhóm"
 
-Khung giao diện tham khảo: mở `reference/demo_chot_mon_lau.html` bằng trình duyệt. Giữ **đúng các khối, thứ tự và thông tin hiển thị** của demo. Màu sắc và bố cục chi tiết được đổi theo khả năng của Streamlit.
+Giao diện giữ **đúng các khối, thứ tự và thông tin hiển thị** của bản demo JavaScript ban đầu. Màu sắc và bố cục chi tiết được đổi theo khả năng của Streamlit.
 
 ## 1. Hành trình người dùng
 

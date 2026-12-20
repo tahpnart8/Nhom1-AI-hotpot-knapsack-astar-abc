@@ -35,7 +35,7 @@ def _pick_levels(P: Problem, y: dict[tuple[int, int], pulp.LpVariable]) -> list[
 
 
 def _status_of(sol_status: int, lp_status: int) -> tuple[str, bool]:
-    """Đổi mã của CBC thành (status, proven) theo docs/12 chốt 68, 69.
+    """Đổi mã của CBC thành (status, proven).
 
     LpStatus báo "Optimal" cả khi chạm timeLimit mà chưa chứng minh, nên chỉ tin sol_status:
     proven khi sol_status == 1. Vô nghiệm đặt tường minh là "Infeasible".
@@ -58,7 +58,7 @@ def _result(levels: list[int], value: float, status: str, proven: bool, t0: floa
 
 
 def solve_reference(P: Problem, time_limit: float = 120) -> dict:
-    """Trả dict: levels, value, status ("Optimal" hoặc khác), proven, time_s (docs/12 chốt 68, 69).
+    """Trả dict: levels, value, status ("Optimal" hoặc khác), proven, time_s.
 
     levels là mức tương đối theo thứ tự P.dishes, [] nếu không có nghiệm; value không gồm P.forced_value.
     """

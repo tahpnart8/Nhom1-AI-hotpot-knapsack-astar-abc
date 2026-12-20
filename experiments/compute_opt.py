@@ -1,4 +1,4 @@
-"""Tính OPT bằng PuLP cho D1–D3, ghi data/opt.csv. Đặc tả: docs/06-du-lieu.md mục 4, docs/12 chốt 68, 80, 81.
+"""Tính OPT bằng PuLP cho D1–D3, ghi data/opt.csv. Đặc tả: docs/06-du-lieu.md mục 4.
 
 Chạy: python -m experiments.compute_opt
 """
@@ -19,8 +19,8 @@ from hotpot.data import Instance, load_instance_json
 from hotpot.model import build_problem, check_feasible
 from hotpot.reference import solve_reference
 
-COLUMNS = ["instance_id", "r", "opt", "opt_proven", "solver", "solver_time_s", "n_vars"]  # chốt 81 thêm r
-EXTRA_R = {"D3": [0.5, 0.7, 0.8]}  # KB6 đổi r trên D3 nên cần OPT riêng (docs/12 chốt 81)
+COLUMNS = ["instance_id", "r", "opt", "opt_proven", "solver", "solver_time_s", "n_vars"]
+EXTRA_R = {"D3": [0.5, 0.7, 0.8]}  # KB6 đổi r trên D3 nên cần OPT riêng
 
 
 def solve_one(inst: Instance, time_limit: float) -> tuple[dict, list[str]]:

@@ -1,4 +1,4 @@
-"""Khối 5: Đơn gọi đề xuất. Chủ khối: module D (P7-D3). Đặc tả: docs/07 mục 4, issue #29.
+"""Khối 5: Đơn gọi đề xuất. Đặc tả: docs/07 mục 4, issue #29.
 
 Khối này chỉ dựng bài (build_problem) và gọi solve; mọi số khác lấy từ hotpot/ để hiển thị.
 """
@@ -74,7 +74,7 @@ def build_instance(ss: Mapping, menu: list[Dish], broths: dict[str, dict]) -> In
 
 
 def infeasible_message(P: Problem) -> str:
-    """Câu báo vô nghiệm (docs/01 mục 5, docs/12 chốt 8): thiếu tiền nồi hay ghim quá tay."""
+    """Câu báo vô nghiệm (docs/01 mục 5): thiếu tiền nồi hay ghim quá tay."""
     return MSG_NO_POT_MONEY if P.cap_money0 < 0 else MSG_PINS_TOO_BIG
 
 
@@ -411,7 +411,7 @@ def _render_table(
 
 
 def _render_unordered() -> None:
-    """Tiêu đề thuộc khối 5, nội dung do app_ui/whatif.py (P7-C1) cung cấp qua render_unordered (chốt 47)."""
+    """Tiêu đề thuộc khối 5, nội dung do app_ui/whatif.py cung cấp qua render_unordered."""
     render_unordered = getattr(whatif_ui, "render_unordered", None)
     with st.expander("Được thích nhưng chưa gọi", expanded=False):  # leader chốt trong PR #63
         if render_unordered is None:
@@ -436,7 +436,7 @@ def _render_cert(res: dict) -> None:
 
 
 def render() -> None:
-    """Khối 5: Đơn gọi đề xuất. Chủ khối: module D (P7-D3)."""
+    """Khối 5: Đơn gọi đề xuất."""
     ss = st.session_state
     st.subheader("Đơn gọi đề xuất")
     menu, broths = state.get_menu(), state.get_broths()
@@ -448,7 +448,7 @@ def render() -> None:
     fresh = ss.get("last_result") is None  # vừa mở app, nạp bàn mẫu hay đổi menu: không so với bàn cũ
     P, res = solve_cached(key, ss["mode"], inst)
     if res is None:
-        # chốt 65: vẫn giữ inst để khối 8 vẽ được đường cong
+        # vẫn giữ inst để khối 8 vẽ được đường cong
         ss["last_result"] = {"inst": inst, "P": P, "res": None, "levels_abs": {}}
         theme.note_result(ss, key, None, None, fresh)
         _render_metrics(None)

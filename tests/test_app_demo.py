@@ -1,6 +1,6 @@
-"""Kịch bản demo bàn 10 người chạy trên app thật bằng AppTest (module D, P7-D4, issue #35).
+"""Kịch bản demo bàn 10 người chạy trên app thật bằng AppTest.
 
-Sáu bước theo docs/07 mục 7 (đã sửa bước 4 theo docs/12 chốt 45), cộng vài ca biên hay gặp khi bảo vệ:
+Sáu bước theo docs/07 mục 7 (đã sửa bước 4), cộng vài ca biên hay gặp khi bảo vệ:
 bỏ món, ngân sách thiếu tiền nồi, đổi bàn mẫu giữa chừng. Số mốc lấy từ tests/fixtures/expected_demo.json.
 """
 

@@ -1,4 +1,4 @@
-"""Test ba chế độ giải solve (docs/04 mục 1, docs/12 chốt 33 đến 36, spec issue #21)."""
+"""Test ba chế độ giải solve (docs/04 mục 1 đến 36, spec issue #21)."""
 
 from __future__ import annotations
 
@@ -155,7 +155,7 @@ def test_auto_ket_cuc_proved(name):
 
 
 def test_auto_incumbent_optimal_gia_lap(monkeypatch):
-    # chốt 12: A* hết OPEN không vượt được L thì levels = [], solve phải lấy đơn của ABC
+    # A* hết OPEN không vượt được L thì levels = [], solve phải lấy đơn của ABC
     inst, P = _demo(B4)
     ab = solver.abc(P, MCN=150, seed=1)
     fake = {"levels": [], "value": ab["value"], "status": "incumbent_optimal", "time_s": 0.0,

@@ -111,7 +111,7 @@ def _step_lists(P: Problem) -> tuple[list[int], _Steps, _Steps]:
 
 
 _TierBound = Callable[[float, float], float]  # (rm, rg) -> cận của một tầng
-_PREFIX_LIMIT = 5_000_000  # D x NI tối đa để dựng bảng cộng dồn (khoảng 160 MB, chốt 37)
+_PREFIX_LIMIT = 5_000_000  # D x NI tối đa để dựng bảng cộng dồn (khoảng 160 MB)
 
 
 def _linear_bounds(bound: str, g_steps: _Steps, c_steps: _Steps) -> Callable[[int], _TierBound]:
@@ -139,7 +139,7 @@ def _prepare(
     order, (kG, vG, wG), (kC, vC, wC) = _step_lists(P)
     if n_tiers is None:
         n_tiers = len(P.dishes) + 1
-    # chốt 37: bảng có D x NI phần tử mỗi tài nguyên; quá ngưỡng thì quay về cận tuyến tính (cùng giá trị)
+    # bảng có D x NI phần tử mỗi tài nguyên; quá ngưỡng thì quay về cận tuyến tính (cùng giá trị)
     if (n_tiers - 1) * len(kG) > _PREFIX_LIMIT:
         return order, _linear_bounds(bound, (kG, vG, wG), (kC, vC, wC))
     tG = _build_prefix(kG, vG, wG, n_tiers) if bound != "money" else []
@@ -193,7 +193,7 @@ def astar(
     t0 = time.perf_counter()
     D = len(P.dishes)
     L = -math.inf if incumbent is None else float(incumbent)  # điểm của đơn đã biết (từ ABC)
-    if P.infeasible:  # JS dòng 282; chốt 13: levels = [], value = 0
+    if P.infeasible:  # JS dòng 282: levels = [], value = 0
         return _result([], 0.0, "infeasible", t0, 0, 0, 0, 0.0, 0.0)
     order, bound_at = _prepare(P, bound)
     dishes = P.dishes
@@ -214,7 +214,7 @@ def astar(
             status = "incumbent_optimal" if L > -math.inf else "infeasible"
             U = L
             break
-        # đếm nút sinh ra len(K), không phải nút mở rộng như JS dòng 305 (chốt 14); giờ kiểm mỗi 512 nút
+        # đếm nút sinh ra len(K), không phải nút mở rộng như JS dòng 305; giờ kiểm mỗi 512 nút
         if len(K) >= node_limit or (expanded % 512 == 0 and time.perf_counter() - t0 > time_limit):
             status = "limit"
             U = max(L, -heap[0][0])
@@ -248,7 +248,7 @@ def astar(
             open_max = len(heap)
 
     if status == "incumbent_optimal":
-        # chốt 12: A* không tự có đơn, đơn là của nguồn incumbent
+        # A* không tự có đơn, đơn là của nguồn incumbent
         return _result([], L, status, t0, expanded, len(K), open_max, U, root_ub)
     levels = [0] * D
     nid = goal

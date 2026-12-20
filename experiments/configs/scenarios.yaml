@@ -1,5 +1,5 @@
-# KB1–KB7 và tham số mặc định. Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5 và 6, docs/12 chốt 82–88.
-# Không đổi tham số mặc định sau khi đã bắt đầu chạy KB1–KB3 (AGENTS.md, quy tắc P8).
+# KB1–KB7 và tham số mặc định. Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5 và 6.
+# Không đổi tham số mặc định sau khi đã bắt đầu chạy KB1–KB3.
 defaults:
   r: 0.6
   abc: {SN: 20, limit: 40, MCN: 150, seeds: [1, 30]}  # seeds = đoạn [đầu, cuối]
@@ -12,7 +12,7 @@ scenarios:
   KB1: {data: {dataset: [D1]}, runs: [{algorithm: astar}, {algorithm: greedy}, {algorithm: abc}]}
   KB2: {data: {dataset: [D2]}, runs: [{algorithm: astar}, {algorithm: greedy}, {algorithm: abc}], mem: true}
   KB3: {data: {dataset: [D3]}, runs: [{algorithm: astar}, {algorithm: greedy}, {algorithm: abc}]}
-  KB4:  # chốt 85, 93: 20 bộ D2 10 người
+  KB4:  # 20 bộ D2 10 người
     data: {dataset: [D2], n: [40, 80], people: [10], seed: [1, 10]}
     runs:
       # SN đi cặp với MCN để cùng ngân sách khoảng 2·SN·MCN = 6.000 lần đánh giá (so SN công bằng).
@@ -30,6 +30,6 @@ scenarios:
     data: {dataset: [D3]}
     r: [0.5, 0.6, 0.7, 0.8]
     runs: [{algorithm: astar}, {algorithm: abc}]
-  KB7:  # chốt 86: A* thuần dùng đúng giới hạn của chế độ Tự động; 2026-12-19 thêm đối chứng tham lam → A*
+  KB7:  # A* thuần dùng đúng giới hạn của chế độ Tự động; 2026-12-19 thêm đối chứng tham lam → A*
     data: {dataset: [D3], score: [strong]}
     runs: [{algorithm: astar, time_limit: 1.5, node_limit: 1500000}, {algorithm: greedy_auto}, {algorithm: auto}]

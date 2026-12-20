@@ -1,4 +1,4 @@
-"""Khối 1: Bàn ăn. Chủ khối: module D (P7-D1). Đặc tả: docs/07 mục 3, issue #16."""
+"""Khối 1: Bàn ăn. Đặc tả: docs/07 mục 3, issue #16."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def people_label(n: int) -> str:
 
 
 def menu_reset_values(members: list[dict]) -> dict:
-    """Đổi menu thì id món khác nhau: xoá phiếu, ghim, bỏ món và kết quả cũ (docs/12 chốt 74)."""
+    """Đổi menu thì id món khác nhau: xoá phiếu, ghim, bỏ món và kết quả cũ."""
     return {
         "votes": {m["name"]: {} for m in members},
         "pins": {},
@@ -89,7 +89,7 @@ def menu_reset_values(members: list[dict]) -> dict:
 
 
 def _refresh_widgets() -> None:
-    """Chỉ số người đổi nên xoá khoá widget để lấy lại giá trị từ members; phiếu về người đầu (chốt 52)."""
+    """Chỉ số người đổi nên xoá khoá widget để lấy lại giá trị từ members; phiếu về người đầu."""
     state.clear_widget_keys()
     st.session_state["active_member"] = 0
 
@@ -142,7 +142,7 @@ def _on_add() -> None:
 
 
 def render() -> None:
-    """Khối 1: Bàn ăn. Chủ khối: module D (P7-D1)."""
+    """Khối 1: Bàn ăn."""
     ss = st.session_state
     members = ss["members"]
     st.subheader(f"Bàn ăn ({len(members)} người)")

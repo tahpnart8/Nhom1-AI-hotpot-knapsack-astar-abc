@@ -1,4 +1,4 @@
-# Giao diện AnhHaiđilẫu (issue #60, P7-C2). Màu lấy từ bản demo của nhóm (reference/demo_chot_mon_lau.html):
+# Giao diện AnhHaiđilẫu. Màu lấy từ bản demo của nhóm:
 # đỏ ớt làm màu nhấn, nền sáng hơi ấm. Có cả bản sáng và bản tối; app theo chế độ của máy,
 # người xem đổi được trong menu Settings của Streamlit. CSS thêm nằm ở app_ui/theme.py.
 

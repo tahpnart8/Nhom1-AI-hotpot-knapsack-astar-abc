@@ -1,10 +1,10 @@
-"""Giao diện chung của app AnhHaiđilẫu: CSS, khối thương hiệu, logo. Chủ: module C (P7-C2, issue #60).
+"""Giao diện chung của app AnhHaiđilẫu: CSS, khối thương hiệu, logo.
 
 Chỉ trang trí, không tính toán, không đổi chữ hay thông điệp của các khối (docs/07). CSS chỉ bám
 `data-testid`, lớp `st-key-<key>` mà Streamlit gắn cho phần tử có key, và lớp `hdl-*` tự đặt; không dùng lớp
 `st-emotion-cache-...` vì lớp này đổi theo phiên bản Streamlit. Màu lấy từ bản demo của nhóm
-(reference/demo_chot_mon_lau.html). Logo nồi lẩu hai ngăn do nhóm tự vẽ bằng SVG, không dùng hình hay chữ
-của quán thật (AGENTS.md mục 3 luật 11).
+Logo nồi lẩu hai ngăn do nhóm tự vẽ bằng SVG, không dùng hình hay chữ
+của quán thật.
 
 Chế độ sáng và tối: màu nền, chữ, màu nhấn đặt trong .streamlit/config.toml ([theme.light],
 [theme.dark]). CSS ở đây đọc chế độ đang dùng qua `light-dark()`: khung `stApp` của Streamlit mang

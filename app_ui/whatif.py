@@ -1,7 +1,7 @@
-"""Khối 8: Nếu đổi ngân sách thì sao?. Chủ khối: module C (P7-C1).
+"""Khối 8: Nếu đổi ngân sách thì sao?.
 
-Cùng file có mục "Được thích nhưng chưa gọi" của khối 5 (render_unordered, docs/12 chốt 47).
-Đặc tả: docs/07 mục 3, 4, 6; issue #32; docs/12 chốt 62, 64, 65, 67. App chỉ gọi hotpot/, không tự giải.
+Cùng file có mục "Được thích nhưng chưa gọi" của khối 5 (render_unordered).
+Đặc tả: docs/07 mục 3, 4, 6; issue #32. App chỉ gọi hotpot/, không tự giải.
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ def _pin_buttons(half: bool) -> list[tuple[str, int]]:
 def _unordered_rows(inst, P, levels: list[int]) -> list[dict]:
     """Dòng của mục "Được thích nhưng chưa gọi": {id, name, V, text, buttons}, theo thứ tự menu.
 
-    Lý do lấy từ explain_unordered (kể cả món bị bỏ, chốt 62). Nút (nhãn, s): s là mức tuyệt đối để ghim,
+    Lý do lấy từ explain_unordered (kể cả món bị bỏ). Nút (nhãn, s): s là mức tuyệt đối để ghim,
     None là nút "Gọi lại" món đã bỏ.
     """
     half = {d.id: d.half for d in inst.dishes}
@@ -186,7 +186,7 @@ def empty_html() -> str:
 
 
 def render() -> None:
-    """Khối 8: Nếu đổi ngân sách thì sao?. Chủ khối: module C (P7-C1)."""
+    """Khối 8: Nếu đổi ngân sách thì sao?."""
     ss = st.session_state
     st.subheader("Nếu đổi ngân sách thì sao?")
     st.caption(
@@ -202,7 +202,7 @@ def render() -> None:
     # Chỗ cho trạng thái trống, đặt trước nút; chỉ điền khi chưa có đường cong để hiện
     empty = st.container()
     # Chỉ tính khi bấm nút (docs/07 mục 6); giữ kết quả trong curve_result để còn hiện ở các lần
-    # chạy lại (chốt 64)
+    # chạy lại
     if st.button("Vẽ đường cong", key="whatif_draw", type="primary"):
         with st.spinner("Đang tính…"):
             ss["curve_result"] = {"key": key, "points": budget_curve(inst)}
@@ -235,7 +235,7 @@ def _unban(dish_id: str) -> None:
 
 
 def render_unordered() -> None:
-    """Mục "Được thích nhưng chưa gọi" trong khối 5; app_ui/order.py in tiêu đề rồi gọi hàm này (chốt 47)."""
+    """Mục "Được thích nhưng chưa gọi" trong khối 5; app_ui/order.py in tiêu đề rồi gọi hàm này."""
     lr = st.session_state.get("last_result")
     if lr is None or lr["res"] is None:  # chưa giải, hoặc vô nghiệm (khối 5 ghi res = None)
         return

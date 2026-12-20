@@ -15,7 +15,7 @@ from app_ui import whatif as whatif_block  # tránh nhầm với hotpot.whatif
 st.set_page_config(
     page_title=theme.APP_NAME, page_icon=theme.LOGO_SVG, layout="wide", initial_sidebar_state="auto"
 )
-theme.apply()  # CSS chung (P7-C2, issue #60)
+theme.apply()  # CSS chung
 
 state.init_state()
 
