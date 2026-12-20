@@ -143,13 +143,15 @@ pip install -r requirements-dev.txt               # thư viện cho notebook ph�
 
 ## Nhóm thực hiện
 
-Đồ án được xây dựng bởi 5 thành viên Nhóm 1:
+Đồ án được xây dựng bởi 5 thành viên Nhóm 1. Phân công và mức độ đóng góp:
 
-- Trần Đức Phát (nhóm trưởng)
-- Nguyễn Lê Hải Long
-- Nguyễn Thúy Ngân
-- Trần Anh Tú
-- Nguyễn Hoàng Phúc
+| Thành viên | Mô-đun | Phần việc chính | Phần viết báo cáo | Mức độ |
+| --- | --- | --- | --- | :---: |
+| Trần Đức Phát (nhóm trưởng) | E. Thực nghiệm và nền móng | Tổ chức kho mã và quy trình, sinh dữ liệu, chạy và phân tích KB1–KB7 | Mục 1.3–1.5; Chương 4; Chương 6; tổng hợp, biên tập và định dạng báo cáo, tài liệu tham khảo, phụ lục | 100% |
+| Nguyễn Lê Hải Long | B. A\* và chế độ giải | Thuật toán A\*, hàm cận và mảng cộng dồn, ba chế độ giải, thẻ Bên trong thuật toán | Mục 2.1, 2.4; mục 3.2 (gồm 3.2.5 chế độ Tự động) | 100% |
+| Nguyễn Thúy Ngân | A. Mô hình và dữ liệu | Đọc dữ liệu, mô hình toán, mô hình PuLP làm thước đo, thực đơn thật, thẻ Mô hình và bảng mã hoá | Mục 1.1, 1.2; mục 3.1; mục 3.4.3 | 100% |
+| Trần Anh Tú | D. Ứng dụng Streamlit | Khung ứng dụng, thiết lập bàn ăn, ngân sách và nồi, bình chọn, phiếu gọi món | Chương 5; mục 3.4.1, 3.4.2 | 100% |
+| Nguyễn Hoàng Phúc | C. ABC và tham lam | Thuật toán ABC, sửa nghiệm, tham lam đối chứng, đường cong theo ngân sách | Mục 2.2, 2.3, 2.5; mục 3.3 | 100% |
 
 Giảng viên hướng dẫn: TS. Đặng Ngọc Hoàng Thành · Học phần Trí tuệ nhân tạo · Tháng 12 năm 2026.
 
