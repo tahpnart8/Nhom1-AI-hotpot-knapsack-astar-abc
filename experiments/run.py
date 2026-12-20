@@ -1,6 +1,6 @@
 """Chạy kịch bản KB1–KB7, ghi nối tiếp results/results.csv, chạy tiếp được khi dừng giữa chừng.
 
-Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5, 6, 9; docs/12 chốt 82–88.
+Đặc tả: docs/08-thuc-nghiem-chuong4.md mục 5, 6, 9.
 Chạy: python -m experiments.run --scenario KB1 --pilot
 """
 
@@ -36,10 +36,10 @@ COLUMNS = [
     "time_s", "mem_peak_mb",
     "nodes_expanded", "nodes_generated", "open_max", "upper_bound",
     "evals", "scouts",
-    "util_money", "util_gram", "total_portions", "n_levels",  # hai cột sau theo docs/12 chốt 83
+    "util_money", "util_gram", "total_portions", "n_levels",
     "code_version", "timestamp",
 ]  # fmt: skip
-KEY_COLUMNS = ("scenario", "instance_id", "algorithm", "params", "run_seed", "r")  # docs/12 chốt 82
+KEY_COLUMNS = ("scenario", "instance_id", "algorithm", "params", "run_seed", "r")
 LOCKED_ABC = {"SN": 20, "limit": 40, "MCN": 150}
 LOCKED_R = 0.6
 PARAM_ORDER = {"astar": ("bound", "time_limit", "node_limit"), "abc": ("SN", "limit", "MCN")}
@@ -93,7 +93,7 @@ def load_config(path: str) -> dict:
         cfg = yaml.safe_load(f)
     abc_cfg = cfg["defaults"]["abc"]
     if {k: abc_cfg[k] for k in LOCKED_ABC} != LOCKED_ABC or cfg["defaults"]["r"] != LOCKED_R:
-        sys.exit("Tham số mặc định đã bị khoá (AGENTS.md mục 3.9)")
+        sys.exit("Tham số mặc định đã bị khoá")
     return cfg
 
 
@@ -156,7 +156,7 @@ def plan_jobs(cfg: dict, name: str, insts: list[Instance], pilot: bool) -> list[
 
 
 def load_opt(path: str) -> dict[tuple[str, str], tuple[float, str]]:
-    """(instance_id, r) -> (opt, opt_proven); file chưa có cột r thì coi là r = 0,6 (docs/12 chốt 81)."""
+    """(instance_id, r) -> (opt, opt_proven); file chưa có cột r thì coi là r = 0,6."""
     out = {}
     with open(path, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
@@ -231,7 +231,7 @@ def timed(job: Job, inst: Instance) -> tuple[Problem, dict, float]:
 
 
 def mem_peak(job: Job, inst: Instance, res: dict) -> float:
-    """Lượt riêng dưới tracemalloc (chậm 6–10 lần nên không đo giờ cùng lượt, docs/12 chốt 87)."""
+    """Lượt riêng dưới tracemalloc (chậm 6–10 lần nên không đo giờ cùng lượt)."""
     tracemalloc.start()
     try:
         P = build_problem(inst)
@@ -269,7 +269,7 @@ def rounded(x, nd: int):
 
 def run_one(job: Job, opt_map: dict, version: str, history_dir: Path | None) -> dict:
     inst = job.inst if job.r == job.inst.r else dataclasses.replace(job.inst, r=job.r)  # không sửa inst.r
-    P, res, time_s = timed(job, inst)  # A* xác định nên chạy 1 lần (docs/12 chốt 88)
+    P, res, time_s = timed(job, inst)  # A* xác định nên chạy 1 lần
     meta = inst.meta
     row = {c: "" for c in COLUMNS}
     row.update({

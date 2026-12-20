@@ -1,4 +1,4 @@
-"""Test định dạng số kiểu Việt Nam và dòng tiền nồi của app (module D)."""
+"""Test định dạng số kiểu Việt Nam và dòng tiền nồi của app."""
 
 from app_ui.format import (
     format_grams,

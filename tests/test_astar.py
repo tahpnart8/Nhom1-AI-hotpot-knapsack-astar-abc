@@ -1,4 +1,4 @@
-"""Test A* (P3-B1). Bài dựng tay chạy ngay; test dùng bàn mẫu chờ build_problem (#12) vào main."""
+"""Test A*. Bài dựng tay chạy ngay; test dùng bàn mẫu chờ build_problem (#12) vào main."""
 
 import dataclasses
 import itertools
@@ -197,7 +197,7 @@ def test_astar_incumbent_bang_opt(seed):
     opt = _brute_force(P)
     plain = astar(P)
     res = astar(P, incumbent=opt)
-    # chốt 12: value = L, upper_bound = L, levels = []
+    # value = L, upper_bound = L, levels = []
     assert res["status"] == "incumbent_optimal"
     assert res["value"] == pytest.approx(opt, abs=1e-6)
     assert res["upper_bound"] == pytest.approx(opt, abs=1e-6)
@@ -467,10 +467,10 @@ def test_can_admissible_tap_con_ban_mau():
     _check_subsets_admissible(P, res["levels"], 295, random.Random(0), 50)
 
 
-# ---------- cận prefix theo tầng (P3-B2) ----------
+# ---------- cận prefix theo tầng ----------
 
 def _tables_python(ks, vs, ws, n_tiers):
-    """Bảng chuẩn bằng vòng Python tuần tự, như spec P3-B2 mục 1."""
+    """Bảng chuẩn bằng vòng Python tuần tự, như bản tuyến tính."""
     out = []
     for k in range(n_tiers):
         ix = [i for i in range(len(ks)) if ks[i] >= k]
@@ -526,7 +526,7 @@ def test_prefix_trung_tuyen_tinh_tai_bien(name):
                 assert _frac_prefix(tables[k], vs, ws, cap) == _frac_linear(ks, vs, ws, k, cap)
 
 
-# (bàn, incumbent, bound) -> (mở rộng, sinh ra, OPEN lớn nhất, trạng thái); đo trên bản P3-B1 ở main
+# (bàn, incumbent, bound) -> (mở rộng, sinh ra, OPEN lớn nhất, trạng thái)
 _SO_NUT = {
     (B4, None, "min"): (3392, 12514, 9122, "optimal"),
     (B4, None, "gram"): (4671, 14499, 9828, "optimal"),

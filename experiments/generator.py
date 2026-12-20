@@ -1,4 +1,4 @@
-"""Sinh một bộ dữ liệu từ config và seed. Đặc tả: docs/06-du-lieu.md mục 3, docs/12 chốt 2, 18–23."""
+"""Sinh một bộ dữ liệu từ config và seed. Đặc tả: docs/06-du-lieu.md mục 3."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ LOVE_PROB = 0.3
 
 
 def pick_likes(rng: np.random.Generator, dishes: list[Dish], score: str, likes: int) -> list[int]:
-    """Chọn `likes` món khác nhau mà một người thích, theo kiểu điểm (docs/06 mục 3.3, docs/12 chốt 19)."""
+    """Chọn `likes` món khác nhau mà một người thích, theo kiểu điểm (docs/06 mục 3.3)."""
     n = len(dishes)
     if score == "rand":
         return [int(j) for j in rng.choice(n, size=likes, replace=False)]
@@ -91,7 +91,7 @@ def make_people(rng: np.random.Generator, dishes: list[Dish], people: int, score
 
 
 def strong_v_override(dishes: list[Dish], votes: list[dict[str, int]]) -> dict[str, int]:
-    """V_d cuối (đã gồm ×10) của kiểu strong: 10 · max(1, round_half_up(giá / 40.000)) (docs/12 chốt 2)."""
+    """V_d cuối (đã gồm ×10) của kiểu strong: 10 · max(1, round_half_up(giá / 40.000))."""
     liked = {dish_id for person in votes for dish_id in person}
     return {d.id: 10 * max(1, (d.price + 20_000) // 40_000) for d in dishes if d.id in liked}
 
@@ -127,7 +127,7 @@ def generate(config: dict, seed: int) -> Instance:
     n, people = int(config["n"]), int(config["people"])
     if dataset not in DATASET_CODE or score not in SCORE_CODE or tight not in TIGHT_CODE:
         raise ValueError(f"Cấu hình không hợp lệ: {config}")
-    # Một rng duy nhất cho cả lần sinh; thêm mã bộ dữ liệu để D1 và D2 không trùng (docs/12 chốt 20)
+    # Một rng duy nhất cho cả lần sinh; thêm mã bộ dữ liệu để D1 và D2 không trùng
     codes = [DATASET_CODE[dataset], n, people, SCORE_CODE[score], TIGHT_CODE[tight], seed]
     rng = np.random.default_rng(codes)
     dishes = make_dishes(rng, n)
@@ -135,7 +135,7 @@ def generate(config: dict, seed: int) -> Instance:
     meta = {
         "id": instance_id(config, seed), "dataset": dataset, "n": n, "people": people,
         "score": score, "tight": tight, "seed": seed,
-        "generator_version": f"{GENERATOR_VERSION}+numpy{np.__version__}",  # docs/12 chốt 23
+        "generator_version": f"{GENERATOR_VERSION}+numpy{np.__version__}",
     }
     inst = Instance(
         dishes=dishes,

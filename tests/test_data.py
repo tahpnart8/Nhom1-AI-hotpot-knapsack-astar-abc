@@ -1,4 +1,4 @@
-"""Test hotpot/data.py (P1-A1): đọc menu, nồi, bàn mẫu, file instance."""
+"""Test hotpot/data.py: đọc menu, nồi, bàn mẫu, file instance."""
 
 import dataclasses
 import json

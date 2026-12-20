@@ -1,4 +1,4 @@
-"""Test khối 6 Một món được mã hoá thế nào (module A, P7-A1, issue #30)."""
+"""Test khối 6 Một món được mã hoá thế nào."""
 
 import dataclasses
 import json

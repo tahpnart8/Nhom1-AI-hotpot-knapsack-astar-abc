@@ -1,4 +1,4 @@
-"""Khối 6: Một món được mã hoá thế nào. Chủ khối: module A (P7-A1). Đặc tả: docs/07 mục 3, issue #30.
+"""Khối 6: Một món được mã hoá thế nào. Đặc tả: docs/07 mục 3, issue #30.
 
 Khối cho thấy biến nguyên s của một món ứng với cách gọi thật nào, tốn bao nhiêu tiền, bao nhiêu gam
 và được bao nhiêu điểm. Mọi số lấy từ hotpot.model; ở đây không viết lại công thức nào.
@@ -38,7 +38,7 @@ DEFAULT_DISH = "bo1"  # món mở sẵn như demo dòng 441 (bước 2 của k�
 
 
 def _portion_text(d: Dish, s: int) -> str:
-    """Cách gọi thật của mức s (demo portionText dòng 256); s = 0 là "không gọi" (chốt 71)."""
+    """Cách gọi thật của mức s (demo portionText dòng 256); s = 0 là "không gọi"."""
     if s == 0:
         return "không gọi"
     return format_order_text(s, d.half)
@@ -108,7 +108,7 @@ def _dish_votes(P_all, dish_id: str) -> int:
 
 
 def _current_level(last_result: dict | None, dish_id: str) -> int:
-    """Mức s tuyệt đối của món trong lời giải gần nhất (chốt 40: levels_abs, đã gồm phần ghim).
+    """Mức s tuyệt đối của món trong lời giải gần nhất (levels_abs, đã gồm phần ghim).
 
     Chưa có lời giải (khối 5 chưa chạy) hoặc bài vô nghiệm thì 0, như levelsOf của demo.
     """
@@ -193,7 +193,7 @@ def _note(d: Dish, S: int, show: int, V: int, r: float, cap_gram0: float) -> str
 
 
 def render() -> None:
-    """Khối 6: Một món được mã hoá thế nào. Chủ khối: module A (P7-A1)."""
+    """Khối 6: Một món được mã hoá thế nào."""
     st.subheader(TITLE)
     inst = _instance_from_state()
     if inst is None:

@@ -1,6 +1,6 @@
 # 01 – Mô hình toán (nguồn sự thật)
 
-Mọi code (thuật toán, thực nghiệm, app) phải tính đúng theo file này. Code tham chiếu: các hàm `qty`, `costOf`, `gramOf`, `utility`, `valOf`, `buildProblem` trong `reference/demo_chot_mon_lau.html`.
+Mọi code (thuật toán, thực nghiệm, app) phải tính đúng theo file này. Cài đặt: `hotpot/model.py` (port từ bản demo JavaScript ban đầu của nhóm).
 
 ## 1. Dữ liệu đầu vào
 

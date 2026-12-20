@@ -1,4 +1,4 @@
-"""Khối 9: Mô hình đang chạy (docs/07 mục 3, docs/12 chốt 73). Chủ khối: module A (P7-A2).
+"""Khối 9: Mô hình đang chạy (docs/07 mục 3).
 
 Gần như toàn chữ tĩnh, khớp docs/01 đến docs/04. Không gọi solve, astar, abc ở đây.
 """
@@ -130,7 +130,7 @@ def _render_explanations() -> None:
 
 
 def render() -> None:
-    """Khối 9: Mô hình đang chạy, nằm trong expander (chốt 73).
+    """Khối 9: Mô hình đang chạy, nằm trong expander.
 
     Từ giao diện #60 khối này có tab "Mô hình" riêng nên expander mở sẵn (leader chốt trong review PR #63).
     """

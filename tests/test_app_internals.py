@@ -1,4 +1,4 @@
-"""Test hàm thuần của khối 7 "Bên trong thuật toán" (module B, issue #31, docs/12 chốt 43)."""
+"""Test hàm thuần của khối 7 "Bên trong thuật toán"."""
 
 import dataclasses
 import json
@@ -221,7 +221,7 @@ def test_app_bam_so_sanh_giu_bang_va_an_khi_doi_ban():
     assert [r["Kết luận"] for r in rows][0::2] == ["tối ưu (đã chứng minh)"] * 2
     assert rows[0]["Điểm"] == rows[2]["Điểm"] == "1.089"
     assert _compare_tables(at) == 1
-    at.run(timeout=60)  # lượt chạy lại khác: bảng vẫn còn (chốt 42)
+    at.run(timeout=60)  # lượt chạy lại khác: bảng vẫn còn
     assert _compare_tables(at) == 1
     at.session_state["decay"] = 0.8  # đổi r: bảng cũ ẩn cho tới khi bấm lại
     at.run(timeout=60)

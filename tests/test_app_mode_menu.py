@@ -1,4 +1,4 @@
-"""Test khối 3 Cách xếp món và khối 4 Menu và bình chọn (module D, P7-D2)."""
+"""Test khối 3 Cách xếp món và khối 4 Menu và bình chọn."""
 
 from pathlib import Path
 
@@ -156,7 +156,7 @@ def test_app_vote_control_sets_level_for_active_member():
     assert not at.exception
 
 
-# ---- nút chọn menu ở khối 1 (docs/12 chốt 74) ----
+# ---- nút chọn menu ở khối 1 ----
 
 
 def test_menu_reset_values():

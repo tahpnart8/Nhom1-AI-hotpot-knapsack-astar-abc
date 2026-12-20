@@ -1,4 +1,4 @@
-"""Test khối 5 Đơn gọi đề xuất (module D, P7-D3, issue #29)."""
+"""Test khối 5 Đơn gọi đề xuất."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def test_totals(name, score, cost, grams, per_head, portions):
 
 
 def test_totals_add_forced_value():
-    # điểm hiển thị = value + forced_value (chốt 31, 46)
+    # điểm hiển thị = value + forced_value
     inst, P, res, levels_abs = fixture_case("ban_4_nguoi")
     res = {**res, "value": 265.0, "forced_value": 30.0}
     assert order.order_totals(inst, P, res, levels_abs)["score"] == 295.0
@@ -331,7 +331,7 @@ def test_app_infeasible_budget():
     assert [e.value for e in at.error] == ["Ngân sách chưa đủ tiền nồi"]
     assert not [b for b in at.button if b.key and b.key.startswith("order_ban_")]  # bảng ẩn
     lr = at.session_state["last_result"]
-    assert lr["inst"] is not None and lr["res"] is None  # chốt 65
+    assert lr["inst"] is not None and lr["res"] is None
 
 
 def test_app_infeasible_pin_can_be_removed():
@@ -339,7 +339,7 @@ def test_app_infeasible_pin_can_be_removed():
     at.session_state["pins"] = {"bo1": 40}
     at.run(timeout=60)
     assert [e.value for e in at.error] == ["Các món đã ghim đã vượt ngân sách hoặc sức ăn"]
-    at.button(key="order_unpin_bo1").click().run(timeout=60)  # chốt 51
+    at.button(key="order_unpin_bo1").click().run(timeout=60)
     assert not at.error and metrics(at)[0] == "1.089"
 
 

@@ -1,4 +1,4 @@
-"""Test khối 9 Mô hình đang chạy (module A, P7-A2; tên file theo docs/12 chốt 72)."""
+"""Test khối 9 Mô hình đang chạy."""
 
 from streamlit.testing.v1 import AppTest
 
@@ -51,7 +51,7 @@ def test_model_info_sections():
 
 
 def test_model_info_limits_and_params_text():
-    # Số giới hạn theo docs/12 chốt 33 (nhân 10 lần, đếm nút sinh ra), không phải số cũ trong thân issue.
+    # Số giới hạn (nhân 10 lần, đếm nút sinh ra), không phải số cũ trong thân issue.
     text = _markdown_text(_run())
     assert "nút sinh ra" in text
     assert "SN = 20" in text and "limit = 40" in text and "MCN = 150" in text

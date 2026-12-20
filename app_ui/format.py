@@ -1,6 +1,6 @@
 """Định dạng số kiểu Việt Nam cho app: dấu chấm ngăn nghìn, dấu phẩy thập phân.
 
-Thuần Python, không import streamlit. Làm tròn nửa lên như demo JS (docs/12 chốt 31, 41, 49).
+Thuần Python, không import streamlit. Làm tròn nửa lên như demo JS.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def format_grams(v: float) -> str:
 
 
 def format_score(v: float) -> str:
-    """Điểm, tối đa 1 chữ số thập phân (docs/12 chốt 31): 1074.6 -> "1.074,6"."""
+    """Điểm, tối đa 1 chữ số thập phân: 1074.6 -> "1.074,6"."""
     return format_num1(v)
 
 

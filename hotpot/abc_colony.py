@@ -25,7 +25,7 @@ def abc(P: Problem, SN: int = 20, limit: int = 40, MCN: int = 150, seed: int = 1
     X = P.dishes
     D = len(X)
     if D == 0:
-        # không món nào: giữ bất biến len(history) == MCN + 1 (docs/12 chốt 57)
+        # không món nào: giữ bất biến len(history) == MCN + 1
         return {"levels": [], "value": 0.0, "status": "feasible", "time_s": time.perf_counter() - t0,
                 "evals": 0, "scouts": 0, "history": [0.0] * (MCN + 1)}
 
@@ -68,7 +68,7 @@ def abc(P: Problem, SN: int = 20, limit: int = 40, MCN: int = 150, seed: int = 1
         if nv == y[j]:
             nv += 1 if rand() < 0.5 else -1  # bảo đảm nguồn mới khác nguồn cũ
         y[j] = min(T[j], max(0, nv))  # kẹp vào [0, T_j]
-        y = repair(P, y)  # repair trả bản sao mới (docs/12 chốt 17)
+        y = repair(P, y)  # repair trả bản sao mới
         fy = fitness(y)
         if fy > F[i] + EPS:
             S[i], F[i], trial[i] = y, fy, 0

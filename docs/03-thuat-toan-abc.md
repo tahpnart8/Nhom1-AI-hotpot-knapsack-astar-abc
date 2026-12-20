@@ -1,6 +1,6 @@
 # 03 – Thuật toán ABC (Artificial Bee Colony) số nguyên
 
-Code tham chiếu: hàm `abc(P, opt)` trong `reference/demo_chot_mon_lau.html`. Port sang `hotpot/abc_colony.py` (**không đặt tên `abc.py`**).
+Cài đặt: `hotpot/abc_colony.py` (**không đặt tên `abc.py`**; port từ bản demo JavaScript ban đầu của nhóm).
 
 Nền lý thuyết: ABC của Karaboga (2005). Đây cũng là nội dung seminar trước đó của nhóm, khi nhóm làm bài 3 kho. Bài này vẫn giữ đúng ba pha (ong thợ, ong quan sát, ong trinh sát) và công thức lân cận (2.2), chỉ đổi mã hoá sang vector số nguyên.
 
@@ -87,7 +87,7 @@ Số lần đánh giá xấp xỉ SN + MCN·2·SN + số lần trinh sát ≈ 6.
 - Chỉ đổi **một chiều j** mỗi bước, đúng như ABC gốc.
 - Repair làm bước lân cận thực chất là "đổi một món rồi cân bằng lại đơn". Cần ghi rõ điều này trong Chương 3, vì nó làm ABC mạnh hơn ABC thuần.
 - ABC không tự biết mình cách tối ưu bao xa. Muốn biết thì cần cận trên từ A\*: chế độ "Nhanh" của app so với `root_ub`; chế độ "Tự động" dùng A\* (xem `04-solver-auto-reference.md`).
-- Số đo trên bàn mẫu (bản JS, seed 7): 53–80 lần trinh sát mỗi lần chạy với limit = 40, tức ong trinh sát **có** kích hoạt. KB4 đo đầy đủ theo limit; thực nghiệm phải đếm `scouts` (`12` chốt 58).
+- Số đo trên bàn mẫu (bản JS, seed 7): 53–80 lần trinh sát mỗi lần chạy với limit = 40, tức ong trinh sát **có** kích hoạt. KB4 đo đầy đủ theo limit; thực nghiệm phải đếm `scouts`.
 
 ## 5. Kiểm thử bắt buộc
 

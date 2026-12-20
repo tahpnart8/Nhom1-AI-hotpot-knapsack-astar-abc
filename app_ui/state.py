@@ -1,4 +1,4 @@
-"""Trạng thái chung của app qua st.session_state (docs/07 mục 5, docs/12 chốt 25-29, 50, 52).
+"""Trạng thái chung của app qua st.session_state (docs/07 mục 5).
 
 Các khối khác chỉ đọc, ghi trạng thái qua đây. Hàm "thuần" (không đụng st) để test được.
 """
@@ -24,7 +24,7 @@ WIDGET_PREFIXES = ("table_", "pot_", "vote_")
 
 
 def default_state() -> dict:
-    """Giá trị khởi tạo khi chưa có dữ liệu bàn mẫu (P1-A1 chưa xong)."""
+    """Giá trị khởi tạo khi chưa có dữ liệu bàn mẫu."""
     return {
         "members": [{"name": "Bạn 1", "appetite": "vua"}],
         "votes": {"Bạn 1": {}},
@@ -38,8 +38,8 @@ def default_state() -> dict:
         "bans": set(),
         "last_result": None,
         "menu_source": "demo",
-        "compare_result": None,  # khối 7 (chốt 42)
-        "curve_result": None,  # khối 8 (chốt 42)
+        "compare_result": None,  # khối 7
+        "curve_result": None,  # khối 8
     }
 
 
@@ -96,14 +96,14 @@ def apply_preset(name: str) -> bool:
 
 
 def reset_votes_view() -> None:
-    """Khi thêm, xoá hay đổi tên người: về người đầu, xoá khoá phiếu của widget (chốt 52)."""
+    """Khi thêm, xoá hay đổi tên người: về người đầu, xoá khoá phiếu của widget."""
     st.session_state["active_member"] = 0
     for key in [k for k in st.session_state if k.startswith("vote_")]:
         del st.session_state[key]
 
 
 def get_menu() -> list[Dish]:
-    """Menu đang dùng theo menu_source; rỗng khi dữ liệu chưa có (chốt 50)."""
+    """Menu đang dùng theo menu_source; rỗng khi dữ liệu chưa có."""
     try:
         return load_menu(str(MENU_PATHS[st.session_state.get("menu_source", "demo")]))
     except NotImplementedError:
@@ -116,7 +116,7 @@ def _broths_cached() -> dict[str, dict]:
 
 
 def get_broths() -> dict[str, dict] | None:
-    """{id vị: {"name", "price"}} (chốt 25); None khi dữ liệu chưa có."""
+    """{id vị: {"name", "price"}}; None khi dữ liệu chưa có."""
     try:
         return _broths_cached()  # ngoại lệ không bị cache
     except NotImplementedError:
@@ -124,7 +124,7 @@ def get_broths() -> dict[str, dict] | None:
 
 
 def pot_price(pot_size: int, broths: list[str], prices: dict[str, int]) -> int:
-    """Tiền nồi = tổng giá các vị của pot_size ngăn đầu (docs/12 chốt 9)."""
+    """Tiền nồi = tổng giá các vị của pot_size ngăn đầu."""
     return sum(prices[b] for b in broths[:pot_size])
 
 
@@ -134,7 +134,7 @@ def gram_capacity(members: list[dict]) -> int:
 
 
 def extend_broths(broths: list[str], pot_size: int, all_ids: list[str]) -> list[str]:
-    """Đủ vị cho pot_size ngăn: thêm vị chưa chọn theo thứ tự file (chốt 27). Giảm ngăn thì giữ nguyên."""
+    """Đủ vị cho pot_size ngăn: thêm vị chưa chọn theo thứ tự file. Giảm ngăn thì giữ nguyên."""
     out = list(broths)
     for b in all_ids:
         if len(out) >= pot_size:

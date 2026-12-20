@@ -1,6 +1,4 @@
-# 08 – Thực nghiệm Chương 4 (Phát phụ trách)
-
-Trang minh hoạ có chạy thử pilot: `reference/quy_trinh_thuc_nghiem.html`. Mở bằng trình duyệt để xem trực quan.
+# 08 – Thực nghiệm Chương 4
 
 ## 1. Cơ sở phương pháp (trích trong 4.1)
 
@@ -69,14 +67,14 @@ Chi tiết bộ sinh và schema ở `06-du-lieu.md`. Tóm tắt:
 | KB4 | Tham số ABC | Tập con 20 bộ (10 bộ n = 40, 10 bộ n = 80) | (SN, MCN) ∈ {(10, 300), (20, 150), (40, 75)} cùng khoảng 6.000 lần đánh giá × limit {5, 10, 20, 40, 100, 10.000 = không trinh sát}; thêm MCN {50, 100, 300} với SN 20, limit 40 | ABC × 30 | 12.600 | 4.5 |
 | KB5 | Heuristic A\* | D2, n ≤ 60 (90 bộ) | cận: chỉ gam / chỉ tiền / min hai cận | A\* | 270 | 4.5 |
 | KB6 | Hệ số r | D3 (90) | r ∈ {0,5; 0,6; 0,7; 0,8} | A\*, ABC × 30 | 11.160 | 4.5 |
-| KB7 | A\* thuần vs ABC → A\* (đối chứng tham lam → A\*, chốt 94) | 30 bộ strong của D3 | chế độ | A\*, tham lam → A\*, auto | 90 | 4.4.1, 4.6 |
-| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN, xem `12` chốt 84, 93) | **32.760** | |
+| KB7 | A\* thuần vs ABC → A\* (đối chứng tham lam → A\*) | 30 bộ strong của D3 | chế độ | A\*, tham lam → A\*, auto | 90 | 4.4.1, 4.6 |
+| | | | | **Tổng** (KB4 gồm 1.800 lần lưới MCN) | **32.760** | |
 
 Phần nặng nhất là **KB6 và KB4**. KB1–KB3 khoảng 8.640 lần chạy. Nếu không kịp thời gian: KB6 chỉ dùng 3 bộ mỗi ô (thay vì 10) hoặc 20 seed, KB4 dùng 20 seed. **Ghi rõ trong báo cáo.**
 
 **KB7 (đã chốt làm):** bảng nhỏ "A\* thuần vs ABC → A\*" trên 30 bộ `strong` của D3, giới hạn như chế độ của app (1,5 s), đo `open_max`, thời gian, tỉ lệ có đơn và cận L/U. Chứng minh giá trị của chế độ Tự động.
 
-**Ước lượng thời gian máy (bản thử Python, 2026-12-15):** ABC 0,1–6 s mỗi lần (n = 120, 20 người khoảng 6 s); A\* với `strong` từ n = 40 thường chạm giới hạn; PuLP dưới 10 s mỗi bộ. Tổng KB1–KB7 khoảng **11–12 giờ máy chạy tuần tự** (pilot 2026-12-15 ước lượng 13,8 giờ; sau chốt 93 khoảng 14,8 giờ), phần nặng nhất là KB4 và KB6. Đã chốt chạy đủ, không cắt giảm; pilot sẽ xác nhận lại con số.
+**Ước lượng thời gian máy (bản thử Python, 2026-12-15):** ABC 0,1–6 s mỗi lần (n = 120, 20 người khoảng 6 s); A\* với `strong` từ n = 40 thường chạm giới hạn; PuLP dưới 10 s mỗi bộ. Tổng KB1–KB7 khoảng **11–12 giờ máy chạy tuần tự** (pilot 2026-12-15 ước lượng 13,8 giờ; sau khi mở rộng KB4 khoảng 14,8 giờ), phần nặng nhất là KB4 và KB6. Đã chốt chạy đủ, không cắt giảm; pilot sẽ xác nhận lại con số.
 
 ## 6. Điều kiện chạy
 
@@ -128,7 +126,7 @@ code_version, timestamp
 - `run_seed` để trống với thuật toán xác định.
 - `code_version` = `git rev-parse --short HEAD`.
 - Đường hội tụ ABC (`history`) không nhét vào CSV. Lưu riêng `results/history/{instance_id}_s{seed}.npy`, chỉ cho 2–3 bộ đại diện (nhỏ / vừa / lớn).
-- Bản commit chia theo kịch bản `results/KB1.csv` … `KB7.csv` (cùng 31 cột, gộp lại đúng `results.csv`) vì file gộp 6,2 MB vượt ngưỡng 5 MB của hook; phân tích đọc `pd.concat` các file này.
+- Bản commit chia theo kịch bản `results/KB1.csv` … `KB7.csv` (cùng 31 cột, gộp lại đúng `results.csv`) vì file gộp 6,2 MB vượt 5 MB; phân tích đọc `pd.concat` các file này.
 
 **`experiments/run.py` phải:**
 
@@ -169,4 +167,4 @@ Mỗi bảng, hình kèm 1–2 câu "thấy gì" và "vì sao". Nếu kết qu�
 - Code giao đúng giao diện `05-kien-truc-code.md` mục 4; tham số mặc định giữ nguyên.
 - Không làm D4; có làm KB7 (bảng A\* thuần vs ABC → A\*); có tham lam đối chứng.
 - Giới hạn A\* 60 giây và 3.000.000 nút sinh ra; 30 seed cho ABC.
-- Chạy trên máy của Phát, một máy cố định, tuần tự.
+- Chạy trên một máy cố định, tuần tự.

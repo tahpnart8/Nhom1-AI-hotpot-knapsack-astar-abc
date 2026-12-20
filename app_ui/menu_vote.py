@@ -1,4 +1,4 @@
-"""Khối 4: Menu và bình chọn. Chủ khối: module D (P7-D2). Đặc tả: docs/07 mục 3, issue #28."""
+"""Khối 4: Menu và bình chọn. Đặc tả: docs/07 mục 3, issue #28."""
 
 from __future__ import annotations
 
@@ -194,7 +194,7 @@ def _render_dish(d: Dish) -> None:
 
 
 def render() -> None:
-    """Khối 4: Menu và bình chọn. Chủ khối: module D (P7-D2)."""
+    """Khối 4: Menu và bình chọn."""
     st.subheader("Menu và bình chọn")
     _render_active_member()
     st.caption(HINT)

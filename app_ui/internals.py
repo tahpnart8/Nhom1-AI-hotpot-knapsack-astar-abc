@@ -1,7 +1,7 @@
-"""Khối 7: Bên trong thuật toán. Chủ khối: module B (P7-B1).
+"""Khối 7: Bên trong thuật toán.
 
-Chỉ đọc last_result (khối 5 ghi, chốt 40) và gọi solve; không tự tính thuật toán (AGENTS.md mục 3).
-Hàm có gạch dưới đầu là hàm thuần, không đụng st, để test được (chốt 43).
+Chỉ đọc last_result (khối 5 ghi) và gọi solve; không tự tính thuật toán.
+Hàm có gạch dưới đầu là hàm thuần, không đụng st, để test được.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def _metrics(P, res: dict | None) -> list[tuple[str, str]]:
     rows = [
         ("Món được xét (biến nguyên)", format_score(len(P.dishes)) if P is not None else DASH),
         ("Tổng số mức lựa chọn", format_score(sum(x.T + 1 for x in P.dishes)) if P is not None else DASH),
-        ("Thời gian", _ms(res["time_s"]) if res is not None else DASH),  # chốt 44: đã là tổng
+        ("Thời gian", _ms(res["time_s"]) if res is not None else DASH),  # đã là tổng
     ]
     a = res["astar"] if res is not None else None
     b = res["abc"] if res is not None else None
@@ -149,7 +149,7 @@ def _render_compare(lr: dict | None) -> None:
     key = _compare_key(lr["inst"])
     if clicked:
         with st.spinner("Đang chạy…"):
-            ss["compare_result"] = {"key": key, "rows": _compare_rows(lr["P"])}  # chốt 42
+            ss["compare_result"] = {"key": key, "rows": _compare_rows(lr["P"])}
     cr = ss.get("compare_result")
     if cr is None or cr["key"] != key:
         return  # chưa bấm, hoặc bàn đã đổi nên bảng cũ ẩn tới khi bấm lại
@@ -157,7 +157,7 @@ def _render_compare(lr: dict | None) -> None:
 
 
 def render() -> None:
-    """Khối 7: Bên trong thuật toán. Chủ khối: module B (P7-B1)."""
+    """Khối 7: Bên trong thuật toán."""
     st.subheader("Bên trong thuật toán")
     lr = st.session_state.get("last_result")
     P = lr["P"] if lr else None

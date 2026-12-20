@@ -46,7 +46,7 @@ def _best_next_step(P: Problem, s: list[int], used_m: int, used_g: float, cap_m:
 def repair(P: Problem, levels: list[int]) -> list[int]:
     """Bớt bước kém đáng giá nhất khi vượt, rồi thêm bước đáng giá nhất còn vừa.
 
-    Trả list mới, không sửa list đầu vào. Port hàm repair trong abc() của reference/demo_chot_mon_lau.html.
+    Trả list mới, không sửa list đầu vào. Port hàm repair trong bản demo JavaScript của nhóm.
     """
     s = list(levels)
     cap_m = max(P.cap_money, 1)

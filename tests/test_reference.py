@@ -1,4 +1,4 @@
-"""Test hotpot/reference.py (P2-A1): solver chuẩn PuLP/CBC, làm thước đo OPT (cần pulp < 4)."""
+"""Test hotpot/reference.py: solver chuẩn PuLP/CBC, làm thước đo OPT (cần pulp < 4)."""
 
 import dataclasses
 from pathlib import Path
@@ -152,6 +152,6 @@ def test_reference_matches_astar(menu, name, changes):
     try:
         a = astar(P, time_limit=60, node_limit=3_000_000)
     except NotImplementedError:
-        pytest.skip("Chờ P3-B1 (astar) vào main")
+        pytest.skip("Chờ hotpot/astar.py")
     assert a["status"] == "optimal"
     assert a["value"] == pytest.approx(solve_reference(P)["value"], abs=1e-6)

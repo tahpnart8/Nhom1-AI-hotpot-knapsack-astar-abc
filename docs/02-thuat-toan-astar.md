@@ -1,6 +1,6 @@
 # 02 – Thuật toán A\*
 
-Code tham chiếu: hàm `astar(P, opt)` trong `reference/demo_chot_mon_lau.html`. Port sang `hotpot/astar.py`.
+Cài đặt: `hotpot/astar.py` (port từ bản demo JavaScript ban đầu của nhóm).
 
 ## 1. Không gian trạng thái
 
@@ -104,7 +104,7 @@ Trong Python, dùng `heapq` (là min-heap), nên push `(-f, -k, counter, node_id
   - App, chế độ Tự động: 1.500.000 nút sinh ra và 1,5 giây.
   - App, chế độ A\*: 2.500.000 nút sinh ra và 3 giây.
   - App, bản nhanh dùng khi vẽ đường cong: 200.000–300.000 nút sinh ra và 150–200 ms.
-  - Số nút nhân khoảng 10 lần so với bản JS vì giờ đếm nút sinh ra; thời gian vẫn là giới hạn chặn chính (`12` chốt 33).
+  - Số nút nhân khoảng 10 lần so với bản JS vì giờ đếm nút sinh ra; thời gian vẫn là giới hạn chặn chính.
   - Thực nghiệm: 60 giây và 3.000.000 nút.
   - **`node_limit` đếm số nút sinh ra (`nodes_generated`)**, không phải số nút mở rộng (quyết định 2026-12-15). Số nút sinh ra quyết định bộ nhớ: đo bằng bản thử Python, dữ liệu `strong` n = 40, 10 người, OPEN đã lên 1,3 triệu nút sau 20 giây. 3.000.000 nút giữ bộ nhớ khoảng 1 GB.
 - Chạm giới hạn: status `'limit'`, trả cận trên U hiện có. Ở chế độ A\* thuần thì lúc này **chưa có đơn gọi**.
@@ -115,7 +115,7 @@ Trong Python, dùng `heapq` (là min-heap), nên push `(-f, -k, counter, node_id
 
 Điểm nóng là `UB()`: mỗi nút con duyệt danh sách bước, tốn O(NI), với NI = tổng số bước (bàn 10 người ≈ 1.400; bài n = 120, 20 người có thể > 10.000). Python chậm hơn JS khoảng 30–100 lần ở vòng lặp kiểu này.
 
-**Bắt buộc tối ưu cận (việc P3-B2, quyết định 2026-12-15)**: bản thử Python với cận duyệt tuyến tính chỉ mở rộng khoảng 1.000–12.000 nút mỗi giây. Phương án được phép, vì **cho đúng cùng giá trị cận**:
+**Bắt buộc tối ưu cận (quyết định 2026-12-15)**: bản thử Python với cận duyệt tuyến tính chỉ mở rộng khoảng 1.000–12.000 nút mỗi giây. Phương án được phép, vì **cho đúng cùng giá trị cận**:
 
 - **Prefix theo tầng:** với mỗi tầng k, giữ danh sách bước của các món ở tầng ≥ k đã sắp theo tỉ lệ, kèm mảng cộng dồn `cumW`, `cumV` (numpy). Khi đó `bound(k, cap)` = `bisect` trên `cumW` để tìm số bước lấy trọn, cộng phần lẻ của bước kế tiếp. Chi phí mỗi lần còn O(log NI).
   - Bộ nhớ: D × NI × 4 mảng float64. Với bài lớn nhất (D = 120, NI = 20.000) khoảng 77 MB. Nếu quá lớn thì chỉ áp dụng khi D·NI < ngưỡng.

@@ -1,4 +1,4 @@
-"""Mô hình toán, nguồn sự thật: docs/01-mo-hinh-toan.md. Port từ reference/demo_chot_mon_lau.html."""
+"""Mô hình toán, nguồn sự thật: docs/01-mo-hinh-toan.md. Port từ bản demo JavaScript của nhóm."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ class Problem:
     forced_value: float
     budget: int
     infeasible: bool
-    r: float  # hệ số giảm, để to_order tính điểm tuyệt đối khi có ghim (docs/12 chốt 7)
+    r: float  # hệ số giảm, để to_order tính điểm tuyệt đối khi có ghim
 
 
 def qty(d: Dish, s: int) -> float:
@@ -65,12 +65,12 @@ def utility(q: float, r: float) -> float:
 
 
 def value_of(d: Dish, s: int, V: int, r: float) -> float:
-    """Điểm của mức s; V là V_d đã nhân 10 (tổng phiếu × 10, docs/12 chốt 1)."""
+    """Điểm của mức s; V là V_d đã nhân 10 (tổng phiếu × 10)."""
     return V * utility(qty(d, s), r)
 
 
 def _dish_value(inst: Instance, d: Dish) -> int:
-    """V_d cuối cùng (đã nhân 10): V_override nếu có, không thì tổng phiếu × 10 (docs/12 chốt 1, 2)."""
+    """V_d cuối cùng (đã nhân 10): V_override nếu có, không thì tổng phiếu × 10."""
     if inst.V_override is not None:
         return inst.V_override.get(d.id, 0)
     return sum(person.get(d.id, 0) for person in inst.votes) * 10
