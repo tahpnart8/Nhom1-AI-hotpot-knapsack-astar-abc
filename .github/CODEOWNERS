@@ -1,9 +1,0 @@
-# Người duyệt PR theo thư mục. Dòng khớp sau cùng thắng.
-# Long đồng duyệt code và tài liệu thiết kế; mọi thứ còn lại chỉ leader duyệt.
-*                @tahpnart8
-/hotpot/         @tahpnart8 @Contest451
-/experiments/    @tahpnart8 @Contest451
-/app.py          @tahpnart8 @Contest451
-/app_ui/         @tahpnart8 @Contest451
-/tests/          @tahpnart8 @Contest451
-/docs/           @tahpnart8 @Contest451
