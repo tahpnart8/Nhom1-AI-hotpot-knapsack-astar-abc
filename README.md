@@ -1,161 +1,156 @@
 <div align="center">
 
-# Chốt món lẩu nhóm
+# AnhHaiđilẫu: chốt món lẩu cho cả bàn
 
-### Ứng dụng thuật toán A\* và Artificial Bee Colony cho bài toán cái túi
+### Ứng dụng thuật toán A\* và Artificial Bee Colony (ABC) cho bài toán cái túi
 
 *Gọi món nào, mỗi món mấy phần, để vừa tiền, vừa no, và cả bàn được ăn món mình thích nhất.*
 
 [![build](https://github.com/tahpnart8/Nhom1-AI-hotpot-knapsack-astar-abc/actions/workflows/build.yml/badge.svg)](https://github.com/tahpnart8/Nhom1-AI-hotpot-knapsack-astar-abc/actions/workflows/build.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-app%20demo-FF4B4B?logo=streamlit&logoColor=white)
-![pytest](https://img.shields.io/badge/tested%20with-pytest-0A9EDC?logo=pytest&logoColor=white)
-![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+[![Streamlit](https://img.shields.io/badge/app-anhhaidilau.streamlit.app-FF4B4B?logo=streamlit&logoColor=white)](https://anhhaidilau.streamlit.app/)
 
-**Đồ án cuối kỳ môn Trí tuệ nhân tạo · Nhóm 1 · UEH**
+**[Dùng thử app](https://anhhaidilau.streamlit.app/)** · **[Báo cáo (PDF)](docs/BaoCao_Nhom1.pdf)**
 
-[Bài toán](#bài-toán) ·
-[Thuật toán](#ba-chế-độ-giải) ·
-[Chạy thử](#chạy-thử) ·
-[Thực nghiệm](#thực-nghiệm) ·
-[Thành viên](#thành-viên) ·
-[Làm việc nhóm](#làm-việc-nhóm)
+Đồ án môn Trí tuệ nhân tạo · Nhóm 1 · Trường Công nghệ và Thiết kế, Đại học Kinh tế TP. Hồ Chí Minh (UEH)
 
 </div>
 
----
+![Màn hình Chốt món với bàn mẫu 10 người](docs/images/app-chot-mon.png)
 
 ## Bài toán
 
-Một bàn 4 đến 20 người đi ăn lẩu gọi món lẻ. Mỗi người bình chọn món: **Không / Thích / Rất thích**. App quyết định **mỗi món gọi bao nhiêu phần** (0; 0,5; 1; 1,5; 2…) để tổng điểm thích của cả bàn cao nhất, với hai ràng buộc:
+Một bàn 4 đến 10 người đi ăn lẩu gọi món lẻ. Mỗi người chấm từng món: **Không**, **Thích** hoặc **Rất thích**. Cần quyết định **mỗi món gọi bao nhiêu phần** (0; 0,5; 1; 1,5…) để tổng điểm thích của cả bàn cao nhất, trong khi:
 
-| Ràng buộc | Ý nghĩa |
-| --- | --- |
-| **Tiền** | Tổng tiền món + tiền nồi ≤ ngân sách cả bàn |
-| **Sức ăn** | Tổng khối lượng ≤ sức ăn cả bàn (ít 300 g, vừa 450 g, nhiều 600 g mỗi người) |
+- tổng tiền món cộng tiền nồi không vượt ngân sách cả bàn;
+- tổng khối lượng không vượt sức ăn cả bàn (ít 300 g, vừa 450 g, nhiều 600 g mỗi người).
 
-Đĩa thứ hai của cùng một món luôn ít "đã" hơn đĩa đầu, nên điểm **giảm dần** theo hệ số r = 0,6. Nhờ vậy đơn gọi tự nhiên đa dạng thay vì dồn tiền vào vài món rẻ.
+Đĩa thứ hai của cùng một món luôn ít "đã" hơn đĩa đầu, nên điểm **giảm dần** theo hệ số $r = 0{,}6$. Nhờ vậy đơn gọi đa dạng thay vì dồn hết tiền vào vài món.
 
-> **Phân loại:** Bounded Knapsack đa chiều (2 ràng buộc) với lợi ích lõm. Mỗi món là **một biến nguyên** s = số nửa phần. Chi tiết: [`docs/01-mo-hinh-toan.md`](docs/01-mo-hinh-toan.md).
+Gọi $s_d$ là số nửa phần của món $d$ (một biến nguyên cho mỗi món). Bài toán là:
 
-## Ba chế độ giải
+$$
+\max \sum_{d} V_d \, u(s_d)
+\quad \text{với} \quad
+\sum_{d} C_d(s_d) \le B - \text{tiền nồi}, \qquad
+\sum_{d} W_d(s_d) \le H, \qquad
+s_d \in \{0, 1, \dots, S_d\}
+$$
 
-```mermaid
-flowchart LR
-    A[Menu, bàn ăn,<br/>ngân sách, bình chọn] --> B[build_problem<br/>trừ nồi, ghim, bỏ món]
-    B --> C{Chế độ}
-    C -->|Nhanh| D[ABC<br/>đàn ong nhân tạo]
-    C -->|Chính xác| E[A*<br/>cận trên admissible]
-    C -->|Tự động| F[ABC cho đơn có điểm L]
-    F --> G[A* dùng L để cắt nhánh]
-    D --> H[Đơn gọi<br/>+ chứng nhận chất lượng]
-    E --> H
-    G --> H
-```
+trong đó $V_d$ là tổng phiếu bình chọn (× 10), $u$ là lợi ích giảm dần, $C_d$ và $W_d$ là tiền và khối lượng khi gọi $s_d$ nửa phần. Đây là **bài toán cái túi nguyên có giới hạn, hai ràng buộc, lợi ích giảm dần**. Chi tiết: [`docs/01-mo-hinh-toan.md`](docs/01-mo-hinh-toan.md).
+
+![Mô hình hoá bài toán chốt món](docs/images/mo-hinh-hoa.png)
+
+## Thuật toán
+
+Hai thuật toán được **tự cài đặt từ đầu** bằng Python và numpy, đại diện cho hai hướng tiếp cận: tìm kiếm có thông tin và metaheuristic. Bộ giải PuLP chỉ dùng làm thước đo giá trị tối ưu.
 
 | Chế độ | Thuật toán | Đặc điểm |
 | --- | --- | --- |
-| **Chính xác** | A\* | Ra nghiệm tối ưu. Heuristic là cận trên từ bài Fractional Knapsack nới lỏng, lấy min theo tiền và theo gam |
-| **Nhanh** | ABC số nguyên | Ra đơn rất nhanh với ba pha ong thợ, ong quan sát, ong trinh sát và bước sửa nghiệm (repair) |
-| **Tự động** *(mặc định)* | ABC → A\* | Luôn có đơn ngay, và luôn biết đơn đó đạt ít nhất L/U mức tối ưu. Đây là thiết kế của nhóm |
+| Chính xác | **A\*** | Cho nghiệm tối ưu kèm chứng minh. Heuristic là cận trên từ bài Fractional Knapsack nới lỏng, lấy nhỏ hơn của cận theo tiền và cận theo khối lượng; cận được chứng minh chấp nhận được và tính nhanh bằng mảng cộng dồn. Bài lớn có thể chạm giới hạn thời gian. |
+| Nhanh | **ABC** | Cho đơn tốt rất nhanh với ba pha ong thợ, ong quan sát, ong trinh sát. Giữ công thức lân cận gốc $v = s + \varphi(s - s_k)$, thêm làm tròn, kẹp miền và bước sửa nghiệm để mọi nguồn luôn hợp lệ. Không chứng minh được tối ưu. |
+| **Tự động** (mặc định) | **ABC → A\*** | Thiết kế của nhóm: ABC cho ngay một đơn có điểm $L$, rồi A\* dùng $L$ để không phải lưu các nhánh không thể tốt hơn. Luôn có đơn; hoặc chứng minh được tối ưu, hoặc biết đơn đạt ít nhất $L/U$ mức tối ưu. |
 
-Hai thuật toán được **cài đặt lại từ đầu** trong package [`hotpot/`](hotpot/). PuLP chỉ dùng làm thước đo nghiệm tối ưu khi kiểm thử và thực nghiệm.
+<table>
+<tr>
+<td width="50%"><img src="docs/images/luu-do-astar.png" alt="Lưu đồ A*"><br><div align="center"><i>Lưu đồ A*</i></div></td>
+<td width="50%"><img src="docs/images/luu-do-abc.png" alt="Lưu đồ ABC"><br><div align="center"><i>Lưu đồ ABC</i></div></td>
+</tr>
+</table>
 
-**Mốc kiểm chứng** (r = 0,6): bàn mẫu 4 người đạt **295** điểm, bàn mẫu 10 người đạt **1.089** điểm.
+![Chế độ Tự động kết hợp ABC và A*](docs/images/che-do-tu-dong.png)
+
+## Kết quả thực nghiệm
+
+**32.760 lần chạy** trên 270 bộ dữ liệu sinh có seed (D1 kiểm tính đúng, D2 tăng dần số món tới 120, D3 dữ liệu khó), chia thành 7 kịch bản, có kiểm định thống kê phi tham số.
+
+| Câu hỏi | Kết quả |
+| --- | --- |
+| Cài đặt có đúng? | A\* trùng giá trị tối ưu của PuLP ở cả **628/628** lần chạy xong. ABC luôn cho đơn hợp lệ, gap trung bình **0,25–1,13 %** tuỳ nhóm dữ liệu, tốt hơn thuật toán tham lam có ý nghĩa thống kê. |
+| A\* hay ABC? | A\* nhanh và chính xác trên bài nhỏ nhưng tốn bộ nhớ và bắt đầu không kịp chạy xong từ khoảng **40–60 món**, nhất là khi ngân sách là ràng buộc chặt. ABC ổn định, gap trung vị chỉ khoảng 2,3 % ở bài lớn nhất (20 người, 120 món). |
+| Tham số có hợp lý? | Tham số mặc định của ABC (SN = 20, limit = 40, MCN = 150) cân bằng chất lượng và thời gian; cận kết hợp tiền và khối lượng là lựa chọn tốt nhất cho A\*. |
+| Vì sao chọn chế độ Tự động? | Chứng minh tối ưu ở cùng số bộ như A\* thuần và luôn có đơn. Khi A\* chưa kịp xong, đơn trả về chỉ lệch khoảng **1 %**, so với 3,4 % nếu dùng tham lam làm nghiệm khởi đầu. |
+
+<table>
+<tr>
+<td width="50%"><img src="reports/figures/h442_time_n.png" alt="Thời gian A* và ABC theo số món"><br><div align="center"><i>Thời gian trung vị của A* và ABC theo số món</i></div></td>
+<td width="50%"><img src="reports/figures/h46_kb7.png" alt="So sánh ba cách chạy A*"><br><div align="center"><i>A* thuần, tham lam → A* và chế độ Tự động trên 30 bộ khó</i></div></td>
+</tr>
+</table>
+
+Toàn bộ bảng và hình nằm trong [`reports/`](reports/), sinh từ [`experiments/analysis.ipynb`](experiments/analysis.ipynb). Kết quả thô: [`results/`](results/).
+
+## Ứng dụng
+
+App web viết bằng Streamlit, dùng đúng mã thuật toán đã được kiểm chứng ở phần thực nghiệm:
+
+- thiết lập bàn ăn, ngân sách, nồi lẩu; từng người chấm món;
+- phiếu gọi món cập nhật ngay khi đổi phiếu bầu, ngân sách hay ghim món, kèm trạng thái "Đã chứng minh" hoặc "đạt ít nhất x % tối ưu";
+- xem tổng điểm thay đổi theo ngân sách;
+- xem bên trong thuật toán: đường hội tụ của ABC, số nút của A\*, so sánh ba chế độ trên cùng một bàn.
+
+Hai bàn mẫu dùng làm mốc kiểm tra: bàn 4 người tối ưu **295** điểm, bàn 10 người tối ưu **1.089** điểm.
+
+![So sánh ba chế độ giải trên cùng một bàn](docs/images/app-so-sanh-3-che-do.png)
+
+## Cấu trúc repo
+
+```
+hotpot/         Thuật toán: mô hình toán, A*, ABC, tham lam, chế độ giải, PuLP làm thước đo
+app.py, app_ui/ Ứng dụng Streamlit (chỉ gọi hotpot/, không tự giải)
+experiments/    Sinh dữ liệu, tính giá trị tối ưu, chạy 7 kịch bản, notebook phân tích
+data/           Menu demo, bàn mẫu, 270 bộ dữ liệu thực nghiệm, giá trị tối ưu
+results/        Kết quả thô của 32.760 lần chạy
+reports/        Bảng và hình cho Chương 4 của báo cáo
+tests/          Kiểm thử pytest
+docs/           Tài liệu thiết kế và báo cáo PDF
+```
 
 ## Chạy thử
+
+Cần Python 3.11.
 
 ```bash
 git clone https://github.com/tahpnart8/Nhom1-AI-hotpot-knapsack-astar-abc.git
 cd Nhom1-AI-hotpot-knapsack-astar-abc
-python -m venv .venv
-.venv\Scripts\activate             # macOS, Linux: source .venv/bin/activate
-pip install -r requirements.txt ruff
+pip install -r requirements.txt
+
+streamlit run app.py      # mở app tại http://localhost:8501
+pytest -q                 # chạy toàn bộ kiểm thử
 ```
 
-| Việc | Lệnh |
-| --- | --- |
-| Chạy test | `pytest -q` |
-| Kiểm tra code | `ruff check .` |
-| Mở app demo | `streamlit run app.py` |
-| Sinh bộ dữ liệu D1 đến D3 | `python -m experiments.make_datasets` |
-| Tính nghiệm tối ưu bằng PuLP | `python -m experiments.compute_opt` |
-| Chạy thử một kịch bản | `python -m experiments.run --scenario KB1 --pilot` |
+Tái lập thực nghiệm (mọi thứ ngẫu nhiên đều có seed):
 
-<details>
-<summary><b>Cấu trúc thư mục</b></summary>
-
-```text
-hotpot/            Thuật toán: mô hình, A*, ABC, tham lam, chế độ giải, solver chuẩn PuLP
-experiments/       Sinh dữ liệu, tính OPT, chạy kịch bản KB1 đến KB6, notebook phân tích
-app.py, app_ui/    App Streamlit, mỗi khối giao diện một file
-tests/             pytest, kết quả chuẩn ở tests/fixtures/expected_demo.json
-data/              Menu demo, nồi lẩu, bàn mẫu, bộ dữ liệu thực nghiệm
-results/, reports/ Kết quả thô, bảng và hình cho báo cáo
-docs/              Tài liệu thiết kế (00 đến 11)
-reference/         Bản demo JavaScript đã kiểm chứng, nguồn logic để port sang Python
-workflow/          Kế hoạch, barem, mục lục báo cáo, script
-local/             Thư mục nháp riêng của mỗi người, không bao giờ được commit
+```bash
+python -m experiments.make_datasets              # sinh lại 240 bộ dữ liệu vào data/instances/
+python -m experiments.make_datasets --both       # thêm 30 bộ D3 kiểu chật cả hai (đủ 270 bộ)
+python -m experiments.compute_opt --check D1      # giá trị tối ưu bằng PuLP vào data/opt.csv
+python -m experiments.run --scenario all          # chạy KB1–KB7 vào results/results.csv
+pip install -r requirements-dev.txt               # thư viện cho notebook phân tích
 ```
-
-</details>
-
-## Thực nghiệm
-
-Thực nghiệm bám khung benchmarking của Bartz-Beielstein và cộng sự (2020) và kiểm định phi tham số theo Derrac và cộng sự (2011). Mọi bộ dữ liệu sinh từ seed, mọi kết quả tái lập được.
-
-| Kịch bản | Câu hỏi |
-| --- | --- |
-| KB1 | Hai thuật toán cài đặt đúng không? |
-| KB2 | Quy mô tăng (số món, số người) thì sao? |
-| KB3 | Dữ liệu khó hơn (tương quan điểm và giá, độ chật) thì sao? |
-| KB4 | Tham số ABC (SN, limit, MCN) ảnh hưởng thế nào? |
-| KB5 | Ba kiểu cận của A\* khác nhau thế nào? |
-| KB6 | Hệ số giảm r ảnh hưởng thế nào? |
-
-Chi tiết: [`docs/08-thuc-nghiem-chuong4.md`](docs/08-thuc-nghiem-chuong4.md).
-
-## Thành viên
-
-| Thành viên | GitHub | Phụ trách |
-| --- | --- | --- |
-| **Trần Đức Phát** (nhóm trưởng) | [@tahpnart8](https://github.com/tahpnart8) | Thực nghiệm và nền móng |
-| Nguyễn Lê Hải Long | [@Contest451](https://github.com/Contest451) | A\* và chế độ giải |
-| Nguyễn Thúy Ngân | [@loopy-tnw](https://github.com/loopy-tnw) | Mô hình và dữ liệu |
-| Trần Anh Tú | [@tranannhtu21012006](https://github.com/tranannhtu21012006) | App Streamlit |
-| Nguyễn Hoàng Phúc | [@PmSubin](https://github.com/PmSubin) | ABC và tham lam |
-
-Phân công và việc của từng người: [`workflow/plan/README.md`](workflow/plan/README.md). Người viết từng mục báo cáo: [`workflow/plan/muc-luc-bao-cao.md`](workflow/plan/muc-luc-bao-cao.md).
-
-## Làm việc nhóm
-
-```mermaid
-flowchart LR
-    I[Issue] --> B[Nhánh type/N-slug] --> P[Pull Request<br/>tiếng Việt] --> R[Duyệt] --> M[Rebase merge<br/>vào main]
-```
-
-1. Clone xong, chạy **một lần** `workflow\scripts\setup-dev.ps1` (Windows) hoặc `sh workflow/scripts/setup-dev.sh` để bật hook kiểm commit.
-2. Mỗi việc là một **issue**. Không ai push thẳng lên `main`.
-3. Commit **không bao giờ** có dòng `Co-authored-by` mang tên công cụ AI (Claude, Gemini, Copilot, Codex…). Áp dụng cho mọi thành viên; hook và CI sẽ chặn.
-4. Thư mục **`local/`** là chỗ nháp riêng, đã bị loại khỏi git.
-5. Hướng dẫn 5 phút: [`HUONG-DAN.md`](HUONG-DAN.md) · Luật cho AI: [`AGENTS.md`](AGENTS.md)
 
 ## Tài liệu
 
 | Tài liệu | Nội dung |
 | --- | --- |
-| [`docs/00`](docs/00-tong-quan.md) | Tổng quan, phạm vi, mục lục báo cáo |
-| [`docs/01`](docs/01-mo-hinh-toan.md) | Mô hình toán (nguồn sự thật) |
-| [`docs/02`](docs/02-thuat-toan-astar.md) · [`docs/03`](docs/03-thuat-toan-abc.md) | Thuật toán A\* · Thuật toán ABC |
-| [`docs/04`](docs/04-solver-auto-reference.md) | Chế độ giải, chứng nhận L/U, solver chuẩn, tham lam |
-| [`docs/05`](docs/05-kien-truc-code.md) · [`docs/06`](docs/06-du-lieu.md) · [`docs/07`](docs/07-app-streamlit.md) | Kiến trúc code · Dữ liệu · App Streamlit |
-| [`docs/08`](docs/08-thuc-nghiem-chuong4.md) · [`docs/09`](docs/09-lo-trinh.md) | Thực nghiệm · Lộ trình |
-| [`docs/10`](docs/10-quyet-dinh-hoi-dap-nguon.md) · [`docs/11`](docs/11-tai-lieu-mon-hoc.md) | Quyết định, hỏi đáp, nguồn · Tài liệu môn học |
+| [Báo cáo (PDF)](docs/BaoCao_Nhom1.pdf) | Báo cáo đầy đủ của đồ án |
+| [`00-tong-quan`](docs/00-tong-quan.md) | Bối cảnh, phạm vi, ba chế độ giải |
+| [`01-mo-hinh-toan`](docs/01-mo-hinh-toan.md) | Công thức tiền, khối lượng, điểm |
+| [`02-thuat-toan-astar`](docs/02-thuat-toan-astar.md) · [`03-thuat-toan-abc`](docs/03-thuat-toan-abc.md) | Thiết kế A\* và ABC |
+| [`04-solver-auto-reference`](docs/04-solver-auto-reference.md) | Chế độ giải, chứng nhận chất lượng, PuLP |
+| [`05-kien-truc-code`](docs/05-kien-truc-code.md) · [`06-du-lieu`](docs/06-du-lieu.md) · [`07-app-streamlit`](docs/07-app-streamlit.md) | Kiến trúc code, dữ liệu, app |
+| [`08-thuc-nghiem-chuong4`](docs/08-thuc-nghiem-chuong4.md) | Thiết kế thực nghiệm |
 
-<div align="center">
+## Nhóm thực hiện
 
----
+Đồ án được xây dựng bởi 5 thành viên Nhóm 1:
 
-<sub>Menu trong app chỉ là dữ liệu minh hoạ, không gắn với thương hiệu quán nào.</sub>
+- Trần Đức Phát (nhóm trưởng)
+- Nguyễn Lê Hải Long
+- Nguyễn Thúy Ngân
+- Trần Anh Tú
+- Nguyễn Hoàng Phúc
 
-</div>
+Giảng viên hướng dẫn: TS. Đặng Ngọc Hoàng Thành · Học phần Trí tuệ nhân tạo · Tháng 12 năm 2026.
+
+*AnhHaiđilẫu là tên chơi chữ cho một đồ án học tập; mọi hình ảnh trong app do nhóm tự vẽ.*
