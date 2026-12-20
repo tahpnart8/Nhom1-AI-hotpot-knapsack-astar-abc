@@ -8,36 +8,29 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 
-# Secrets. Never commit these.
+# Khoá bí mật
 .env
 .env.*
 *.pem
 
-# Operating system
+# Hệ điều hành
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Logs and scratch
+# Log và file tạm
 *.log
 tmp/
 .tmp/
 
-# Experiment outputs that can be regenerated from a seed (docs/05-kien-truc-code.md section 6).
-# Keep the final results/results.csv for the report: uncomment only if the file grows too large.
-# results/*.csv
-# results.csv chỉ để run.py chạy tiếp; bản nộp chia theo kịch bản results/KB*.csv (#26, file gộp > 5 MB)
+# File gộp để run.py chạy tiếp; kết quả nộp chia theo kịch bản ở results/KB*.csv
 results/results.csv
-# data/instances/
 
-# Per person AI tool state. The shared rules, skills and agents ARE tracked.
-.claude/settings.local.json
-.claude/worktrees/
+# Trạng thái riêng của từng máy (công cụ soạn thảo, bản nháp)
+.claude/
+.agents/
 .gemini/
 .antigravity/
-.agents/tmp/
 .serena/
-
-# Personal scratch folder of each member: drafts, notes, experiments, anything.
-# Everything inside local/ stays on your machine and is never committed or pushed.
+.vscode/
 /local/
